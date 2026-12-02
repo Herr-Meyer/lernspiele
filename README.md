@@ -20,6 +20,7 @@ Neues Spiel ins Menü aufnehmen: in [index.html](index.html) oben im Abschnitt `
 | Die Lichtwerke von Umbra | [lichtwerke-umbra](lichtwerke-umbra/) | Elektrotechnik und Löten, TuN Klasse 9 |
 | BTA6 – Boeselager Technik Autoprojekt 6 | [bta6](bta6/) | Verkehr der Zukunft, SPIKE-Programmierung, TuN Klasse 10 |
 | Plastik-Rummel | [plastik-rummel](plastik-rummel/) | Kunststoffe, TuN Klasse 8 |
+| Mission Markthalle | [mission-markthalle](mission-markthalle/) | Bewerbung und PC-Grundlagen, Deutsch Klasse 8 Berufsreife |
 | Rost-Apokalypse | [rost-apokalypse](rost-apokalypse/) | Metalle und Fahrrad, TuN Klasse 8 |
 
 ## Reihe Holz (Klasse 6): Trainings und Freischaltung
