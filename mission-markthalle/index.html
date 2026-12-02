@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Markthalle</title>
+<meta name="description" content="Lernspiel Deutsch Klasse 8 Berufsreife: PC-Grundlagen und Bewerbungstraining rund um ein Praktikum in der Markthalle Sonnenberg.">
+<meta name="theme-color" content="#1f3b57">
+<style>
+  :root {
+    --bg: #f6f1e7; --karte: #fffdf8; --text: #1d2733; --leise: #5b6673; --rand: #e3d9c6;
+    --blau: #2e75b6; --orange: #e8833a; --gruen: #3a8f5c; --lila: #7b4fa0; --dunkel: #1f3b57; --rot: #c0392b; --gelb: #f2c230;
+    --taste: #ffffff; --taste-rand: #c9cfd6; --schatten: 0 3px 14px rgba(40, 30, 10, .10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12171e; --karte: #1b222c; --text: #edf0f4; --leise: #a3adba; --rand: #2c3644;
+      --taste: #26303c; --taste-rand: #3a4656; --schatten: 0 3px 14px rgba(0, 0, 0, .4); --dunkel: #8fb8ee;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.45; min-height: 100vh; }
+  button { font: inherit; cursor: pointer; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 16px 40px; }
+  .top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 14px; }
+  .top h1 { margin: 0; font-size: clamp(1.3rem, 4vw, 1.8rem); }
+  .top .info { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .chip { background: var(--karte); border: 1px solid var(--rand); border-radius: 999px; padding: 5px 12px; font-weight: 600; font-size: .92rem; }
+  .knopf { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 700; font-size: 1.05rem; background: var(--blau); color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  .knopf:hover { filter: brightness(1.08); } .knopf:active { transform: translateY(2px); box-shadow: none; }
+  .knopf.gruen { background: var(--gruen); } .knopf.orange { background: var(--orange); } .knopf.grau { background: #7d8894; } .knopf.klein { padding: 7px 12px; font-size: .9rem; }
+  .knopf:focus-visible, .wahl:focus-visible, .level:focus-visible { outline: 3px solid var(--gelb); outline-offset: 2px; }
+  .karte { background: var(--karte); border: 1px solid var(--rand); border-radius: 18px; box-shadow: var(--schatten); padding: 22px; }
+  .hidden { display: none !important; }
+
+  /* Titel */
+  .titel { text-align: center; padding: 28px 18px; }
+  .titel .logo { font-size: 4rem; line-height: 1; }
+  .titel h2 { font-size: clamp(2rem, 7vw, 3.2rem); margin: 8px 0 4px; color: var(--dunkel); letter-spacing: -.02em; }
+  .titel .unter { color: var(--leise); margin: 0 0 22px; }
+  .titel input { font: inherit; font-size: 1.2rem; padding: 12px 16px; border-radius: 12px; border: 2px solid var(--rand); width: min(340px, 100%); text-align: center; background: var(--bg); color: var(--text); }
+  .titel input:focus { outline: none; border-color: var(--blau); }
+
+  /* Demir */
+  .demir { display: flex; gap: 14px; align-items: flex-start; margin: 14px 0; }
+  .demir .kopf { flex: 0 0 64px; height: 64px; border-radius: 50%; background: #f3d9b8; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; border: 3px solid var(--gruen); }
+  .blase { position: relative; background: var(--karte); border: 2px solid var(--gruen); border-radius: 16px; padding: 12px 16px; flex: 1; }
+  .blase b { color: var(--gruen); }
+
+  /* Modi */
+  .modi { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 10px; }
+  .modus { text-align: left; border: 0; border-radius: 18px; padding: 22px; color: #fff; box-shadow: var(--schatten); min-height: 190px; display: flex; flex-direction: column; gap: 8px; }
+  .modus .sym { font-size: 2.6rem; } .modus h3 { margin: 0; font-size: 1.5rem; } .modus p { margin: 0; opacity: .95; }
+  .modus .fort { margin-top: auto; font-weight: 700; background: rgba(255,255,255,.2); border-radius: 999px; padding: 4px 12px; align-self: flex-start; }
+  .modus.pc { background: linear-gradient(135deg, #e8833a, #c9601d); } .modus.bw { background: linear-gradient(135deg, #3a8f5c, #24704a); }
+  .modus:hover { transform: translateY(-3px); }
+
+  /* Rang */
+  .rang { display: flex; align-items: center; gap: 12px; margin: 18px 0 0; flex-wrap: wrap; }
+  .balken { flex: 1; min-width: 180px; height: 14px; background: var(--rand); border-radius: 999px; overflow: hidden; }
+  .balken > i { display: block; height: 100%; background: linear-gradient(90deg, var(--gelb), var(--orange)); width: 0; transition: width .6s; }
+
+  /* Level-Karte */
+  .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
+  .level { text-align: left; background: var(--karte); border: 2px solid var(--rand); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; color: var(--text); min-height: 128px; }
+  .level .nr { font-weight: 800; color: var(--leise); font-size: .85rem; }
+  .level .nm { font-weight: 700; font-size: 1.08rem; }
+  .level .st { margin-top: auto; font-size: 1.3rem; letter-spacing: 2px; }
+  .level.zu { opacity: .5; cursor: not-allowed; }
+  .level.offen:hover { border-color: var(--blau); transform: translateY(-2px); }
+  .level.neu { border-color: var(--orange); box-shadow: 0 0 0 4px rgba(232,131,58,.18); }
+
+  /* Spielfeld */
+  .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .hud .chip.combo { background: var(--orange); color: #fff; border-color: var(--orange); transition: transform .15s; }
+  .hud .chip.combo.pop { transform: scale(1.25); }
+  .fortschritt { height: 10px; background: var(--rand); border-radius: 999px; overflow: hidden; margin: 6px 0 14px; }
+  .fortschritt > i { display: block; height: 100%; background: var(--gruen); width: 0; transition: width .3s; }
+  .aufgabe { font-size: 1.05rem; margin: 0 0 10px; color: var(--leise); font-weight: 600; }
+  .tippzeile { font-family: Consolas, "Courier New", monospace; font-size: clamp(1.3rem, 3.6vw, 2.1rem); background: var(--karte); border: 2px solid var(--rand); border-radius: 14px; padding: 18px; line-height: 1.6; word-break: break-word; min-height: 90px; }
+  .tippzeile span { border-radius: 4px; padding: 0 1px; }
+  .tippzeile .ok { color: var(--gruen); }
+  .tippzeile .jetzt { background: var(--gelb); color: #1d2733; animation: blink 1s infinite; }
+  .tippzeile .weiter { color: var(--leise); }
+  .tippzeile .leer.jetzt { padding: 0 .3em; }
+  @keyframes blink { 50% { background: #ffe58a; } }
+  .wackel { animation: wackel .3s; }
+  @keyframes wackel { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+  .hinweis { margin: 10px 0 0; min-height: 1.6em; font-weight: 600; color: var(--orange); }
+
+  /* Tastatur */
+  .tastatur { margin-top: 16px; display: flex; flex-direction: column; gap: 5px; user-select: none; }
+  .reihe { display: flex; gap: 5px; }
+  .t { flex: 1 1 0; min-width: 0; height: 46px; border-radius: 8px; background: var(--taste); border: 1px solid var(--taste-rand); box-shadow: 0 2px 0 var(--taste-rand); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .95rem; line-height: 1.05; color: var(--text); position: relative; }
+  .t small { font-size: .7rem; color: var(--leise); }
+  .t .alt { position: absolute; right: 5px; bottom: 3px; font-size: .72rem; color: var(--orange); font-weight: 700; }
+  .t.an { background: var(--gelb); border-color: #c79a00; color: #1d2733; transform: translateY(1px); }
+  .t.an small, .t.an .alt { color: #1d2733; }
+  .t.mod { background: var(--orange); border-color: #b85d1b; color: #fff; }
+  .t.mod small { color: #fff; }
+  .t.gedrueckt { filter: brightness(.85); }
+  @media (max-width: 640px) { .t { height: 36px; font-size: .75rem; } .t small, .t .alt { display: none; } }
+
+  /* Quiz */
+  .frage { font-size: 1.3rem; font-weight: 700; margin: 6px 0 14px; }
+  .bild-text { background: var(--bg); border: 2px dashed var(--rand); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; font-size: 1.02rem; }
+  .wahlen { display: grid; gap: 10px; }
+  .wahl { text-align: left; border: 2px solid var(--rand); background: var(--karte); color: var(--text); border-radius: 14px; padding: 14px 16px; font-size: 1.08rem; }
+  .wahl:hover:not(:disabled) { border-color: var(--blau); }
+  .wahl.richtig { border-color: var(--gruen); background: #e2f3e8; color: #1d3a26; }
+  .wahl.falsch { border-color: var(--rot); background: #fbe5e2; color: #5a1c14; }
+  .erklaer { margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: #fff6d6; color: #4a3b00; border-left: 6px solid var(--gelb); }
+  .erklaer.gut { background: #e2f3e8; color: #1d3a26; border-left-color: var(--gruen); }
+
+  /* Puzzle */
+  .brief { display: grid; gap: 8px; }
+  .slot { border: 2px dashed var(--rand); border-radius: 10px; padding: 10px 14px; min-height: 46px; display: flex; align-items: center; gap: 10px; background: var(--bg); }
+  .slot b { color: var(--leise); min-width: 22px; }
+  .slot.voll { border-style: solid; border-color: var(--gruen); background: #e2f3e8; color: #1d3a26; }
+  .stapel { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+  /* Kürzel */
+  .kuerzel { text-align: center; padding: 10px 0; }
+  .kuerzel .was { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 800; margin: 4px 0 16px; }
+  .kuerzel .kombi { display: inline-flex; gap: 8px; align-items: center; font-size: 1.4rem; font-weight: 700; }
+  .kbd { display: inline-block; min-width: 54px; padding: 10px 14px; border-radius: 10px; background: var(--taste); border: 2px solid var(--taste-rand); box-shadow: 0 3px 0 var(--taste-rand); }
+  .kuerzel .zeit { margin-top: 18px; height: 10px; background: var(--rand); border-radius: 999px; overflow: hidden; }
+  .kuerzel .zeit i { display: block; height: 100%; background: var(--orange); width: 100%; }
+
+  /* Ergebnis */
+  .ergebnis { text-align: center; padding: 26px 16px; }
+  .ergebnis .sterne { font-size: 3.4rem; letter-spacing: 6px; margin: 6px 0; }
+  .ergebnis .sterne span { display: inline-block; opacity: .25; transform: scale(.6); transition: all .4s; }
+  .ergebnis .sterne span.an { opacity: 1; transform: scale(1); }
+  .ergebnis h2 { margin: 4px 0; font-size: 2rem; }
+  .zahlen { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0 20px; }
+  .zahlen div { background: var(--bg); border: 1px solid var(--rand); border-radius: 12px; padding: 10px 16px; min-width: 110px; }
+  .zahlen b { display: block; font-size: 1.5rem; }
+  .knopfreihe { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .rekord { color: var(--orange); font-weight: 800; font-size: 1.15rem; }
+
+  /* Bestenliste */
+  table.beste { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  table.beste td, table.beste th { padding: 8px 10px; border-bottom: 1px solid var(--rand); text-align: left; }
+
+  /* Urkunde */
+  .urkunde { background: #fffdf3; color: #1d2733; border: 10px double var(--gruen); border-radius: 8px; padding: 34px 30px; text-align: center; max-width: 760px; margin: 0 auto; }
+  .urkunde h2 { font-size: 2.4rem; margin: 6px 0; color: var(--gruen); }
+  .urkunde .nm { font-size: 2rem; font-weight: 800; border-bottom: 2px solid #1d2733; display: inline-block; padding: 0 30px 4px; margin: 10px 0; }
+  .urkunde .unterschrift { display: flex; justify-content: space-around; margin-top: 40px; gap: 20px; flex-wrap: wrap; }
+  .urkunde .unterschrift div { border-top: 1px solid #1d2733; padding-top: 4px; min-width: 200px; font-size: .9rem; }
+
+  canvas#konfetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  .fuss { margin-top: 26px; color: var(--leise); font-size: .85rem; text-align: center; }
+  .fuss a { color: inherit; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #urkunde, #urkunde * { visibility: visible; }
+    #urkunde { position: absolute; left: 0; top: 0; width: 100%; }
+    .noprint { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="konfetti"></canvas>
+<div class="wrap">
+  <div class="top noprint">
+    <h1>🛒 Mission Markthalle</h1>
+    <div class="info">
+      <span class="chip" id="chipName" hidden></span>
+      <span class="chip" id="chipRang" hidden></span>
+      <button class="knopf klein grau" id="tonKnopf" type="button" title="Ton an/aus">🔊</button>
+      <button class="knopf klein grau" id="homeKnopf" type="button" hidden>🏠 Start</button>
+    </div>
+  </div>
+  <main id="buehne"></main>
+  <p class="fuss noprint">Deutsch · Klasse 8 · Berufsreife · Lernspiele von Herrn Meyer · <a href="../">alle Spiele</a> · Firma, Personen und Adressen sind ausgedacht.</p>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   INHALTE – hier lassen sich Texte und Fragen leicht ändern.
+   Leveltypen:
+     tippen : texte = Liste von Zeilen zum Abtippen
+     kuerzel: aufgaben = [ [Taste, "Was passiert", "Anzeige"] ]  (immer mit Strg)
+     quiz   : fragen = [ { f: Frage, a: [richtig, falsch, ...], e: Erklärung, bild?: Text } ]
+     puzzle : teile = Liste in richtiger Reihenfolge
+   ===================================================================== */
+const MODI = {
+  pc: {
+    name: "PC lernen", sym: "💻", klasse: "pc",
+    intro: "Hilfe! Mein Büro-PC spinnt und ich brauche jemanden, der richtig tippen kann. Hilfst du mir? Jeder richtige Buchstabe bringt Punkte. Je länger du ohne Fehler tippst, desto mehr gibt es!",
+    levels: [
+      { id: "gross", name: "Großbuchstaben", sym: "🔠", typ: "tippen",
+        tipp: "Großbuchstabe: <b>Umschalt</b> gedrückt halten und Buchstabe drücken.",
+        texte: ["Lena Sommer", "Musterstadt", "Montag und Dienstag", "Markthalle Sonnenberg", "Frau Demir"] },
+      { id: "umlaut", name: "Umlaute und ß", sym: "🥨", typ: "tippen",
+        tipp: "Ä, Ö, Ü und ß haben eigene Tasten rechts auf der Tastatur.",
+        texte: ["Grüße", "Straße", "Bäckerei", "Größe", "Öffnungszeiten", "Gemüse und Getränke"] },
+      { id: "at", name: "Das @-Zeichen", sym: "📧", typ: "tippen",
+        tipp: "<b>@ = AltGr gedrückt halten + Q</b>. AltGr ist rechts neben der Leertaste.",
+        texte: ["info@markt.de", "lena.sommer@beispiel.de", "bewerbung@markthalle-sonnenberg.de", "max.muster@schule.de"] },
+      { id: "zeichen", name: "Zahlen und Zeichen", sym: "🔢", typ: "tippen",
+        tipp: "<b>/</b> = Umschalt + 7 · <b>:</b> = Umschalt + Punkt · <b>€</b> = AltGr + E",
+        texte: ["53474 Musterstadt", "Tel. 0151/2345678", "Preis: 2,50 €", "8:00 bis 14:00 Uhr", "15. Januar 2027"] },
+      { id: "datei", name: "Dateinamen", sym: "📁", typ: "tippen",
+        tipp: "<b>_</b> Unterstrich = Umschalt + Minus-Taste. Dateinamen ohne Leerzeichen!",
+        texte: ["Sommer_Lena_Lebenslauf.docx", "Sommer_Lena_Anschreiben.docx", "Sommer_Lena_Bewerbung.pdf", "Bewerbung_Sommer"] },
+      { id: "kuerzel", name: "Kürzel-Blitz", sym: "⚡", typ: "kuerzel",
+        tipp: "Halte <b>Strg</b> gedrückt und tippe dann kurz die Buchstabentaste.",
+        aufgaben: [["c", "Kopieren", "C"], ["v", "Einfügen", "V"], ["z", "Rückgängig machen", "Z"], ["s", "Speichern", "S"], ["a", "Alles markieren", "A"], ["x", "Ausschneiden", "X"], ["p", "Drucken", "P"], ["y", "Wiederholen", "Y"], ["z", "Ups! Rückgängig", "Z"], ["s", "Schnell speichern", "S"]] },
+      { id: "pcquiz", name: "PC-Quiz", sym: "🧠", typ: "quiz",
+        fragen: [
+          { f: "Was macht Strg + Z?", a: ["Rückgängig machen", "Alles löschen", "Speichern"], e: "Strg + Z nimmt den letzten Schritt zurück. Dein Retter, wenn etwas weg ist!" },
+          { f: "Wie öffnest du schnell den Explorer (deine Ordner)?", a: ["Windows + E", "Strg + E", "Alt + F4"], e: "Windows + E öffnet den Explorer. Alt + F4 schließt ein Programm!" },
+          { f: "Mit welcher Taste benennst du eine Datei um?", a: ["F2", "F7", "Entf"], e: "Datei anklicken, F2 drücken, neuen Namen tippen, Enter." },
+          { f: "Welcher Dateiname ist gut?", a: ["Sommer_Lena_Lebenslauf.docx", "Dokument1.docx", "neu neu final!!.docx"], e: "Gute Dateinamen: Nachname_Vorname_Was – ohne Leerzeichen und Sonderzeichen." },
+          { f: "In welchem Format schickst du deine Bewerbung an eine Firma?", a: ["als PDF", "als Word-Datei", "als Foto vom Handy"], e: "Eine PDF sieht überall gleich aus und kann nicht aus Versehen verändert werden." },
+          { f: "Wie wird in Word aus deinem Anschreiben eine PDF?", a: ["Datei → Speichern unter → Dateityp: PDF", "Strg + P und Papier einlegen", "Die Datei umbenennen in .pdf"], e: "Speichern unter und beim Dateityp „PDF“ auswählen. Einfach umbenennen funktioniert nicht!" },
+          { f: "Welche E-Mail-Adresse ist für eine Bewerbung gut?", a: ["lena.sommer@beispiel.de", "partyqueen2011@beispiel.de", "killerboy@beispiel.de"], e: "Eine seriöse Adresse mit deinem Namen wirkt gut. Lustige Namen wirken unprofessionell." },
+          { f: "Worauf klickst du, um eine Datei an eine E-Mail anzuhängen?", a: ["auf die Büroklammer 📎", "auf den Papierkorb", "auf Senden"], e: "Die Büroklammer heißt „Anhang“. Erst prüfen, dann senden!" },
+        ] },
+    ],
+  },
+  bw: {
+    name: "Bewerbungstraining", sym: "📝", klasse: "bw",
+    intro: "Hallo, ich bin Frau Demir von der Markthalle Sonnenberg! Wir suchen eine Praktikantin oder einen Praktikanten für den Verkauf. Zeig mir, dass du weißt, wie eine gute Bewerbung aussieht, dann bekommst du die Zusage!",
+    levels: [
+      { id: "teile", name: "Was gehört dazu?", sym: "📂", typ: "quiz",
+        fragen: [
+          { f: "Welche drei Teile hat eine Bewerbung meistens?", a: ["Anschreiben, Lebenslauf, Zeugnis", "Foto, Steckbrief, Liebesbrief", "Anschreiben, Tagebuch, Zeugnis"], e: "Anschreiben + Lebenslauf + Zeugnis – das ist die klassische Bewerbung." },
+          { f: "Was ist das Anschreiben?", a: ["ein höflicher Brief an die Firma", "eine Tabelle mit meinen Daten", "eine Kopie meiner Noten"], e: "Im Anschreiben erklärst du in ganzen Sätzen, warum du dich bewirbst." },
+          { f: "Was ist der Lebenslauf?", a: ["eine Tabelle mit meinen Daten, Schulen und Hobbys", "eine Geschichte über mein Leben", "ein Brief an meine Eltern"], e: "Der Lebenslauf ist kurz und übersichtlich: Stichworte in einer Tabelle." },
+          { f: "Wie lang sind Anschreiben und Lebenslauf?", a: ["je eine Seite", "je drei Seiten", "egal"], e: "Kurz und knackig: jeweils eine Seite." },
+          { f: "Was ist bei einer Bewerbung besonders wichtig?", a: ["vollständig, sauber und ohne Fehler", "möglichst bunt und lustig", "möglichst lang"], e: "Die Firma kennt dich noch nicht. Deine Bewerbung ist dein erster Eindruck!" },
+        ] },
+      { id: "anzeige", name: "Stellenanzeigen-Detektiv", sym: "🔍", typ: "quiz",
+        bild: "<b>Markthalle Sonnenberg GmbH</b> · Praktikum als Verkäuferin / Verkäufer (m/w/d) · vom 8. bis 19. März 2027<br>Das wünschen wir uns: pünktlich und zuverlässig · freundlich und hilfsbereit · Teamarbeit · Du packst gerne mit an · einfache Rechenaufgaben<br>Bewerbung bis zum 15. Januar 2027 als PDF per E-Mail · Ansprechpartnerin: Frau Aylin Demir · Bahnhofstraße 18, 53474 Musterstadt",
+        fragen: [
+          { f: "Um welchen Beruf geht es?", a: ["Verkäuferin / Verkäufer", "Kfz-Mechatroniker/in", "Koch / Köchin"], e: "Steht ganz oben: Praktikum als Verkäuferin / Verkäufer." },
+          { f: "Bis wann musst du dich bewerben?", a: ["bis zum 15. Januar 2027", "bis zum 19. März 2027", "wann ich will"], e: "Die Frist steht unten: 15. Januar 2027. Danach ist es zu spät!" },
+          { f: "Wie lautet die Anrede in deinem Anschreiben?", a: ["Sehr geehrte Frau Demir,", "Hallo Aylin,", "Hey Frau Demir!"], e: "Du kennst den Namen – also: Sehr geehrte Frau Demir," },
+          { f: "Welche Stärke wünscht sich die Firma?", a: ["pünktlich und zuverlässig", "gut im Videospielen", "lange schlafen"], e: "Nimm in dein Anschreiben Stärken, die in der Anzeige stehen und zu dir passen." },
+          { f: "Wie schickst du die Bewerbung?", a: ["als PDF per E-Mail", "als WhatsApp-Sprachnachricht", "gar nicht, ich gehe einfach hin"], e: "Steht in der Anzeige: als PDF per E-Mail." },
+        ] },
+      { id: "puzzle", name: "Anschreiben-Puzzle", sym: "🧩", typ: "puzzle",
+        tipp: "Klicke die Bausteine in der richtigen Reihenfolge an – von oben nach unten.",
+        teile: ["Absender (ich)", "Empfänger (Firma)", "Ort und Datum", "Betreff", "Anrede", "Text", "Grußformel und Unterschrift", "Anlagen"] },
+      { id: "hoeflich", name: "Höflich oder peinlich?", sym: "🎩", typ: "quiz",
+        fragen: [
+          { f: "Welcher Satz passt ins Anschreiben?", a: ["Ich interessiere mich sehr für den Beruf Verkäuferin.", "Ich hab halt Bock auf Verkaufen.", "Mama sagt, ich soll mich bewerben."], e: "Höflich und ernst gemeint wirkt am besten." },
+          { f: "Welcher Satz passt zu „Was kann ich?“", a: ["Ich bin pünktlich und helfe gerne anderen.", "Ich bin der Beste, das wissen alle.", "Ich kann eigentlich nichts."], e: "Nenne Stärken mit Beispiel – nicht angeben, nicht kleinmachen." },
+          { f: "Welcher Schluss ist richtig?", a: ["Über eine Einladung zu einem Gespräch freue ich mich sehr.", "Schreiben Sie mir schnell zurück!!!", "Tschüss und bis bald!"], e: "Höflich bleiben bis zum Schluss." },
+          { f: "Welche Grußformel ist richtig?", a: ["Mit freundlichen Grüßen", "LG", "Ciao"], e: "In einer Bewerbung immer: Mit freundlichen Grüßen" },
+          { f: "Welcher Betreff ist gut?", a: ["Bewerbung um einen Praktikumsplatz als Verkäufer", "Hi!", "Praktikum??"], e: "Der Betreff sagt in einer Zeile, worum es geht." },
+        ] },
+      { id: "anrede", name: "Anrede und Einleitung", sym: "✍️", typ: "tippen",
+        tipp: "Nach der Anrede kommt ein Komma, danach geht es klein weiter.",
+        texte: ["Sehr geehrte Frau Demir,", "ich interessiere mich sehr für den Beruf Verkäuferin.", "Deshalb bewerbe ich mich bei Ihnen um einen Praktikumsplatz."] },
+      { id: "fehler", name: "Fehler-Jagd", sym: "🐞", typ: "quiz",
+        fragen: [
+          { f: "Welche Zeile ist richtig?", a: ["Ich freue mich auf Ihre Antwort.", "Ich freue mich auf ihre Antwort.", "Ich freue mich auf eure Antwort."], e: "Die Firma sprichst du mit Sie an: Sie, Ihnen, Ihr – immer groß!" },
+          { f: "Welche Anrede ist richtig?", a: ["Sehr geehrte Frau Demir,", "Sehr geehrte Frau Demir", "sehr geehrte frau demir!"], e: "Nach der Anrede steht ein Komma." },
+          { f: "Wie geht es nach „Sehr geehrte Frau Demir,“ weiter?", a: ["ich bewerbe mich …", "Ich bewerbe mich …", "ICH BEWERBE MICH …"], e: "Wegen des Kommas geht der Satz klein weiter." },
+          { f: "Welche Grußformel ist richtig geschrieben?", a: ["Mit freundlichen Grüßen", "Mit freundlichen Grüßen,", "mit freundlichen grüßen"], e: "Mit freundlichen Grüßen – ohne Komma dahinter." },
+          { f: "Was steht im Lebenslauf ganz unten?", a: ["Ort, Datum und Unterschrift", "meine Lieblingsserie", "nichts"], e: "Ort, Datum und dein Name bzw. deine Unterschrift schließen den Lebenslauf ab." },
+          { f: "In welcher Reihenfolge stehen die Schulen im Lebenslauf?", a: ["die neueste oben", "die älteste oben", "nach dem Alphabet"], e: "Das Neueste kommt zuerst – also deine jetzige Schule oben." },
+        ] },
+      { id: "schluss", name: "Endspurt: Schluss", sym: "🏁", typ: "tippen",
+        tipp: "Fast geschafft! Höflicher Schluss, dann die Grußformel ohne Komma.",
+        texte: ["Ich bin pünktlich und helfe gerne anderen.", "Über eine Einladung zu einem Gespräch freue ich mich sehr.", "Mit freundlichen Grüßen"] },
+    ],
+  },
+};
+const RAENGE = [[0, "Neuling", "🌱"], [5, "Praktikant:in", "🧑‍🎓"], [12, "Azubi", "🧑‍🔧"], [22, "Profi", "⭐"], [34, "Chef:in", "👑"]];
+const SPEICHER = "mission-markthalle-v1";        // für das Spiele-Menü (done je Modus)
+const SPIELER = "mission-markthalle-spieler-v1"; // Spielstände je Name
+
+/* ===================== Speicher ===================== */
+function lies(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function schreib(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ohne Speicher spielbar */ } }
+let alle = lies(SPIELER, {});
+let name = "";
+let alleFrei = false;
+function ich() { if (!name) return { sterne: {}, punkte: {} }; if (!alle[name]) alle[name] = { sterne: {}, punkte: {} }; return alle[name]; }
+function sichern() { schreib(SPIELER, alle); }
+function sterneGesamt() { const s = ich().sterne; return Object.values(s).reduce((a, b) => a + b, 0); }
+function rang() { const n = sterneGesamt(); let r = RAENGE[0]; RAENGE.forEach(x => { if (n >= x[0]) r = x; }); return r; }
+function naechsterRang() { const n = sterneGesamt(); return RAENGE.find(x => x[0] > n); }
+function modusFertig(m) { return MODI[m].levels.every(l => (ich().sterne[m + ":" + l.id] || 0) > 0); }
+function menueMelden() {
+  const st = lies(SPEICHER, {});
+  ["pc", "bw"].forEach(m => { if (modusFertig(m)) st[m] = { done: true }; });
+  if (st.pc && st.bw) st.gesamt = { done: true };
+  schreib(SPEICHER, st);
+}
+
+/* ===================== Ton ===================== */
+let tonAn = lies("mission-markthalle-ton", true);
+let ac = null;
+function ton(freq, dauer = 0.08, typ = "sine", laut = 0.06) {
+  if (!tonAn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = typ; o.frequency.value = freq; g.gain.value = laut;
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dauer);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dauer);
+  } catch (e) { /* kein Ton */ }
+}
+const klick = (combo) => ton(520 + Math.min(combo, 30) * 14, 0.05, "triangle", 0.04);
+const fehlerTon = () => ton(150, 0.15, "square", 0.04);
+const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => ton(f, 0.18, "triangle", 0.07), i * 120));
+const $ = (id) => document.getElementById(id);
+$("tonKnopf").textContent = tonAn ? "🔊" : "🔈";
+$("tonKnopf").onclick = () => { tonAn = !tonAn; schreib("mission-markthalle-ton", tonAn); $("tonKnopf").textContent = tonAn ? "🔊" : "🔈"; };
+$("homeKnopf").onclick = () => { stoppeLevel(); zeigeModi(); };
+
+/* ===================== Konfetti ===================== */
+const cv = $("konfetti"), cx = cv.getContext("2d");
+let teile = [];
+function konfetti(n = 140) {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cv.width = innerWidth; cv.height = innerHeight;
+  const farben = ["#e8833a", "#3a8f5c", "#2e75b6", "#f2c230", "#7b4fa0", "#c0392b"];
+  for (let i = 0; i < n; i++) teile.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .4, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, r: Math.random() * 6.3, c: farben[i % farben.length], s: 6 + Math.random() * 6 });
+  if (teile.length === n) requestAnimationFrame(male);
+}
+function male() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  teile.forEach(t => { t.x += t.vx; t.y += t.vy; t.r += .1; cx.save(); cx.translate(t.x, t.y); cx.rotate(t.r); cx.fillStyle = t.c; cx.fillRect(-t.s / 2, -t.s / 4, t.s, t.s / 2); cx.restore(); });
+  teile = teile.filter(t => t.y < cv.height + 20);
+  if (teile.length) requestAnimationFrame(male); else cx.clearRect(0, 0, cv.width, cv.height);
+}
+
+/* ===================== Tastatur (deutsch, QWERTZ) ===================== */
+const REIHEN = [
+  [["^", "°"], ["1", "!"], ["2", "\""], ["3", "§"], ["4", "$"], ["5", "%"], ["6", "&"], ["7", "/"], ["8", "("], ["9", ")"], ["0", "="], ["ß", "?"], ["´", "`"], ["Rück", null, 1.6]],
+  [["Tab", null, 1.4], ["q", null, 1, "@"], ["w"], ["e", null, 1, "€"], ["r"], ["t"], ["z"], ["u"], ["i"], ["o"], ["p"], ["ü"], ["+", "*"], ["Enter", null, 1.2]],
+  [["Feststell", null, 1.7], ["a"], ["s"], ["d"], ["f"], ["g"], ["h"], ["j"], ["k"], ["l"], ["ö"], ["ä"], ["#", "'"]],
+  [["Umschalt", null, 1.3, null, "shiftL"], ["<", ">"], ["y"], ["x"], ["c"], ["v"], ["b"], ["n"], ["m"], [",", ";"], [".", ":"], ["-", "_"], ["Umschalt", null, 2.2, null, "shiftR"]],
+  [["Strg", null, 1.4, null, "ctrl"], ["Win", null, 1.1], ["Alt", null, 1.1], [" ", null, 6, null, "space"], ["AltGr", null, 1.4, null, "altgr"], ["Strg", null, 1.4, null, "ctrlR"]],
+];
+const ZEICHEN = {}; // Zeichen -> {taste, mod}
+REIHEN.flat().forEach(([k, oben, , alt]) => {
+  if (k.length === 1) {
+    ZEICHEN[k] = { taste: k, mod: null };
+    if (/[a-zäöü]/.test(k)) ZEICHEN[k.toUpperCase()] = { taste: k, mod: "shift" };
+    if (oben) ZEICHEN[oben] = { taste: k, mod: "shift" };
+    if (alt) ZEICHEN[alt] = { taste: k, mod: "altgr" };
+  }
+});
+function baueTastatur() {
+  const box = document.createElement("div"); box.className = "tastatur"; box.setAttribute("aria-hidden", "true");
+  REIHEN.forEach(r => {
+    const row = document.createElement("div"); row.className = "reihe";
+    r.forEach(([k, oben, w = 1, alt, id]) => {
+      const t = document.createElement("div"); t.className = "t"; t.style.flexGrow = w;
+      t.dataset.k = id || k;
+      if (k.length === 1 && k !== " ") {
+        t.innerHTML = (oben ? "<small>" + oben.replace("<", "&lt;").replace(">", "&gt;") + "</small>" : "") + (/[a-zäöü]/.test(k) ? k.toUpperCase() : k.replace("<", "&lt;")) + (alt ? '<span class="alt">' + alt + "</span>" : "");
+      } else t.textContent = k === " " ? "Leertaste" : k;
+      row.appendChild(t);
+    });
+    box.appendChild(row);
+  });
+  return box;
+}
+function zeigeTaste(box, zeichen) {
+  box.querySelectorAll(".t.an,.t.mod").forEach(t => t.classList.remove("an", "mod"));
+  if (zeichen == null) return;
+  const z = ZEICHEN[zeichen];
+  if (!z) return;
+  const t = box.querySelector('.t[data-k="' + (zeichen === " " ? "space" : CSS.escape(z.taste)) + '"]');
+  if (t) t.classList.add("an");
+  if (z.mod === "shift") { box.querySelectorAll('.t[data-k="shiftL"],.t[data-k="shiftR"]').forEach(t => t.classList.add("mod")); }
+  if (z.mod === "altgr") { const a = box.querySelector('.t[data-k="altgr"]'); if (a) a.classList.add("mod"); }
+}
+function modHinweis(zeichen) {
+  const z = ZEICHEN[zeichen];
+  if (!z) return "";
+  if (z.mod === "shift") return "Tipp: <b>Umschalt</b> gedrückt halten + " + (z.taste === " " ? "Leertaste" : z.taste.toUpperCase());
+  if (z.mod === "altgr") return "Tipp: <b>AltGr</b> gedrückt halten + " + z.taste.toUpperCase();
+  if (zeichen === " ") return "Tipp: <b>Leertaste</b>";
+  return "";
+}
+
+/* ===================== Bildschirme ===================== */
+const buehne = $("buehne");
+let tastenHandler = null, timer = null;
+function stoppeLevel() { if (tastenHandler) document.removeEventListener("keydown", tastenHandler); tastenHandler = null; clearInterval(timer); timer = null; }
+function html(s) { buehne.innerHTML = s; window.scrollTo(0, 0); }
+function demir(text) { return '<div class="demir"><div class="kopf" aria-hidden="true">👩🏽‍💼</div><div class="blase">' + text + "</div></div>"; }
+function kopfzeile() {
+  const r = rang();
+  $("chipName").hidden = !name; $("chipName").textContent = "👤 " + name;
+  $("chipRang").hidden = !name; $("chipRang").textContent = r[2] + " " + r[1] + " · ⭐ " + sterneGesamt();
+  $("homeKnopf").hidden = !name;
+}
+function mischen(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+function zeigeTitel() {
+  stoppeLevel(); name = ""; kopfzeile();
+  const namen = Object.keys(alle);
+  html('<section class="karte titel"><div class="logo">🛒💼</div><h2>Mission Markthalle</h2><p class="unter">Werde fit am PC und hol dir die Zusage für dein Praktikum!</p>' +
+    '<form id="nameForm"><label for="nameFeld" style="display:block;font-weight:700;margin-bottom:8px">Wie heißt du? (Vorname reicht)</label>' +
+    '<input id="nameFeld" maxlength="20" autocomplete="off" list="namenListe" placeholder="Vorname">' +
+    '<datalist id="namenListe">' + namen.map(n => '<option value="' + esc(n) + '">').join("") + '</datalist>' +
+    '<div style="margin-top:16px"><button class="knopf orange" type="submit">Los geht’s! ▶</button></div></form>' +
+    (namen.length ? '<p class="unter" style="margin-top:16px">Schon gespielt? Gib einfach deinen Namen wieder ein, dann geht es weiter.</p>' : "") +
+    '<div style="margin-top:14px"><button class="knopf klein grau" id="besteKnopf" type="button">🏆 Bestenliste</button></div></section>');
+  $("nameFeld").focus();
+  $("nameForm").onsubmit = (e) => { e.preventDefault(); const n = $("nameFeld").value.trim().replace(/\s+/g, " "); if (!n) { $("nameFeld").focus(); return; } name = n; ich(); sichern(); ton(660, .1); zeigeModi(); };
+  $("besteKnopf").onclick = zeigeBeste;
+}
+
+function zeigeModi() {
+  stoppeLevel(); kopfzeile();
+  const r = rang(), nx = naechsterRang(), n = sterneGesamt();
+  const proz = nx ? Math.round((n - r[0]) / (nx[0] - r[0]) * 100) : 100;
+  const fort = (m) => { const L = MODI[m].levels; const s = L.reduce((a, l) => a + (ich().sterne[m + ":" + l.id] || 0), 0); return "⭐ " + s + " / " + L.length * 3; };
+  html(demir("Hallo <b>" + esc(name) + "</b>! Schön, dass du da bist. Was möchtest du trainieren?") +
+    '<div class="modi">' +
+    '<button class="modus pc" id="mPc" type="button"><span class="sym">💻</span><h3>PC lernen</h3><p>Frau Demirs Büro-PC spinnt! Großbuchstaben, Umlaute, @, Dateinamen und Tastenkürzel.</p><span class="fort">' + fort("pc") + "</span></button>" +
+    '<button class="modus bw" id="mBw" type="button"><span class="sym">📝</span><h3>Bewerbungstraining</h3><p>Der Weg zur Zusage: Stellenanzeige, Aufbau des Anschreibens, höfliche Sätze, Fehler-Jagd.</p><span class="fort">' + fort("bw") + "</span></button></div>" +
+    '<div class="karte rang"><span style="font-size:2rem">' + r[2] + '</span><div><b>Dein Rang: ' + r[1] + "</b><br><small>" + (nx ? "Noch " + (nx[0] - n) + " ⭐ bis " + nx[2] + " " + nx[1] : "Höchster Rang erreicht!") + '</small></div><div class="balken"><i style="width:' + proz + '%"></i></div></div>' +
+    '<div class="knopfreihe" style="margin-top:16px"><button class="knopf klein grau" id="besteKnopf" type="button">🏆 Bestenliste</button><button class="knopf klein grau" id="wechsel" type="button">👤 Spieler wechseln</button>' +
+    (modusFertig("bw") ? '<button class="knopf klein gruen" id="urkKnopf" type="button">📜 Meine Zusage-Urkunde</button>' : "") + "</div>");
+  $("mPc").onclick = () => zeigeLevels("pc");
+  $("mBw").onclick = () => zeigeLevels("bw");
+  $("besteKnopf").onclick = zeigeBeste;
+  $("wechsel").onclick = zeigeTitel;
+  if ($("urkKnopf")) $("urkKnopf").onclick = zeigeUrkunde;
+}
+
+function levelOffen(m, i) {
+  if (alleFrei || i === 0) return true;
+  return (ich().sterne[m + ":" + MODI[m].levels[i - 1].id] || 0) > 0;
+}
+function zeigeLevels(m) {
+  stoppeLevel(); kopfzeile();
+  const M = MODI[m];
+  html(demir(M.intro) + '<h2 style="margin:18px 0 4px">' + M.sym + " " + M.name + '</h2><div class="levels" id="lv"></div>' +
+    '<div class="knopfreihe" style="margin-top:18px;justify-content:flex-start"><button class="knopf klein grau" id="zur" type="button">← zurück</button></div>');
+  const box = $("lv");
+  let neuGesetzt = false;
+  M.levels.forEach((l, i) => {
+    const st = ich().sterne[m + ":" + l.id] || 0, offen = levelOffen(m, i);
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "level " + (offen ? "offen" : "zu") + (offen && !st && !neuGesetzt ? " neu" : "");
+    if (offen && !st) neuGesetzt = true;
+    const best = ich().punkte[m + ":" + l.id];
+    b.innerHTML = '<span class="nr">Level ' + (i + 1) + "</span><span class=\"nm\">" + l.sym + " " + l.name + "</span>" +
+      (best ? "<small>Bestwert: " + best + " Punkte</small>" : "") +
+      '<span class="st">' + (offen ? "★".repeat(st) + "☆".repeat(3 - st) : "🔒") + "</span>";
+    b.disabled = !offen;
+    b.onclick = () => starteLevel(m, i);
+    box.appendChild(b);
+  });
+  $("zur").onclick = zeigeModi;
+}
+
+/* ===================== Level-Ablauf ===================== */
+let lauf = null;
+function starteLevel(m, i) {
+  stoppeLevel();
+  const l = MODI[m].levels[i];
+  lauf = { m, i, l, punkte: 0, combo: 0, maxCombo: 0, fehler: 0, start: Date.now(), schritt: 0, gesamt: 1 };
+  ({ tippen: levelTippen, kuerzel: levelKuerzel, quiz: levelQuiz, puzzle: levelPuzzle })[l.typ]();
+}
+function hud() {
+  return '<div class="hud"><span class="chip">' + lauf.l.sym + " Level " + (lauf.i + 1) + ": " + lauf.l.name + '</span><span class="chip" id="hPunkte">🏅 0</span><span class="chip combo" id="hCombo">x1</span><span class="chip" id="hFehler">❌ 0</span></div><div class="fortschritt"><i id="hFort"></i></div>';
+}
+function mult() { return Math.min(4, 1 + Math.floor(lauf.combo / 10)); }
+function aktualisiereHud() {
+  $("hPunkte").textContent = "🏅 " + lauf.punkte;
+  const c = $("hCombo"), alt = c.textContent;
+  c.textContent = "x" + mult() + (lauf.combo >= 5 ? " · 🔥" + lauf.combo : "");
+  if (alt.split(" ")[0] !== "x" + mult()) { c.classList.add("pop"); setTimeout(() => c.classList.remove("pop"), 180); }
+  $("hFehler").textContent = "❌ " + lauf.fehler;
+  $("hFort").style.width = Math.round(lauf.schritt / lauf.gesamt * 100) + "%";
+}
+function richtig(basis) { lauf.combo++; lauf.maxCombo = Math.max(lauf.maxCombo, lauf.combo); lauf.punkte += basis * mult(); }
+function falsch() { lauf.combo = 0; lauf.fehler++; fehlerTon(); }
+
+/* --- Tippen --- */
+function levelTippen() {
+  const l = lauf.l, zeilen = l.texte;
+  lauf.gesamt = zeilen.join("").length;
+  html(hud() + '<p class="aufgabe">Tippe den Text genau ab. Ein Fehler? Kein Problem – tippe einfach den richtigen Buchstaben.</p>' +
+    '<div class="tippzeile" id="zeile"></div><p class="hinweis" id="hinweis"></p><div id="tastaturBox"></div>' +
+    '<div class="demir" style="margin-top:14px"><div class="kopf" aria-hidden="true">💡</div><div class="blase">' + (l.tipp || "") + "</div></div>");
+  const tast = baueTastatur(); $("tastaturBox").appendChild(tast);
+  let z = 0, pos = 0;
+  function zeichne() {
+    const t = zeilen[z];
+    $("zeile").innerHTML = '<small style="font-family:system-ui;font-size:.9rem;color:var(--leise)">Zeile ' + (z + 1) + " von " + zeilen.length + "</small><br>" +
+      [...t].map((ch, k) => '<span class="' + (k < pos ? "ok" : k === pos ? "jetzt" : "weiter") + (ch === " " ? " leer" : "") + '">' + (ch === " " ? "&nbsp;" : esc(ch)) + "</span>").join("");
+    zeigeTaste(tast, t[pos]);
+    aktualisiereHud();
+  }
+  zeichne();
+  tastenHandler = (e) => {
+    if (e.ctrlKey && !e.altKey) return;      // Strg-Befehle nicht abfangen
+    if (e.key === "Dead") { $("hinweis").innerHTML = "Das war eine Akzent-Taste. Drück sie noch einmal oder tippe weiter."; return; }
+    if (e.key.length !== 1) return;          // Umschalt, AltGr usw.
+    e.preventDefault();
+    const soll = zeilen[z][pos];
+    tast.querySelectorAll(".gedrueckt").forEach(t => t.classList.remove("gedrueckt"));
+    if (e.key === soll) {
+      richtig(10); klick(lauf.combo); pos++; lauf.schritt++; $("hinweis").innerHTML = "";
+      if ([10, 25, 50].includes(lauf.combo)) { $("hinweis").innerHTML = "🔥 " + lauf.combo + " richtig am Stück!"; ton(880, .12, "triangle", .06); }
+      if (pos >= zeilen[z].length) {
+        lauf.punkte += 50; z++; pos = 0; ton(784, .12, "triangle", .06);
+        if (z >= zeilen.length) { aktualisiereHud(); return fertig(); }
+      }
+      zeichne();
+    } else {
+      falsch(); $("zeile").classList.remove("wackel"); void $("zeile").offsetWidth; $("zeile").classList.add("wackel");
+      const h = modHinweis(soll);
+      $("hinweis").innerHTML = h || ("Gesucht ist: <b>" + (soll === " " ? "Leertaste" : esc(soll)) + "</b>");
+      aktualisiereHud();
+    }
+  };
+  document.addEventListener("keydown", tastenHandler);
+}
+
+/* --- Kürzel --- */
+function levelKuerzel() {
+  const auf = lauf.l.aufgaben; lauf.gesamt = auf.length;
+  html(hud() + '<div class="karte kuerzel"><p class="aufgabe">Drücke das Tastenkürzel auf deiner Tastatur – so schnell du kannst!</p><div class="was" id="kWas"></div><div class="kombi"><span class="kbd">Strg</span> + <span class="kbd" id="kTaste"></span></div><div class="zeit"><i id="kZeit"></i></div><p class="hinweis" id="hinweis"></p></div>' +
+    '<div class="demir"><div class="kopf" aria-hidden="true">💡</div><div class="blase">' + lauf.l.tipp + " Keine Sorge: Hier im Spiel passiert dabei nichts mit deinen Dateien.</div></div>");
+  let k = 0, t0 = 0;
+  function zeige() {
+    const a = auf[k]; $("kWas").textContent = a[1]; $("kTaste").textContent = a[2]; t0 = Date.now(); aktualisiereHud();
+  }
+  zeige();
+  timer = setInterval(() => { const rest = Math.max(0, 1 - (Date.now() - t0) / 6000); $("kZeit").style.width = rest * 100 + "%"; }, 50);
+  tastenHandler = (e) => {
+    if (["Control", "Shift", "Alt", "AltGraph", "Meta"].includes(e.key)) return;
+    const taste = (e.key || "").toLowerCase();
+    if (e.ctrlKey && !e.altKey) e.preventDefault(); else if (e.key.length === 1) e.preventDefault();
+    const soll = auf[k][0];
+    if (e.ctrlKey && !e.altKey && taste === soll) {
+      const sek = (Date.now() - t0) / 1000;
+      richtig(sek < 2 ? 40 : sek < 4 ? 25 : 15); ton(700 + k * 30, .08, "triangle", .06);
+      $("hinweis").innerHTML = sek < 2 ? "⚡ Blitzschnell!" : "👍 Richtig!";
+      k++; lauf.schritt++;
+      if (k >= auf.length) { aktualisiereHud(); return fertig(); }
+      zeige();
+    } else {
+      falsch(); aktualisiereHud();
+      $("hinweis").innerHTML = e.ctrlKey ? "Fast! Strg ist richtig, aber gesucht ist die Taste <b>" + auf[k][2] + "</b>." : "Du musst <b>Strg</b> gedrückt halten und dann <b>" + auf[k][2] + "</b> drücken.";
+    }
+  };
+  document.addEventListener("keydown", tastenHandler);
+}
+
+/* --- Quiz --- */
+function levelQuiz() {
+  const fr = mischen(lauf.l.fragen); lauf.gesamt = fr.length;
+  let q = 0, t0 = 0;
+  function zeige() {
+    const f = fr[q], antworten = mischen(f.a.map((t, i) => ({ t, ok: i === 0 })));
+    html(hud() + (lauf.l.bild ? '<div class="bild-text">📰 ' + lauf.l.bild + "</div>" : "") +
+      '<div class="karte"><div class="frage">' + esc(f.f) + '</div><div class="wahlen" id="wahlen"></div><div id="erk"></div><div class="knopfreihe" style="margin-top:14px;justify-content:flex-end"><button class="knopf hidden" id="weiter" type="button">Weiter ▶</button></div></div>' +
+      '<p class="aufgabe" style="margin-top:10px">Tipp: Du kannst auch die Tasten 1, 2, 3 benutzen.</p>');
+    aktualisiereHud(); t0 = Date.now();
+    let beantwortet = false;
+    antworten.forEach((a, i) => {
+      const b = document.createElement("button"); b.className = "wahl"; b.type = "button"; b.innerHTML = "<b>" + (i + 1) + ")</b> " + esc(a.t);
+      b.onclick = () => {
+        if (beantwortet) return; beantwortet = true;
+        [...$("wahlen").children].forEach((x, j) => { x.disabled = true; if (antworten[j].ok) x.classList.add("richtig"); });
+        if (a.ok) { const sek = (Date.now() - t0) / 1000; richtig(sek < 6 ? 120 : 80); fanfareKlein(); $("erk").innerHTML = '<div class="erklaer gut">✅ Richtig! ' + esc(f.e) + "</div>"; }
+        else { b.classList.add("falsch"); falsch(); $("erk").innerHTML = '<div class="erklaer">💡 ' + esc(f.e) + "</div>"; }
+        lauf.schritt++; aktualisiereHud();
+        $("weiter").classList.remove("hidden"); $("weiter").focus();
+      };
+      $("wahlen").appendChild(b);
+    });
+    $("weiter").onclick = () => { q++; if (q >= fr.length) fertig(); else zeige(); };
+    tastenHandler && document.removeEventListener("keydown", tastenHandler);
+    tastenHandler = (e) => {
+      const n = parseInt(e.key, 10);
+      if (!beantwortet && n >= 1 && n <= antworten.length) { e.preventDefault(); $("wahlen").children[n - 1].click(); }
+    };
+    document.addEventListener("keydown", tastenHandler);
+  }
+  zeige();
+}
+function fanfareKlein() { ton(660, .09, "triangle", .06); setTimeout(() => ton(880, .12, "triangle", .06), 90); }
+
+/* --- Puzzle --- */
+function levelPuzzle() {
+  const teileL = lauf.l.teile; lauf.gesamt = teileL.length;
+  html(hud() + '<p class="aufgabe">' + lauf.l.tipp + '</p><div class="karte"><div class="brief" id="brief"></div><div class="stapel" id="stapel"></div><p class="hinweis" id="hinweis"></p></div>');
+  teileL.forEach((t, i) => { const s = document.createElement("div"); s.className = "slot"; s.innerHTML = "<b>" + (i + 1) + "</b><span></span>"; $("brief").appendChild(s); });
+  let naechstes = 0;
+  mischen(teileL).forEach(t => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "wahl"; b.textContent = t;
+    b.onclick = () => {
+      if (t === teileL[naechstes]) {
+        richtig(60); ton(600 + naechstes * 40, .08, "triangle", .06);
+        const s = $("brief").children[naechstes]; s.classList.add("voll"); s.querySelector("span").textContent = t;
+        b.remove(); naechstes++; lauf.schritt++; $("hinweis").textContent = "";
+        if (naechstes >= teileL.length) { aktualisiereHud(); return setTimeout(fertig, 400); }
+      } else {
+        falsch(); b.classList.remove("wackel"); void b.offsetWidth; b.classList.add("wackel");
+        $("hinweis").textContent = "Noch nicht! Was steht an Stelle " + (naechstes + 1) + "? " + (naechstes === 0 ? "Ganz oben steht, wer den Brief schreibt." : "");
+      }
+      aktualisiereHud();
+    };
+    $("stapel").appendChild(b);
+  });
+  aktualisiereHud();
+}
+
+/* --- Ergebnis --- */
+function fertig() {
+  stoppeLevel();
+  const { m, i, l } = lauf;
+  const sek = Math.round((Date.now() - lauf.start) / 1000);
+  const quote = lauf.fehler / Math.max(1, lauf.gesamt);
+  const sterne = quote <= 0.05 ? 3 : quote <= 0.2 ? 2 : 1;
+  const schl = m + ":" + l.id;
+  const alteSterne = ich().sterne[schl] || 0, alterBest = ich().punkte[schl] || 0;
+  const vorRang = rang()[1];
+  ich().sterne[schl] = Math.max(alteSterne, sterne);
+  ich().punkte[schl] = Math.max(alterBest, lauf.punkte);
+  sichern(); menueMelden(); kopfzeile();
+  const neuerRang = rang()[1] !== vorRang;
+  const pcRekord = lies("mission-markthalle-rekord", {});
+  const istRekord = lauf.punkte > (pcRekord[schl] ? pcRekord[schl].p : 0);
+  if (istRekord) { pcRekord[schl] = { p: lauf.punkte, n: name }; schreib("mission-markthalle-rekord", pcRekord); }
+  const lob = ["Gut gemacht!", "Super!", "Klasse!", "Stark!", "Hervorragend!"][sterne + (lauf.maxCombo > 20 ? 1 : 0)];
+  const hatNaechstes = i + 1 < MODI[m].levels.length;
+  const modusJetztFertig = modusFertig(m) && !(alteSterne > 0);
+  html('<section class="karte ergebnis"><div class="sterne">' + [1, 2, 3].map(n => '<span data-n="' + n + '">⭐</span>').join("") + "</div><h2>" + lob + "</h2>" +
+    "<p>" + l.sym + " Level " + (i + 1) + ": " + l.name + " geschafft!</p>" +
+    (istRekord ? '<p class="rekord">🏆 Neuer Rekord an diesem PC!</p>' : (lauf.punkte > alterBest && alterBest ? '<p class="rekord">📈 Neuer persönlicher Bestwert!</p>' : "")) +
+    (neuerRang ? '<p class="rekord">🎉 Aufgestiegen: Du bist jetzt ' + rang()[2] + " " + rang()[1] + "!</p>" : "") +
+    '<div class="zahlen"><div><b>' + lauf.punkte + "</b>Punkte</div><div><b>" + lauf.fehler + "</b>Fehler</div><div><b>🔥 " + lauf.maxCombo + "</b>beste Serie</div><div><b>" + sek + " s</b>Zeit</div></div>" +
+    (sterne < 3 ? '<p style="color:var(--leise)">' + (sterne === 1 ? "Für ⭐⭐ brauchst du weniger Fehler. Versuch es noch einmal!" : "Fast perfekt! Mit noch weniger Fehlern gibt es ⭐⭐⭐.") + "</p>" : "") +
+    (modusJetztFertig ? demir(m === "bw" ? "<b>Herzlichen Glückwunsch! Du hast den Praktikumsplatz!</b> Hol dir deine Zusage-Urkunde." : "<b>Danke!</b> Mein PC läuft wieder – du bist ein echter PC-Profi!") : "") +
+    '<div class="knopfreihe">' +
+    '<button class="knopf grau" id="nochmal" type="button">↻ Nochmal</button>' +
+    (hatNaechstes ? '<button class="knopf orange" id="weiter" type="button">Nächstes Level ▶</button>' : "") +
+    (m === "bw" && modusFertig("bw") ? '<button class="knopf gruen" id="urk" type="button">📜 Zusage-Urkunde</button>' : "") +
+    '<button class="knopf" id="karte" type="button">Level-Übersicht</button></div></section>');
+  [1, 2, 3].forEach(n => setTimeout(() => { const s = document.querySelector('.sterne span[data-n="' + n + '"]'); if (s && n <= sterne) { s.classList.add("an"); ton(600 + n * 150, .12, "triangle", .07); } }, 300 + n * 350));
+  setTimeout(() => { if (sterne === 3 || modusJetztFertig || neuerRang) { konfetti(); fanfare(); } }, 1400);
+  $("nochmal").onclick = () => starteLevel(m, i);
+  if ($("weiter")) $("weiter").onclick = () => starteLevel(m, i + 1);
+  if ($("urk")) $("urk").onclick = zeigeUrkunde;
+  $("karte").onclick = () => zeigeLevels(m);
+  setTimeout(() => { const w = $("weiter") || $("karte"); w && w.focus(); }, 50);
+}
+
+/* --- Urkunde --- */
+function zeigeUrkunde() {
+  stoppeLevel();
+  const sBw = MODI.bw.levels.reduce((a, l) => a + (ich().sterne["bw:" + l.id] || 0), 0);
+  const sPc = MODI.pc.levels.reduce((a, l) => a + (ich().sterne["pc:" + l.id] || 0), 0);
+  const d = new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+  html('<div class="urkunde" id="urkunde"><div style="font-size:3rem">🛒📜</div><p style="margin:0;letter-spacing:.2em;font-weight:700;color:#5b6673">MARKTHALLE SONNENBERG</p><h2>Zusage-Urkunde</h2>' +
+    "<p>Hiermit bestätigen wir, dass</p><div class=\"nm\">" + esc(name) + "</div>" +
+    "<p>das Bewerbungstraining erfolgreich abgeschlossen hat und weiß, wie eine gute Bewerbung aussieht.</p>" +
+    "<p><b>Bewerbungstraining:</b> " + sBw + " von " + MODI.bw.levels.length * 3 + " ⭐ · <b>PC lernen:</b> " + sPc + " von " + MODI.pc.levels.length * 3 + " ⭐<br>Rang: " + rang()[2] + " " + rang()[1] + "</p>" +
+    '<div class="unterschrift"><div>' + d + "<br>Datum</div><div>Aylin Demir<br>Leitung Ausbildung (ausgedacht)</div><div>&nbsp;<br>Lehrkraft</div></div></div>" +
+    '<div class="knopfreihe noprint" style="margin-top:18px"><button class="knopf gruen" id="druck" type="button">🖨️ Drucken / als PDF speichern</button><button class="knopf grau" id="zur" type="button">← zurück</button></div>');
+  konfetti(); fanfare();
+  $("druck").onclick = () => window.print();
+  $("zur").onclick = zeigeModi;
+}
+
+/* --- Bestenliste (nur dieser PC) --- */
+function zeigeBeste() {
+  stoppeLevel();
+  const liste = Object.entries(alle).filter(([n]) => n).map(([n, d]) => ({ n, s: Object.values(d.sterne || {}).reduce((a, b) => a + b, 0), p: Object.values(d.punkte || {}).reduce((a, b) => a + b, 0) }))
+    .sort((a, b) => b.s - a.s || b.p - a.p).slice(0, 15);
+  html('<section class="karte"><h2 style="margin-top:0">🏆 Bestenliste (dieser PC)</h2>' +
+    (liste.length ? '<table class="beste"><tr><th>#</th><th>Name</th><th>⭐ Sterne</th><th>🏅 Punkte</th></tr>' + liste.map((x, i) => "<tr><td>" + (["🥇", "🥈", "🥉"][i] || (i + 1)) + "</td><td>" + esc(x.n) + "</td><td>" + x.s + "</td><td>" + x.p + "</td></tr>").join("") + "</table>" : "<p>Noch niemand hat gespielt. Sei die oder der Erste!</p>") +
+    '<div class="knopfreihe" style="margin-top:16px;justify-content:flex-start"><button class="knopf grau" id="zur" type="button">← zurück</button></div></section>');
+  $("zur").onclick = () => name ? zeigeModi() : zeigeTitel();
+}
+
+/* --- Lehrkraft: Strg + Umschalt + L schaltet alle Level frei --- */
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey && e.shiftKey && (e.key === "L" || e.key === "l")) {
+    e.preventDefault(); alleFrei = !alleFrei; ton(alleFrei ? 990 : 330, .15);
+    const h = document.createElement("div"); h.textContent = alleFrei ? "🔓 Alle Level frei" : "🔒 Normale Sperre";
+    h.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#1f3b57;color:#fff;padding:8px 16px;border-radius:999px;z-index:60;font-weight:700";
+    document.body.appendChild(h); setTimeout(() => h.remove(), 1400);
+    if (name && document.getElementById("lv")) { const m = buehne.innerHTML.includes("PC lernen</h2>") ? "pc" : "bw"; zeigeLevels(m); }
+  }
+});
+
+zeigeTitel();
+</script>
+</body>
+</html>
