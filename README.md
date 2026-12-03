@@ -16,6 +16,7 @@ Neues Spiel ins Menü aufnehmen: in [index.html](index.html) oben im Abschnitt `
 | Holzcraft | [holzcraft](holzcraft/) | Abschlussspiel der Reihe Holz, TuN Klasse 6 |
 | Die Prüfungen von Holzhausen | [holzhausen](holzhausen/) | Holzbearbeitung, TuN Klasse 7 |
 | LeseHelden | [LeseHelden](LeseHelden/) | |
+| Erzählhelden der 5c | [ErzaehlHelden](ErzaehlHelden/) | Erlebniserzählung und Reizwortgeschichte, Deutsch Klasse 5 |
 | Energiepark Rheinsonne | [energiepark-rheinsonne](energiepark-rheinsonne/) | Erneuerbare Energien, TuN Klasse 9 |
 | Die Lichtwerke von Umbra | [lichtwerke-umbra](lichtwerke-umbra/) | Elektrotechnik und Löten, TuN Klasse 9 |
 | BTA6 – Boeselager Technik Autoprojekt 6 | [bta6](bta6/) | Verkehr der Zukunft, SPIKE-Programmierung, TuN Klasse 10 |
