@@ -1,4 +1,20 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style></head><body><title>Erzählhelden der 5c</title>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}/* ===== Italienische Hilfe ===== */
+body.it-on .sheet h2 .it{font-size:.62em}
+.it{display:none}
+body.it-on .it{display:block;font-style:italic;font-weight:400;font-size:.88em;line-height:1.35;color:#2f6b3f;margin-top:3px;text-transform:none;letter-spacing:0}
+body.it-on .it::before{content:"IT";display:inline-block;font-style:normal;font-weight:700;font-size:.72em;padding:0 5px;margin-right:6px;border-radius:5px;color:#fff;background:linear-gradient(90deg,#1f8f4e 0 33%,#9aa0a6 33% 66%,#cf2734 66%);vertical-align:1px}
+body.it-on .dlg .it,body.it-on #hint .it,body.it-on .quest-card .it,body.it-on #title .it{color:#9fe3b0}
+body.it-on #toast .it{color:#24502f}
+body.it-on .btn .it,body.it-on button.opt .it,body.it-on .chip .it,body.it-on .starter .it{font-size:.8em;opacity:.95}
+body.it-on .btn:not(.ghost) .it{color:inherit}
+body.it-on .hud-btn .it{display:none}
+.it-note{display:none;margin:4px auto 0;max-width:46ch;font-size:.78rem;line-height:1.35;text-align:left;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;color:#e8eefc}
+body.it-on .it-note{display:block}
+.it-toggle{font-size:.9rem;padding:8px 14px}
+.hud-btn.active{background:#1f8f4e;box-shadow:inset 0 0 0 2px #fff}
+body.it-on .sheet header::after{content:"IT: traduzione automatica (IA), possibili errori · KI-Übersetzung";display:block;font-size:.72rem;color:#7a6a49;margin-top:2px}
+@media print{.it,.it-note{display:none!important}}
+</style></head><body><title>Erzählhelden der 5c</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1583,5 +1599,728 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rebuild);
 requestAnimationFrame(loop);
 window.__game={collide,FUNKEN,drawChar,drawFckLogo,getFanTex,S:()=>S,setS:o=>{S=o},P,talk,interact,loadScene,scenes:()=>scenes,mode:()=>mode,openLogbook,targetOf};
 })();
+</script>
+<script>
+const IT_DICT={
+/* ---- Startseite, Figur, HUD ---- */
+"Boeselager Realschule plus Ahrweiler · Klasse 5c":"Scuola Boeselager Realschule plus di Ahrweiler · classe 5c",
+"Erzählhelden der 5c":"Gli eroi del racconto della 5c",
+"Es hat geschneit an der Boeselager Realschule plus! Sammle die Werkzeuge für spannende Geschichten, entdecke neue Orte und werde zur Erzählheldin oder zum Erzählhelden.":"È nevicato alla scuola Boeselager! Raccogli gli strumenti per scrivere storie emozionanti, scopri posti nuovi e diventa un'eroina o un eroe del racconto.",
+"Neues Spiel":"Nuova partita",
+"Weiterspielen":"Continua a giocare",
+"Mit Lesehelden-Figur starten":"Inizia con il personaggio di Lesehelden",
+"Laufen: Pfeiltasten, WASD oder irgendwo hintippen · Sprechen: Leertaste, E oder antippen":"Camminare: frecce, WASD o tocca un punto · Parlare: barra spaziatrice, E o tocca",
+"Spielstand löschen":"Cancella la partita salvata",
+"Wirklich löschen? Nochmal tippen":"Vuoi davvero cancellare? Tocca ancora una volta",
+"Spielstand gelöscht":"Partita cancellata",
+"Weiterspielen als {0}":"Continua a giocare come {0}",
+"Als {0} aus Lesehelden weiterspielen":"Continua come {0} di Lesehelden",
+"Wer bist du?":"Chi sei?",
+"Gestalte deine Spielfigur. Dein Vorname steht später in deinem Erzählhelden-Logbuch. Alles bleibt nur auf diesem Gerät gespeichert.":"Crea il tuo personaggio. Il tuo nome comparirà poi nel tuo diario di bordo. Tutto resta salvato solo su questo dispositivo.",
+"Vorname":"Nome",
+"Hautton":"Colore della pelle",
+"Frisur":"Pettinatura",
+"Haarfarbe":"Colore dei capelli",
+"Pulli":"Maglione",
+"Hose":"Pantaloni",
+"Los geht’s!":"Si parte!",
+"Bitte gib deinen Vornamen ein.":"Scrivi il tuo nome, per favore.",
+"Logbuch":"Diario di bordo",
+"weiter ▸":"avanti ▸",
+"Leertaste":"barra spaziatrice",
+"Mit {0} sprechen":"Parla con {0}",
+"{0} einsammeln":"Raccogli: {0}",
+"{0} lesen":"Leggi: {0}",
+"Neue Nebenquest: Wortfunken (0/10)":"Nuova missione extra: scintille di parole (0/10)",
+"Neue Nebenquest: Lukas’ Verb-Tresor":"Nuova missione extra: la cassaforte dei verbi di Lukas",
+"Text kopiert":"Testo copiato",
+
+/* ---- Orte und Personen ---- */
+"Herr Lösch, Hausmeister":"il signor Lösch, bidello",
+"Bruno, der Bücherwurm":"Bruno, il topo di biblioteca",
+"Schulbücherei":"biblioteca della scuola",
+"Sporthalle":"palestra",
+"Klassenraum":"aula",
+"Aula":"aula magna",
+"Eingang der Philipp Freiherr von Boeselager Realschule plus Ahrweiler. Hier sind Sekretariat, Lehrerzimmer und Fachräume.":"Ingresso della scuola Boeselager di Ahrweiler. Qui ci sono la segreteria, la sala insegnanti e le aule speciali.",
+"Der Klassenraum der 5c ist im Container C3 rechts am Schulhof: Raum C32, ganz hinten links.":"L'aula della 5c è nel container C3, a destra nel cortile: aula C32, in fondo a sinistra.",
+"Haltestelle Schützenstraße. Hier kommen morgens die Schulbusse an.":"Fermata Schützenstraße. Qui la mattina arrivano gli scuolabus.",
+"Die Sporthalle. Hier habt ihr Sportunterricht. Heute ist sie abgeschlossen.":"La palestra. Qui fate educazione fisica. Oggi è chiusa a chiave.",
+"Die Verwaltung ist in C4, direkt unter C3 im selben Container-Komplex. Hier kann man Fundsachen abholen und Fragen stellen.":"L'amministrazione è nel C4, proprio sotto il C3. Qui puoi ritirare gli oggetti smarriti e fare domande.",
+"Bolzplatz. In der großen Pause wird hier gekickt. Jemand hat mit Kreide „Betze“ an die Bande geschrieben.":"Campetto da calcio. Durante la ricreazione qui si gioca a pallone. Qualcuno ha scritto col gesso „Betze“ sul bordo.",
+"An der Tafel steht: „Erzählen ist … Kino im Kopf.“ Darunter hat jemand eine Spannungskurve gemalt.":"Sulla lavagna c'è scritto: „Raccontare è … cinema nella testa.“ Sotto qualcuno ha disegnato una curva della tensione.",
+"Ein Rednerpult mit Mikrofon. Hier liest die 5c bald ihre eigenen Geschichten vor.":"Un leggio con il microfono. Qui presto la 5c leggerà ad alta voce le sue storie.",
+"Abenteuer, Fantasy, Krimis … Jedes Regal hat ein Schild mit dem Genre.":"Avventura, fantasy, gialli … Ogni scaffale ha un cartello con il genere.",
+"Eine Kiste voller Bälle. Einer hat einen Filzstift-Spruch: „Wer erzählt, trifft!“":"Una cassa piena di palloni. Su uno c'è scritto col pennarello: „Chi racconta, fa centro!“",
+"Die Sporthalle. Heute ist sie offen: Die 5c übt für das Elfmeter-Turnier.":"La palestra. Oggi è aperta: la 5c si allena per il torneo di rigori.",
+"Wow, über Nacht hat es geschneit! Der ganze Schulhof ist weiß.":"Wow, stanotte ha nevicato! Tutto il cortile è bianco.",
+"Frau Waters wollte mit uns etwas Neues anfangen: das Erzählen. Sie wartet im Klassenraum der 5c, Raum C32 im Container C3. Der goldene Pfeil zeigt mir den Weg.":"La signora Waters voleva iniziare con noi qualcosa di nuovo: il racconto. Mi aspetta nell'aula della 5c, aula C32 nel container C3. La freccia dorata mi mostra la strada.",
+"Und die Sporthalle ist heute offen. Da war ich noch nie drin …":"E oggi la palestra è aperta. Non ci sono mai entrato …",
+
+/* ---- Fans und Mitschüler ---- */
+"Rote Teufel! Hast du Herrn Meyers Bericht gelesen? Jetzt klingt er wie eine echte Geschichte!":"Diavoli Rossi! Hai letto il resoconto del signor Meyer? Adesso sembra una vera storia!",
+"„Der Ball flog an den Pfosten und dann ins Netz!“ Präteritum. So schreibt man das!":"„La palla colpì il palo e poi entrò in rete!“ Präteritum. Così si scrive!",
+"Ich habe nachgezählt: In Herrn Meyers Bericht stehen acht Verben im Präteritum. Alle richtig!":"Ho contato: nel resoconto del signor Meyer ci sono otto verbi al Präteritum. Tutti giusti!",
+"Auf geht’s, Lautern! Heute Abend schreibe ich auf, wie ich mein erstes Tor geschossen habe. Mit Zeitlupe!":"Forza Lautern! Stasera scrivo come ho segnato il mio primo gol. Al rallentatore!",
+"Den Doppelhalter habe ich in Technik gebaut. Und darüber schreibe ich meine Reizwortgeschichte: Holz, Säge, Fanblock!":"Lo striscione l'ho costruito a tecnica. E ci scrivo sopra la mia storia con parole stimolo: legno, sega, curva dei tifosi!",
+"Meine Geschichte beginnt so: „An einem kalten Samstag im November …“ Klingt gut, oder?":"La mia storia comincia così: „Un freddo sabato di novembre …“ Suona bene, vero?",
+"Meine Oma erzählt immer von der Westkurve. Ganz spannend, mit Gänsehaut-Momenten.":"Mia nonna racconta sempre della curva ovest. Emozionantissimo, da pelle d'oca.",
+"Wer erzählt, gewinnt! Fast so wie der FCK.":"Chi racconta, vince! Quasi come l'FCK.",
+"Ich schreibe in mein Erzählheft, wie mein Hamster in meine Schultasche geklettert ist. Der Höhepunkt war in der Mathestunde!":"Nel mio quaderno dei racconti scrivo di quando il mio criceto si è arrampicato nella mia cartella. Il momento culminante è stato nell'ora di matematica!",
+"Mein Tipp: Verrate in der Einleitung nie schon das Ende. Sonst liest keiner weiter.":"Il mio consiglio: nell'introduzione non svelare mai la fine. Altrimenti nessuno continua a leggere.",
+"Wusstest du, dass „Präteritum“ aus dem Lateinischen kommt? Es heißt so viel wie „vorübergegangen“. Passt doch für Geschichten!":"Lo sapevi che „Präteritum“ viene dal latino? Vuol dire più o meno „passato“. Perfetto per le storie!",
+"Gleich ist Elfmeter-Turnier! Letztes Jahr habe ich den entscheidenden Elfer verschossen. Darüber schreibe ich eine Geschichte, mit Zeitlupe!":"Tra poco c'è il torneo di rigori! L'anno scorso ho sbagliato il rigore decisivo. Ci scrivo una storia, al rallentatore!",
+"Herr Meyer hat seinen Bericht im Präsens geschrieben? Das klingt ja wie ein Liveticker!":"Il signor Meyer ha scritto il suo resoconto al presente? Sembra una cronaca in diretta!",
+"Ich benutze die Gefühlstabelle. Statt „Ich hatte Angst“ schreibe ich: „Mein Herz klopfte bis zum Hals.“":"Uso la tabella delle emozioni. Invece di „Avevo paura“ scrivo: „Il cuore mi batteva in gola.“",
+"Erzählen ist wie ein Elfmeter: Anlauf nehmen, Spannung aufbauen und dann im richtigen Moment zuschlagen!":"Raccontare è come un rigore: prendi la rincorsa, costruisci la tensione e poi colpisci al momento giusto!",
+
+/* ---- Allgemeine Knöpfe und Rückmeldungen ---- */
+"Weiter":"Avanti",
+"Prüfen":"Controlla",
+"Zum Quiz":"Al quiz",
+"Nächste Frage":"Domanda successiva",
+"Auswertung":"Risultato",
+"Quiz wiederholen":"Ripeti il quiz",
+"Frage {0} von {1}":"Domanda {0} di {1}",
+"{0} von {1} Punkten":"{0} su {1} punti",
+"{0}: Ergebnis":"{0}: risultato",
+"Richtig! {0}":"Giusto! {0}",
+"Noch nicht. Lies die Frage noch einmal genau.":"Non ancora. Rileggi bene la domanda.",
+"Stark! Du kennst dich richtig gut aus.":"Bravissimo! Conosci molto bene l'argomento.",
+"Gut gemacht! Ein paar Dinge kannst du noch einmal wiederholen.":"Ben fatto! Puoi ripassare ancora un paio di cose.",
+"Das war ein Anfang. Versuch es ruhig noch einmal.":"È un inizio. Prova pure un'altra volta.",
+"Schreibe hier in ganzen Sätzen …":"Scrivi qui con frasi complete (in tedesco) …",
+"Satzanfänge zum Antippen:":"Inizi di frase da toccare:",
+"Ins Logbuch eintragen":"Scrivi nel diario di bordo",
+"Noch {0} Zeichen, dann kannst du eintragen.":"Ancora {0} caratteri, poi puoi salvare.",
+"Super, das reicht. Du darfst gern noch mehr schreiben.":"Super, basta così. Se vuoi puoi scrivere ancora.",
+"wählen …":"scegli …",
+"Alles richtig!":"Tutto giusto!",
+"{0} von {1} richtig. {2}":"{0} di {1} giuste. {2}",
+"Die rot markierten Felder stimmen noch nicht.":"I campi segnati in rosso non sono ancora giusti.",
+"Merke:":"Ricorda:",
+"Tipp:":"Consiglio:",
+"Trick:":"Trucco:",
+"Los geht’s":"Si parte",
+"Quiz":"Quiz",
+
+/* ---- Herr Lösch / Wortfunken ---- */
+"Morgen! Ich bin Herr Lösch, der Hausmeister. Und du bist bestimmt {0}. Hast du den Schnee gesehen?":"Buongiorno! Sono il signor Lösch, il bidello. E tu sei sicuramente {0}. Hai visto la neve?",
+"Heute Nacht hat der Wind das Fenster der Schreibwerkstatt aufgedrückt. Dabei sind die Wortfunken von Frau Waters herausgeflogen. Jetzt leuchten sie überall auf dem Gelände!":"Stanotte il vento ha spalancato la finestra del laboratorio di scrittura. Così sono volate fuori le scintille di parole della signora Waters. Adesso brillano dappertutto nella scuola!",
+"Das sind besondere Wörter, die Geschichten spannend machen. Zehn Stück. Einige liegen draußen, andere sind in die Gebäude geweht. Sammelst du sie für mich ein? Geh einfach hin und tippe sie an.":"Sono parole speciali che rendono emozionanti le storie. Sono dieci. Alcune sono fuori, altre sono volate dentro gli edifici. Me le raccogli? Vai lì e toccale.",
+"Die Wortfunken sind wieder sicher in der Schreibwerkstatt. Und das Fenster habe ich festgeschraubt!":"Le scintille di parole sono di nuovo al sicuro nel laboratorio di scrittura. E la finestra l'ho avvitata bene!",
+"Du hast schon {0} von {1} Wortfunken. Schau auch in der Sporthalle, der Aula, der Bücherei und im Klassenraum nach!":"Hai già {0} scintille di parole su {1}. Guarda anche in palestra, nell'aula magna, in biblioteca e in classe!",
+"Alle zehn! Klasse! Aber jetzt sind sie durcheinander. Hilf mir, sie in die richtigen Kisten zu sortieren.":"Tutte e dieci! Fantastico! Ma adesso sono in disordine. Aiutami a metterle nelle casse giuste.",
+"Wortfunken sortieren":"Ordina le scintille di parole",
+"In welche Kiste gehört jeder Wortfunke?":"In quale cassa va ogni scintilla di parola?",
+"Tipp: Diese Wörter kannst du in der Klassenarbeit gut gebrauchen! Schreib sie in den Werkzeugkasten deines Erzählhefts.":"Consiglio: queste parole ti saranno utili nella verifica! Scrivile nella cassetta degli attrezzi del tuo quaderno dei racconti.",
+"Herr Lösch ist begeistert und schenkt dir den goldenen Wortfunken. Die Wörter stehen jetzt in deinem Logbuch.":"Il signor Lösch è entusiasta e ti regala la scintilla d'oro. Le parole adesso sono nel tuo diario di bordo.",
+"Goldener Wortfunke":"Scintilla di parole d'oro",
+"Wortfunken: {0}":"Scintille di parole: {0}",
+"Satzanfang":"inizio di frase",
+"treffendes Verb":"verbo preciso",
+"Gefühl / Körper":"emozione / corpo",
+"Plötzlich":"All'improvviso",
+"Im letzten Augenblick":"All'ultimo momento",
+"Wie aus dem Nichts":"Come dal nulla",
+"schleichen":"camminare piano piano (di nascosto)",
+"flüstern":"sussurrare",
+"stolpern":"inciampare",
+"huschen":"sgattaiolare",
+"Gänsehaut":"pelle d'oca",
+"Herzklopfen":"batticuore",
+"Kloß im Hals":"nodo in gola",
+
+/* ---- Questkarte ---- */
+"Quest 1 · Aufbau":"Missione 1 · Struttura",
+"Quest 2 · Präteritum":"Missione 2 · Präteritum",
+"Quest 3 · Spannung":"Missione 3 · Tensione",
+"Quest 4 · Wörtliche Rede":"Missione 4 · Discorso diretto",
+"Finale":"Finale",
+"Geschafft":"Fatto",
+"Zurück in der 5c":"Di nuovo nella 5c",
+"Geh in den Klassenraum der 5c (Raum C32 im Container C3 rechts am Schulhof) und sprich mit Frau Waters.":"Vai nell'aula della 5c (aula C32 nel container C3, a destra nel cortile) e parla con la signora Waters.",
+"Das Geschichten-Puzzle":"Il puzzle della storia",
+"Frau Waters wartet im Klassenraum C32.":"La signora Waters ti aspetta nell'aula C32.",
+"Herr Meyers Zeitmaschine":"La macchina del tempo del signor Meyer",
+"Herr Meyer wartet in der Sporthalle (oben links am Schulhof).":"Il signor Meyer ti aspetta in palestra (in alto a sinistra nel cortile).",
+"Das Gefühle-Studio":"Lo studio delle emozioni",
+"Frau Waters wartet in der Aula.":"La signora Waters ti aspetta nell'aula magna.",
+"Brunos Sprechblasen":"I fumetti di Bruno",
+"Geh in die Schulbücherei zu Bruno, dem Bücherwurm.":"Vai in biblioteca da Bruno, il topo di biblioteca.",
+"Die Reizwort-Generalprobe":"La prova generale con le parole stimolo",
+"Frau Waters und Herr Meyer warten auf dem Schulhof.":"La signora Waters e il signor Meyer ti aspettano nel cortile.",
+"Du bist ein Erzählheld!":"Sei un eroe del racconto!",
+"Schau in dein Logbuch und speichere es als PDF. Klebe es in dein Erzählheft.":"Guarda il tuo diario di bordo e salvalo come PDF. Incollalo nel tuo quaderno dei racconti.",
+"Nebenquest: Lukas wartet beim Fanblock auf dem Schulhof.":"Missione extra: Lukas ti aspetta vicino ai tifosi nel cortile.",
+
+/* ---- Frau Waters / Quest 1 ---- */
+"Da bist du ja, {0}! Schön, dass du da bist. Draußen liegt Schnee, und hier drin wird es heute spannend.":"Eccoti, {0}! Che bello che sei qui. Fuori c'è la neve, e qui dentro oggi sarà emozionante.",
+"Jetzt kommt unser nächstes großes Thema: das Erzählen. Am Ende schreibt ihr eine Klassenarbeit, eine Reizwortgeschichte.":"Adesso arriva il nostro prossimo grande tema: il racconto. Alla fine scriverete una verifica: una storia con parole stimolo.",
+"Hier im Spiel sammelst du alle Werkzeuge, die du dafür brauchst: Aufbau, Präteritum, Gefühle, Zeitlupe und wörtliche Rede. Alles kommt in dein Erzählhelden-Logbuch.":"In questo gioco raccogli tutti gli strumenti che ti servono: struttura, Präteritum, emozioni, rallentatore e discorso diretto. Tutto va nel tuo diario di bordo.",
+"Wir fangen gleich an. Lina aus unserer Lesedetektive-Geschichte hat ein neues Abenteuer erlebt, aber die Geschichte ist völlig durcheinandergeraten …":"Cominciamo subito. Lina, della nostra storia dei detective della lettura, ha vissuto una nuova avventura, ma la storia è tutta in disordine …",
+"Bereit für das Geschichten-Puzzle? Dann los!":"Pronto per il puzzle della storia? Allora via!",
+"Herr Meyer sucht dich! Er ist in der Sporthalle und bereitet das Elfmeter-Turnier vor. Es geht wohl wieder um den Betze …":"Il signor Meyer ti cerca! È in palestra e prepara il torneo di rigori. Forse si parla di nuovo del Betze …",
+"Bruno, der Bücherwurm, wartet in der Schulbücherei auf dich. Er hat ein Problem mit seinen Sprechblasen.":"Bruno, il topo di biblioteca, ti aspetta in biblioteca. Ha un problema con i suoi fumetti.",
+"Ich freue mich schon auf deine Geschichte bei der Autorenlesung! Vergiss nicht, dein Logbuch als PDF zu speichern.":"Non vedo l'ora di sentire la tua storia alla lettura degli autori! Non dimenticare di salvare il tuo diario di bordo come PDF.",
+"Frau Waters wartet in der Aula auf dich.":"La signora Waters ti aspetta nell'aula magna.",
+"Ab in die Schulbücherei! Bruno wartet.":"Via in biblioteca! Bruno ti aspetta.",
+"An einem Freitagnachmittag im Oktober spielte Lina mit ihrer Freundin Aylin im Garten Fußball. Den neuen Ball hatte Lina zu ihrem elften Geburtstag bekommen.":"Un venerdì pomeriggio di ottobre Lina giocava a calcio in giardino con la sua amica Aylin. Il pallone nuovo Lina l'aveva ricevuto per il suo undicesimo compleanno.",
+"Aylin wollte einen Elfmeter schießen. Lina stand im Tor zwischen zwei Blumentöpfen. „Den hältst du nie!“, rief Aylin und lief an.":"Aylin voleva tirare un rigore. Lina era in porta tra due vasi di fiori. „Questo non lo pari mai!“, gridò Aylin e prese la rincorsa.",
+"Der Ball flog hoch über Linas Kopf, über die Hecke und landete mit einem dumpfen „Plopp“ im Garten von Herrn Brenner. Alle Kinder in der Straße wussten: Bei Herrn Brenner wohnte Rocky, ein riesiger Schäferhund.":"La palla volò alta sopra la testa di Lina, oltre la siepe, e atterrò con un sordo „plop“ nel giardino del signor Brenner. Tutti i bambini della via lo sapevano: dal signor Brenner viveva Rocky, un enorme pastore tedesco.",
+"Lina schluckte. Sie schob sich durch das Loch in der Hecke. Der Rasen war nass und ihre Turnschuhe quietschten bei jedem Schritt. Da lag der Ball, direkt neben der Hundehütte.":"Lina deglutì. Passò attraverso il buco nella siepe. Il prato era bagnato e le sue scarpe da ginnastica cigolavano a ogni passo. Lì c'era la palla, proprio accanto alla cuccia del cane.",
+"Sie schlich näher. Noch drei Schritte. Noch zwei. Plötzlich raschelte es hinter ihr. Ein lautes Bellen zerriss die Stille. Linas Herz raste. Langsam drehte sie sich um …":"Si avvicinò piano piano. Ancora tre passi. Ancora due. All'improvviso qualcosa frusciò dietro di lei. Un forte abbaiare ruppe il silenzio. Il cuore di Lina batteva fortissimo. Lentamente si girò …",
+"… und sah in zwei große braune Augen. Rocky wedelte mit dem Schwanz, schnappte sich den Ball und legte ihn Lina vor die Füße. Er wollte nur mitspielen!":"… e vide due grandi occhi marroni. Rocky scodinzolò, afferrò la palla e la mise ai piedi di Lina. Voleva solo giocare!",
+"Seit diesem Tag holte Lina jeden Freitag Rocky zum Spielen ab. Und Herr Brenner freute sich, dass sein Hund endlich Freunde gefunden hatte.":"Da quel giorno, ogni venerdì Lina andava a prendere Rocky per giocare. E il signor Brenner era contento che il suo cane avesse finalmente trovato degli amici.",
+"1. Das Geschichten-Puzzle":"1. Il puzzle della storia",
+"Dein Auftrag:":"Il tuo compito:",
+"Bringe die sieben Teile in die richtige Reihenfolge. Wähle bei jedem Teil die passende Nummer (1 bis 7).":"Metti le sette parti nell'ordine giusto. Per ogni parte scegli il numero adatto (da 1 a 7).",
+"Tipp: Die Einleitung sagt, wer, wo und wann. Der Schluss erzählt, was danach war.":"Consiglio: l'introduzione dice chi, dove e quando. La conclusione racconta che cosa è successo dopo.",
+"Achte auf Hinweise: Wann fliegt der Ball? Wann ist Lina schon im fremden Garten?":"Fai attenzione agli indizi: quando vola la palla? Quando è già Lina nel giardino del vicino?",
+"Weiter zur Spannungskurve":"Avanti alla curva della tensione",
+"2. Die Spannungskurve":"2. La curva della tensione",
+"So ist eine Erzählung aufgebaut:":"Così è costruito un racconto:",
+"Einleitung (kurz: wer, wo, wann, was) · Hauptteil, in dem die Spannung Schritt für Schritt steigt · Höhepunkt, der spannendste Moment · Schluss (kurz und passend).":"Introduzione (breve: chi, dove, quando, che cosa) · Parte centrale, in cui la tensione sale passo dopo passo · Momento culminante, il momento più emozionante · Conclusione (breve e adatta).",
+"Einleitung":"Introduzione",
+"Hauptteil":"Parte centrale",
+"Höhepunkt":"Momento culminante",
+"Schluss":"Conclusione",
+"Es gibt nur eine Einleitung und einen Schluss. Der Höhepunkt ist der Moment, in dem Lina den Hund bellen hört.":"C'è una sola introduzione e una sola conclusione. Il momento culminante è quando Lina sente il cane abbaiare.",
+"Weiter zur Einleitung":"Avanti all'introduzione",
+"3. Gut anfangen":"3. Cominciare bene",
+"Welche Einleitung ist am besten?":"Quale introduzione è la migliore?",
+"An einem Freitagnachmittag im Oktober spielten Aylin und ich in unserem Garten Fußball.":"Un venerdì pomeriggio di ottobre io e Aylin giocavamo a calcio nel nostro giardino.",
+"Ich erzähle euch jetzt, wie mich ein Hund fast gefressen hätte und am Ende war alles gut.":"Adesso vi racconto come un cane mi stava quasi per mangiare e alla fine è andato tutto bene.",
+"Es war einmal ein Ball.":"C'era una volta una palla.",
+"Sie beantwortet die W-Fragen und verrät das Ende nicht.":"Risponde alle domande chi, dove, quando, che cosa e non svela la fine.",
+"„An einem Freitagnachmittag im Oktober“ beantwortet die Frage …":"„Un venerdì pomeriggio di ottobre“ risponde alla domanda …",
+"Wann?":"Quando?",
+"Wer?":"Chi?",
+"Wo?":"Dove?",
+"Was?":"Che cosa?",
+"Warum?":"Perché?",
+"Das ist die Zeitangabe.":"È l'indicazione di tempo.",
+"„im Garten“ beantwortet die Frage …":"„in giardino“ risponde alla domanda …",
+"Das ist der Ort.":"È il luogo.",
+"Quiz: Aufbau einer Erzählung":"Quiz: la struttura di un racconto",
+"Was gehört in die Einleitung?":"Che cosa va nell'introduzione?",
+"Wer, wo, wann und was":"Chi, dove, quando e che cosa",
+"Das Ende der Geschichte":"La fine della storia",
+"Eine lange Beschreibung des Höhepunkts":"Una lunga descrizione del momento culminante",
+"Die Einleitung führt kurz in die Situation ein.":"L'introduzione presenta brevemente la situazione.",
+"Was passiert im Hauptteil?":"Che cosa succede nella parte centrale?",
+"Die Spannung steigt Schritt für Schritt":"La tensione sale passo dopo passo",
+"Die Geschichte ist schon vorbei":"La storia è già finita",
+"Man stellt nur die Personen vor":"Si presentano solo i personaggi",
+"Schritt für Schritt geht es auf den Höhepunkt zu.":"Passo dopo passo si va verso il momento culminante.",
+"Was ist der Höhepunkt?":"Che cos'è il momento culminante?",
+"Der spannendste Moment der Geschichte":"Il momento più emozionante della storia",
+"Der erste Satz":"La prima frase",
+"Die Überschrift":"Il titolo",
+"Den Höhepunkt erzählst du besonders ausführlich.":"Il momento culminante lo racconti in modo molto dettagliato.",
+"Wie sollte der Schluss sein?":"Come deve essere la conclusione?",
+"Kurz und passend, die Spannung löst sich":"Breve e adatta, la tensione si scioglie",
+"Genauso lang wie der Hauptteil":"Lunga quanto la parte centrale",
+"Mit einem ganz neuen Abenteuer":"Con un'avventura completamente nuova",
+"Ein guter Schluss rundet die Geschichte ab.":"Una buona conclusione chiude bene la storia.",
+"Was ist eine Erlebniserzählung?":"Che cos'è un racconto di un'esperienza?",
+"Eine Geschichte über ein Erlebnis, spannend erzählt":"Una storia su un'esperienza vissuta, raccontata in modo emozionante",
+"Ein Bericht mit nur Fakten":"Un resoconto con solo fatti",
+"Eine Beschreibung von einem Gegenstand":"La descrizione di un oggetto",
+"Du erzählst ein Erlebnis so, dass die Leser mitfiebern.":"Racconti un'esperienza in modo che i lettori vivano la tensione con te.",
+"Meine Einleitung":"La mia introduzione",
+"Denke an ein eigenes Erlebnis (das erste Tor, ein verlorenes Handy, eine Übernachtung …). Schreibe dazu eine Einleitung mit den W-Fragen. Verrate das Ende noch nicht!":"Pensa a una tua esperienza (il primo gol, un cellulare perso, una notte fuori casa …). Scrivi un'introduzione con le domande chi, dove, quando, che cosa. Non svelare ancora la fine!",
+"Wer ist dabei?":"Chi c'è?",
+"Wo und wann passiert es?":"Dove e quando succede?",
+"Was machst du gerade?":"Che cosa stai facendo?",
+"Letzten Sommer":"L'estate scorsa",
+"Es war ein ganz normaler":"Era un normalissimo",
+"Zusammen mit":"Insieme a",
+"Quest geschafft: Spannungskurve":"Missione compiuta: curva della tensione",
+"Spannungskurve":"Curva della tensione",
+"Frau Waters hängt Linas Geschichte als Spannungskurve an die Tafel. Du bekommst das Abzeichen Spannungskurve! Herr Meyer wartet in der Sporthalle auf dich.":"La signora Waters appende la storia di Lina alla lavagna come curva della tensione. Ricevi il distintivo Curva della tensione! Il signor Meyer ti aspetta in palestra.",
+"Hallo! Hilf erst einmal Frau Waters im Klassenraum. Danach brauche ich dich, es ist dringend. Na gut, fast dringend.":"Ciao! Prima aiuta la signora Waters in classe. Dopo ho bisogno di te, è urgente. Va bene, quasi urgente.",
+
+/* ---- Quest 2: Präteritum ---- */
+"{0}! Dank dir habe ich letztes Mal den Zug zum Betze erwischt. Das Spiel war der Wahnsinn!":"{0}! Grazie a te l'ultima volta ho preso il treno per il Betze. La partita è stata pazzesca!",
+"Ich habe für die Zeitung vom Fanclub aufgeschrieben, was ich erlebt habe. Aber irgendwie klingt das wie ein Liveticker und nicht wie eine Geschichte.":"Per il giornalino del fan club ho scritto quello che ho vissuto. Ma in qualche modo sembra una cronaca in diretta e non una storia.",
+"Frau Waters sagt, ich habe in der falschen Zeitform geschrieben. Geschichten stehen im Präteritum! Kannst du meine Verben mit der Zeitmaschine reparieren?":"La signora Waters dice che ho usato il tempo sbagliato. Le storie si scrivono al Präteritum (passato)! Puoi riparare i miei verbi con la macchina del tempo?",
+"Der Fanclub-Bericht ist gedruckt! Alle Verben im Präteritum. Danke dir!":"Il resoconto per il fan club è stampato! Tutti i verbi al Präteritum. Grazie!",
+"1. Der Fanclub-Bericht":"1. Il resoconto per il fan club",
+"Geschichten stehen im Präteritum. Schwache Verben bekommen -te (spielen → spielte). Starke Verben ändern sich (laufen → lief).":"Le storie si scrivono al Präteritum (passato). I verbi deboli prendono -te (spielen → spielte). I verbi forti cambiano (laufen → lief).",
+"Herr Meyer hat im Präsens geschrieben. Wähle bei jedem Verb die richtige Präteritum-Form.":"Il signor Meyer ha scritto al presente. Per ogni verbo scegli la forma giusta del Präteritum.",
+"Am Samstag ___ ich mit dem Fanclub zum Betzenberg.":"Sabato ___ (andare) con il fan club al Betzenberg.",
+"Im Zug ___ alle die Lieder der Roten Teufel.":"In treno tutti ___ (cantare) le canzoni dei Diavoli Rossi.",
+"Vor dem Stadion ___ ich mir eine Bratwurst.":"Davanti allo stadio mi ___ (comprare) una salsiccia.",
+"Dann ___ wir in die Westkurve.":"Poi ___ (andare) nella curva ovest.",
+"In der 89. Minute ___ es immer noch 0:0.":"All'89° minuto ___ (essere) ancora 0 a 0.",
+"Plötzlich ___ unser Stürmer aufs Tor.":"All'improvviso il nostro attaccante ___ (tirare) in porta.",
+"Der Ball ___ an den Pfosten und dann ins Netz!":"La palla ___ (volare) contro il palo e poi in rete!",
+"Ich ___ so laut, dass mir der Hals wehtat.":"___ (gridare) così forte che mi faceva male la gola.",
+"Frag dich: Wie würde es in einem Märchen klingen? „Es war einmal …“":"Chiediti: come suonerebbe in una fiaba? „C'era una volta …“",
+"Herr Meyers Bericht:":"Il resoconto del signor Meyer:",
+"Weiter zur Zeitmaschine":"Avanti alla macchina del tempo",
+"2. Zeitmaschine: Verb {0} von {1}":"2. Macchina del tempo: verbo {0} di {1}",
+"Schnell! Wähle die Präteritum-Form (er/sie). Du hast 8 Sekunden.":"Veloce! Scegli la forma del Präteritum (er/sie = lui/lei). Hai 8 secondi.",
+"Zeit um! Richtig ist: {0}":"Tempo scaduto! La risposta giusta è: {0}",
+"Richtig ist: {0}":"La risposta giusta è: {0}",
+"Richtig: {0}":"Giusto: {0}",
+"Nächstes Verb":"Verbo successivo",
+"3. Die Ausnahme":"3. L'eccezione",
+"„Tor!“, schrie Herr Meyer. „Das ist der Sieg!“ Warum steht „ist“ hier im Präsens?":"„Gol!“, gridò il signor Meyer. „Questa è la vittoria!“ Perché qui „ist“ (è) è al presente?",
+"Weil es wörtliche Rede ist: Figuren sprechen wie im echten Leben":"Perché è discorso diretto: i personaggi parlano come nella vita vera",
+"Weil Herr Meyer einen Fehler gemacht hat":"Perché il signor Meyer ha fatto un errore",
+"Weil Fußball immer im Präsens steht":"Perché il calcio è sempre al presente",
+"In der wörtlichen Rede darf das Präsens stehen. Der Erzähltext bleibt im Präteritum.":"Nel discorso diretto si può usare il presente. Il testo del racconto resta al Präteritum.",
+"Quiz: Präteritum":"Quiz: Präteritum",
+"In welcher Zeitform erzählt man Geschichten?":"In quale tempo verbale si raccontano le storie?",
+"Präteritum":"Präteritum (passato)",
+"Präsens":"Präsens (presente)",
+"Das Präteritum ist die Erzählzeit.":"Il Präteritum è il tempo del racconto.",
+"Wie heißt „spielen“ im Präteritum (er/sie)?":"Come si dice „spielen“ (giocare) al Präteritum (er/sie)?",
+"Schwache Verben bekommen -te.":"I verbi deboli prendono -te.",
+"Wie heißt „gehen“ im Präteritum (er/sie)?":"Come si dice „gehen“ (andare) al Präteritum (er/sie)?",
+"„gehen“ ist ein starkes Verb.":"„gehen“ è un verbo forte.",
+"Welcher Satz steht im Präteritum?":"Quale frase è al Präteritum?",
+"„rannte“ ist Präteritum. „ist gerannt“ ist Perfekt.":"„rannte“ è Präteritum. „ist gerannt“ è Perfekt (passato prossimo).",
+"Herrn Meyers Bonusfrage: Wie nennen die Fans das Stadion auf dem Betzenberg liebevoll?":"Domanda bonus del signor Meyer: come chiamano affettuosamente i tifosi lo stadio sul Betzenberg?",
+"Mein Wochenende im Präteritum":"Il mio fine settimana al Präteritum",
+"Erzähle in mindestens fünf Sätzen, was du am letzten Wochenende erlebt hast. Achte darauf, dass alle Verben im Präteritum stehen.":"Racconta in almeno cinque frasi che cosa hai fatto lo scorso fine settimana. Fai attenzione che tutti i verbi siano al Präteritum.",
+"Was hast du gemacht?":"Che cosa hai fatto?",
+"Wer war dabei?":"Chi c'era?",
+"Was war das Beste daran?":"Qual è stata la cosa più bella?",
+"Am Samstag":"Sabato",
+"Zuerst":"Prima",
+"Danach":"Dopo",
+"Am Abend":"La sera",
+"Quest geschafft: Zeitmaschine":"Missione compiuta: macchina del tempo",
+"Zeitmaschine":"Macchina del tempo",
+"„Jetzt klingt es wie eine richtige Geschichte!“, ruft Herr Meyer. Du bekommst die Zeitmaschine. Hörst du das? Auf dem Schulhof wird schon gefeiert … Danach wartet Frau Waters in der Aula.":"„Adesso sembra una vera storia!“, esclama il signor Meyer. Ricevi la macchina del tempo. Senti? Nel cortile si festeggia già … Poi la signora Waters ti aspetta nell'aula magna.",
+
+/* ---- Nebenquest Lukas ---- */
+"Mein Tagebuch ist wieder offen, und alle Verben stimmen. „Ich kam, ich sah, ich schrieb!“ Danke dir!":"Il mio diario è di nuovo aperto e tutti i verbi sono giusti. „Venni, vidi, scrissi!“ Grazie!",
+"{0}, gut, dass du kommst! Mein Tagebuch hat ein Zahlenschloss: den Verb-Tresor.":"{0}, meno male che sei arrivato! Il mio diario ha un lucchetto a combinazione: la cassaforte dei verbi.",
+"Er geht nur auf, wenn alle Verben im Präteritum stimmen. Bei den unregelmäßigen Verben bin ich aber durcheinandergekommen. Die ändern sich innen drin: laufen wird lief, nicht laufte!":"Si apre solo se tutti i verbi al Präteritum sono giusti. Ma con i verbi irregolari mi sono confuso. Cambiano dentro: laufen diventa lief, non laufte!",
+"Hilfst du mir? Drei Schlösser: ein Verb-Memory, eine Fehlerjagd in meinem Tagebuch und ein Quiz.":"Mi aiuti? Tre lucchetti: un memory dei verbi, una caccia agli errori nel mio diario e un quiz.",
+"Nebenquest · Unregelmäßige Verben":"Missione extra · Verbi irregolari",
+"Schloss 1: Das Verb-Memory":"Lucchetto 1: il memory dei verbi",
+"Unregelmäßige Verben ändern im Präteritum ihren Wortstamm: laufen → lief, sehen → sah. Manche bekommen dazu noch -te: denken → dachte, bringen → brachte. Diese Formen muss man lernen.":"I verbi irregolari al Präteritum cambiano la radice: laufen → lief, sehen → sah. Alcuni prendono anche -te: denken → dachte, bringen → brachte. Queste forme bisogna impararle a memoria.",
+"Decke immer zwei Karten auf. Finde zu jeder Grundform die passende Präteritum-Form.":"Scopri sempre due carte. Per ogni infinito trova la forma giusta del Präteritum.",
+"Paar gefunden: {0}":"Coppia trovata: {0}",
+"Züge: {0}":"Mosse: {0}",
+"Schloss 1 ist offen! Du hast {0} Züge gebraucht (6 sind das Minimum).":"Il lucchetto 1 è aperto! Hai usato {0} mosse (6 è il minimo).",
+"Weiter zu Schloss 2":"Avanti al lucchetto 2",
+"Schloss 2: Fehlerjagd im Tagebuch":"Lucchetto 2: caccia agli errori nel diario",
+"In Lukas’ Tagebuch sind 7 Verben falsch. Tippe sie an und drücke dann auf „Prüfen“.":"Nel diario di Lukas ci sono 7 verbi sbagliati. Toccali e poi premi „Prüfen“ (Controlla).",
+"Alle 7 Fehler gefunden! Grün siehst du die richtigen Formen.":"Hai trovato tutti e 7 gli errori! In verde vedi le forme giuste.",
+"Du hast {0} von 7 Fehlern gefunden. {1} markierte Wörter sind aber richtig (gelb). Tippe sie noch einmal an.":"Hai trovato {0} errori su 7. Ma {1} parole segnate sono giuste (gialle). Toccale ancora una volta.",
+"Du hast {0} von 7 Fehlern gefunden. Such weiter! Tipp: Lies jedes Verb mit „gestern“ davor.":"Hai trovato {0} errori su 7. Continua a cercare! Consiglio: leggi ogni verbo con „gestern“ (ieri) davanti.",
+"Weiter zu Schloss 3":"Avanti al lucchetto 3",
+"Schloss 3: Das Verb-Quiz":"Lucchetto 3: il quiz dei verbi",
+"Woran erkennst du ein unregelmäßiges Verb im Präteritum?":"Come riconosci un verbo irregolare al Präteritum?",
+"Der Wortstamm ändert sich (laufen → lief).":"La radice cambia (laufen → lief).",
+"Es bekommt immer -te (spielen → spielte).":"Prende sempre -te (spielen → spielte).",
+"Es steht nur in der wörtlichen Rede.":"Si usa solo nel discorso diretto.",
+"Der Stamm ändert sich. Darum muss man diese Formen lernen.":"La radice cambia. Per questo bisogna imparare queste forme.",
+"Wie heißt „sitzen“ im Präteritum (er/sie)?":"Come si dice „sitzen“ (essere seduto) al Präteritum (er/sie)?",
+"Wie heißt „bringen“ im Präteritum (er/sie)?":"Come si dice „bringen“ (portare) al Präteritum (er/sie)?",
+"„bringen“ ändert den Stamm und bekommt -te: brachte.":"„bringen“ cambia la radice e prende -te: brachte.",
+"„Wir ___ den Schlüssel unter der Matte.“":"„___ (trovare) la chiave sotto lo zerbino.“",
+"Welches Verb ist unregelmäßig?":"Quale verbo è irregolare?",
+"fliegen → flog. „spielen“ und „lachen“ bekommen nur -te.":"fliegen → flog. „spielen“ e „lachen“ prendono solo -te.",
+"Lukas’ Bonusfrage: Wie heißt „schlafen“ im Präteritum?":"Domanda bonus di Lukas: come si dice „schlafen“ (dormire) al Präteritum?",
+"Meine Pech-Geschichte":"La mia storia sfortunata",
+"Erzähle von einem Moment, in dem etwas schiefging. Benutze mindestens vier dieser unregelmäßigen Verben im Präteritum: {0}":"Racconta un momento in cui qualcosa è andato storto. Usa almeno quattro di questi verbi irregolari al Präteritum: {0}",
+"Was ist passiert?":"Che cosa è successo?",
+"Wie ging es aus?":"Come è finita?",
+"Unterstreiche in Gedanken jedes Verb: Steht es im Präteritum?":"Sottolinea nella mente ogni verbo: è al Präteritum?",
+"Zum Glück":"Per fortuna",
+"Nebenquest geschafft: Verb-Tresor":"Missione extra compiuta: cassaforte dei verbi",
+"Verb-Tresor":"Cassaforte dei verbi",
+"Klick! Der Tresor springt auf. „Ich kam, ich sah, ich schrieb!“, ruft Lukas. Du bekommst den Verb-Schlüssel. Die Verben stehen jetzt in deinem Logbuch.":"Clic! La cassaforte si apre. „Venni, vidi, scrissi!“, esclama Lukas. Ricevi la chiave dei verbi. I verbi adesso sono nel tuo diario di bordo.",
+
+/* ---- Quest 3: Gefühle ---- */
+"Willkommen im Gefühle-Studio, {0}! Hier in der Aula findet bald unsere Autorenlesung statt.":"Benvenuto nello studio delle emozioni, {0}! Qui nell'aula magna presto ci sarà la nostra lettura degli autori.",
+"Eine Geschichte wird erst richtig spannend, wenn die Leser mitfühlen. Heute lernst du, Gefühle zu zeigen und den Höhepunkt in Zeitlupe zu erzählen.":"Una storia diventa davvero emozionante quando i lettori provano le stesse emozioni. Oggi impari a mostrare le emozioni e a raccontare il momento culminante al rallentatore.",
+"1. Das Geräusche-Studio":"1. Lo studio dei rumori",
+"Kopfhörer auf!":"Metti le cuffie!",
+"Spiele jedes Geräusch ab. Was hörst du? Gute Erzähler nutzen Geräusche, um Spannung zu erzeugen.":"Fai partire ogni rumore. Che cosa senti? I bravi narratori usano i rumori per creare tensione.",
+"Ein klopfendes Herz":"Un cuore che batte",
+"Ein Fußball":"Un pallone",
+"Ein Wecker":"Una sveglia",
+"Schritte, die näher kommen":"Passi che si avvicinano",
+"Regen am Fenster":"Pioggia sulla finestra",
+"Ein Auto":"Una macchina",
+"Jemand klopft an die Tür":"Qualcuno bussa alla porta",
+"Eine Glocke":"Una campana",
+"Ein Hund":"Un cane",
+"Ein bellender Hund":"Un cane che abbaia",
+"Eine Katze":"Un gatto",
+"Ein Vogel":"Un uccello",
+"Eine knarrende Tür":"Una porta che cigola",
+"Ein Flugzeug":"Un aereo",
+"Eine Gitarre":"Una chitarra",
+"▶ Geräusch abspielen":"▶ Fai partire il rumore",
+"Was hörst du?":"Che cosa senti?",
+"Plötzlich hörte ich …":"All'improvviso sentii …",
+"Wähle ein Geräusch und schreibe einen spannenden Satz dazu:":"Scegli un rumore e scrivi una frase emozionante:",
+"2. Zeigen statt sagen":"2. Mostrare invece di dire",
+"Statt „Ich hatte Angst“ zeigst du, was der Körper macht und was die Figur denkt. Dann fühlen die Leser mit.":"Invece di „Avevo paura“ mostri che cosa fa il corpo e che cosa pensa il personaggio. Così i lettori provano le stesse emozioni.",
+"Welches Gefühl passt zu den Körperzeichen?":"Quale emozione va con i segnali del corpo?",
+"Angst":"paura",
+"Freude":"gioia",
+"Wut":"rabbia",
+"Nervosität":"nervosismo",
+"Peinlichkeit":"imbarazzo",
+"Erleichterung":"sollievo",
+"Mein Herz klopfte wie wild. Meine Hände zitterten.":"Il cuore mi batteva all'impazzata. Le mani mi tremavano.",
+"Ich sprang in die Luft und jubelte.":"Saltai in aria ed esultai.",
+"Ich ballte die Fäuste und stampfte mit dem Fuß.":"Strinsi i pugni e pestai il piede.",
+"Mein Bauch kribbelte und ich kaute auf meiner Lippe.":"Avevo le farfalle nello stomaco e mi mordevo il labbro.",
+"Mein Gesicht wurde knallrot. Am liebsten wäre ich im Boden versunken.":"Diventai rossissimo in faccia. Avrei voluto sprofondare.",
+"Ich atmete tief aus. Puh, Glück gehabt!":"Feci un lungo respiro. Uff, che fortuna!",
+"Weiter zum Satz-Upgrade":"Avanti a migliorare le frasi",
+"Welcher Satz zeigt das Gefühl besser?":"Quale frase mostra meglio l'emozione?",
+"Meine Knie wurden weich. „Bloß nicht runterschauen“, dachte ich.":"Mi tremavano le ginocchia. „Non guardare giù“, pensai.",
+"Ich hatte Angst auf dem Sprungturm.":"Avevo paura sul trampolino.",
+"Der Sprungturm war hoch.":"Il trampolino era alto.",
+"Körper + Gedanke: So fühlen die Leser mit.":"Corpo + pensiero: così i lettori provano le stesse emozioni.",
+"Welcher Satz nutzt die Sinne?":"Quale frase usa i sensi?",
+"Es roch nach Popcorn, und die Achterbahn ratterte über unseren Köpfen.":"C'era odore di popcorn e le montagne russe sferragliavano sopra le nostre teste.",
+"Wir waren auf der Kirmes.":"Eravamo al luna park.",
+"Die Kirmes war schön.":"Il luna park era bello.",
+"Riechen und hören machen die Szene lebendig.":"Odorare e sentire rendono viva la scena.",
+"Welcher Satz verrät, was die Figur denkt?":"Quale frase rivela che cosa pensa il personaggio?",
+"„Hoffentlich merkt das keiner“, dachte Emre.":"„Speriamo che nessuno se ne accorga“, pensò Emre.",
+"Emre war das peinlich.":"Emre era imbarazzato.",
+"Emre ging nach Hause.":"Emre andò a casa.",
+"Gedanken in Anführungszeichen: die innere Stimme.":"Pensieri tra virgolette: la voce interiore.",
+"Weiter zur Zeitlupe":"Avanti al rallentatore",
+"4. Die „und dann“-Falle":"4. La trappola del „e poi“",
+"Diese Geschichte klingt langweilig, weil jeder Satz mit „Und dann“ anfängt. Wähle für jeden Satz einen anderen Satzanfang.":"Questa storia è noiosa perché ogni frase comincia con „Und dann“ (e poi). Scegli per ogni frase un inizio diverso.",
+"Satzanfang …":"Inizio di frase …",
+"Kurz darauf":"Poco dopo",
+"In diesem Moment":"In quel momento",
+"Schließlich":"Alla fine",
+"Und dann":"E poi",
+"Als … ich in die Schule kam, merkte ich, dass mein Rucksack offen war.":"Quando … arrivai a scuola, mi accorsi che il mio zaino era aperto.",
+"… suchte ich mein Handy in allen Taschen.":"… cercai il mio cellulare in tutte le tasche.",
+"… wurde mir eiskalt: Es war weg!":"… mi venne un brivido gelido: non c'era più!",
+"… rannte ich zurück zur Bushaltestelle.":"… corsi di nuovo alla fermata dell'autobus.",
+"Super! Mit verschiedenen Satzanfängen klingt die Geschichte viel spannender.":"Super! Con inizi di frase diversi la storia è molto più emozionante.",
+"Wähle bei jedem Satz einen Anfang, aber nie „Und dann“.":"Scegli un inizio per ogni frase, ma mai „Und dann“.",
+"Benutze jeden Satzanfang nur einmal.":"Usa ogni inizio di frase una volta sola.",
+"Weiter zu den Verben":"Avanti ai verbi",
+"5. Treffende Verben statt „sagte“ und „ging“":"5. Verbi precisi invece di „sagte“ (disse) e „ging“ (andò)",
+"flüsterte":"sussurrò",
+"schrie":"gridò",
+"stotterte":"balbettò",
+"schlich":"camminò piano piano",
+"rannte":"corse",
+"„Psst, leise!“, ___ Aylin.":"„Ssst, piano!“, ___ Aylin.",
+"„Hilfe, ein Hund!“, ___ Lina.":"„Aiuto, un cane!“, ___ Lina.",
+"„Ä-ä-ähm, ich war das nicht“, ___ Ben.":"„Ehm-ehm, non sono stato io“, ___ Ben.",
+"Ganz leise ___ Lina durch das Loch in der Hecke.":"Piano piano Lina ___ attraverso il buco nella siepe.",
+"Der Hund ___ mit großen Sprüngen auf sie zu.":"Il cane ___ verso di lei a grandi balzi.",
+"Quiz: Spannend erzählen":"Quiz: raccontare in modo emozionante",
+"Was bedeutet „Zeitlupe“ beim Erzählen?":"Che cosa vuol dire „Zeitlupe“ (rallentatore) quando si racconta?",
+"Den Höhepunkt ganz langsam und genau erzählen":"Raccontare il momento culminante molto lentamente e con precisione",
+"Die Geschichte möglichst kurz machen":"Fare la storia più corta possibile",
+"Die Uhrzeit nennen":"Dire che ore sono",
+"Am Höhepunkt erzählst du Sekunde für Sekunde.":"Nel momento culminante racconti secondo per secondo.",
+"Wie zeigst du ein Gefühl am besten?":"Come mostri meglio un'emozione?",
+"Mit Körperzeichen und Gedanken":"Con segnali del corpo e pensieri",
+"Mit dem Satz „Ich hatte ein Gefühl.“":"Con la frase „Ich hatte ein Gefühl.“ (Avevo un'emozione.)",
+"Gar nicht":"Per niente",
+"Zeigen statt nur sagen!":"Mostrare invece di dire soltanto!",
+"Welcher Satzanfang erzeugt Spannung?":"Quale inizio di frase crea tensione?",
+"Danach dann":"Dopo poi",
+"„Plötzlich“ kündigt eine Überraschung an.":"„Plötzlich“ (all'improvviso) annuncia una sorpresa.",
+"Welche Sinne kannst du nutzen?":"Quali sensi puoi usare?",
+"Hören, sehen, riechen, fühlen, schmecken":"Udito, vista, olfatto, tatto, gusto",
+"Nur sehen":"Solo la vista",
+"Nur hören":"Solo l'udito",
+"Je mehr Sinne, desto lebendiger.":"Più sensi usi, più è vivo il racconto.",
+"Welches Verb passt besser als „ging“ für jemanden, der Angst hat und leise sein will?":"Quale verbo è meglio di „ging“ (andò) per qualcuno che ha paura e vuole fare piano?",
+"„schleichen“ zeigt: leise und vorsichtig.":"„schleichen“ mostra: piano e con cautela.",
+"Meine Zeitlupe":"Il mio rallentatore",
+"Mach aus dem Satz „Ich hatte Angst vor dem Hund.“ einen Höhepunkt in Zeitlupe. Schreibe mindestens vier Sätze mit Körper, Gedanken und Sinnen.":"Trasforma la frase „Ich hatte Angst vor dem Hund.“ (Avevo paura del cane.) in un momento culminante al rallentatore. Scrivi almeno quattro frasi con corpo, pensieri e sensi.",
+"Was hörst und siehst du?":"Che cosa senti e vedi?",
+"Was macht dein Körper?":"Che cosa fa il tuo corpo?",
+"Was denkst du?":"Che cosa pensi?",
+"Plötzlich hörte ich":"All'improvviso sentii",
+"Mein Herz":"Il mio cuore",
+"„Bitte nicht“, dachte ich":"„Ti prego, no“, pensai",
+"Quest geschafft: Gefühlsmaske":"Missione compiuta: maschera delle emozioni",
+"Gefühlsmaske":"Maschera delle emozioni",
+"Frau Waters ist begeistert: „Bei deiner Zeitlupe habe ich richtig mitgezittert!“ Du bekommst die Gefühlsmaske. Jetzt ab in die Schulbücherei: Bruno braucht dich.":"La signora Waters è entusiasta: „Con il tuo rallentatore ho tremato anch'io!“ Ricevi la maschera delle emozioni. Adesso via in biblioteca: Bruno ha bisogno di te.",
+
+/* ---- Quest 4: Wörtliche Rede ---- */
+"Psst! Ich bin’s, Bruno. Ich sammle gerade Sätze, in denen Figuren sprechen. Komm wieder, wenn du Frau Waters und Herrn Meyer geholfen hast.":"Ssst! Sono io, Bruno. Sto raccogliendo frasi in cui i personaggi parlano. Torna quando avrai aiutato la signora Waters e il signor Meyer.",
+"Hallöchen, {0}! Schön, dich wiederzusehen. Ich habe ein Riesenproblem.":"Ciao ciao, {0}! Che bello rivederti. Ho un problema enorme.",
+"Ich sammle die schönsten Sätze, in denen Figuren sprechen. Aber beim Herumkriechen sind die Redezeichen herausgefallen! Jetzt weiß niemand mehr, wer was sagt.":"Raccolgo le frasi più belle in cui i personaggi parlano. Ma mentre strisciavo in giro sono cadute le virgolette! Adesso nessuno sa più chi dice che cosa.",
+"Hilfst du mir, die wörtliche Rede wieder in Ordnung zu bringen?":"Mi aiuti a rimettere in ordine il discorso diretto?",
+"„Danke“, sagte Bruno, „meine Sätze sind wieder komplett!“ Siehst du? Mit Redezeichen.":"„Grazie“, disse Bruno, „le mie frasi sono di nuovo complete!“ Vedi? Con le virgolette.",
+"1. Brunos Regelkarten":"1. Le carte delle regole di Bruno",
+"Begleitsatz vorn":"Frase introduttiva davanti",
+"Doppelpunkt, dann unten „ und oben “.":"Due punti, poi „ in basso e “ in alto.",
+"Begleitsatz hinten":"Frase introduttiva dietro",
+"Nach dem “ kommt ein Komma. Ein Punkt in der Rede fällt weg: „Ich komme“, sagte Lina.":"Dopo “ viene una virgola. Il punto nel discorso sparisce: „Ich komme“, sagte Lina.",
+"Profi: Begleitsatz eingeschoben":"Esperto: frase introduttiva in mezzo",
+"Der Begleitsatz steht in der Mitte, mit Kommas.":"La frase introduttiva sta in mezzo, con le virgole.",
+"Merke: Unten anfangen „ und oben aufhören “.":"Ricorda: si comincia in basso „ e si finisce in alto “.",
+"2. Wo steht der Begleitsatz?":"2. Dove sta la frase introduttiva?",
+"vorn":"davanti",
+"hinten":"dietro",
+"eingeschoben":"in mezzo",
+"Mia fragte: „Kommst du mit ins Freibad?“":"Mia chiese: „Vieni in piscina?“",
+"„Nein, ich habe Training“, antwortete Ben.":"„No, ho allenamento“, rispose Ben.",
+"„Pass auf“, flüsterte Emre, „hinter dir ist der Hausmeister!“":"„Attento“, sussurrò Emre, „dietro di te c'è il bidello!“",
+"„Wo ist mein Handy?“, jammerte Lea.":"„Dov'è il mio cellulare?“, si lamentò Lea.",
+"Bruno seufzte: „Wo sind nur meine Redezeichen?“":"Bruno sospirò: „Dove sono finite le mie virgolette?“",
+"Weiter zur Reparatur":"Avanti alla riparazione",
+"3. Brunos kaputte Sätze":"3. Le frasi rotte di Bruno",
+"Welcher Satz ist richtig geschrieben?":"Quale frase è scritta correttamente?",
+"Doppelpunkt nach dem Begleitsatz, dann die Rede in Anführungszeichen.":"Due punti dopo la frase introduttiva, poi il discorso tra virgolette.",
+"Der Punkt fällt weg, nach dem “ kommt ein Komma.":"Il punto sparisce, dopo “ viene una virgola.",
+"Das Fragezeichen bleibt in der Rede, danach Komma.":"Il punto interrogativo resta nel discorso, dopo viene la virgola.",
+"Beide Redeteile bekommen eigene Anführungszeichen, der Begleitsatz steht zwischen Kommas.":"Le due parti del discorso hanno ognuna le proprie virgolette, la frase introduttiva sta tra due virgole.",
+"Quiz: Wörtliche Rede":"Quiz: discorso diretto",
+"Was ist wörtliche Rede?":"Che cos'è il discorso diretto?",
+"Das, was eine Figur genau sagt":"Quello che un personaggio dice esattamente",
+"Ein Wort aus dem Wörterbuch":"Una parola del dizionario",
+"Die Überschrift einer Geschichte":"Il titolo di una storia",
+"Wörtliche Rede gibt genau wieder, was jemand sagt.":"Il discorso diretto riporta esattamente quello che qualcuno dice.",
+"Wie beginnen die Anführungszeichen?":"Come cominciano le virgolette?",
+"Unten anfangen, oben aufhören.":"Si comincia in basso, si finisce in alto.",
+"Was steht nach einem vorangestellten Begleitsatz?":"Che cosa viene dopo una frase introduttiva messa davanti?",
+"Ein Doppelpunkt":"I due punti",
+"Ein Komma":"Una virgola",
+"Ein Punkt":"Un punto",
+"Warum macht wörtliche Rede eine Geschichte lebendig?":"Perché il discorso diretto rende viva una storia?",
+"Man hört die Figuren direkt sprechen":"Si sentono parlare direttamente i personaggi",
+"Weil sie die Geschichte länger macht":"Perché rende la storia più lunga",
+"Weil man dann keine Satzzeichen braucht":"Perché così non servono i segni di punteggiatura",
+"Wie im Film: Die Figuren sprechen selbst.":"Come in un film: i personaggi parlano da soli.",
+"Welches Verb kann „sagte“ ersetzen?":"Quale verbo può sostituire „sagte“ (disse)?",
+"Mein Gespräch mit Bruno":"Il mio dialogo con Bruno",
+"Schreibe ein kurzes Gespräch zwischen dir und Bruno. Benutze mindestens drei Sätze mit wörtlicher Rede und unterschiedliche Begleitsätze. Anführungszeichen: „ und “ (oder einfach \").":"Scrivi un breve dialogo tra te e Bruno. Usa almeno tre frasi con discorso diretto e frasi introduttive diverse. Virgolette: „ e “ (oppure semplicemente \").",
+"Was fragst du Bruno?":"Che cosa chiedi a Bruno?",
+"Was antwortet er?":"Che cosa risponde lui?",
+"Wie sprechen die beiden (flüstern, rufen …)?":"Come parlano i due (sussurrare, gridare …)?",
+"Quest geschafft: Sprechblase":"Missione compiuta: fumetto",
+"Sprechblase":"Fumetto",
+"„Hurra“, rief Bruno, „alle Sätze sind repariert!“ Du bekommst die Sprechblase. Frau Waters und Herr Meyer warten auf dem Schulhof auf dich. Es ist Zeit für die Generalprobe!":"„Evviva“, gridò Bruno, „tutte le frasi sono riparate!“ Ricevi il fumetto. La signora Waters e il signor Meyer ti aspettano nel cortile. È ora della prova generale!",
+
+/* ---- Finale ---- */
+"{0}! Da ist ja unser Erzähltalent! Frau Waters und ich haben gehört, was du alles geschafft hast.":"{0}! Ecco il nostro talento del racconto! La signora Waters e io abbiamo sentito tutto quello che hai fatto.",
+"Du kennst jetzt den Aufbau, das Präteritum, Gefühle und Zeitlupe und die wörtliche Rede. Das sind alle Werkzeuge für die Klassenarbeit.":"Adesso conosci la struttura, il Präteritum, le emozioni, il rallentatore e il discorso diretto. Sono tutti gli strumenti per la verifica.",
+"Jetzt kommt die Generalprobe, genau wie in der Klassenarbeit: Reizwörter ziehen, Schreibplan machen, schreiben. Anpfiff!":"Adesso arriva la prova generale, proprio come nella verifica: pescare le parole stimolo, fare la scaletta, scrivere. Fischio d'inizio!",
+"1. Der Reizwort-Automat":"1. La macchinetta delle parole stimolo",
+"Drück auf „Drehen“. Wenn dir die Reizwörter nicht gefallen, darfst du noch zweimal drehen.":"Premi „Drehen“ (Gira). Se le parole stimolo non ti piacciono, puoi girare ancora due volte.",
+"Drehen":"Gira",
+"Diese Reizwörter nehmen":"Prendo queste parole stimolo",
+"Keine Drehung mehr":"Nessun giro rimasto",
+"Nochmal drehen ({0})":"Gira ancora ({0})",
+"2. Mein Schreibplan":"2. La mia scaletta",
+"Deine Reizwörter:":"Le tue parole stimolo:",
+"Alle drei müssen wichtig für die Handlung sein.":"Tutte e tre devono essere importanti per la storia.",
+". Alle drei müssen wichtig für die Handlung sein.":". Tutte e tre devono essere importanti per la storia.",
+"Überschrift (macht neugierig, verrät nicht das Ende)":"Titolo (incuriosisce, non svela la fine)",
+"Einleitung: Wer? Wo? Wann? Was?":"Introduzione: chi? dove? quando? che cosa?",
+"Hauptteil: Wie steigt die Spannung? (2 bis 3 Schritte)":"Parte centrale: come sale la tensione? (2 o 3 passi)",
+"Höhepunkt: Was ist der spannendste Moment?":"Momento culminante: qual è il momento più emozionante?",
+"Schluss: Wie löst sich die Spannung?":"Conclusione: come si scioglie la tensione?",
+"Plan fertig":"Scaletta pronta",
+"Guter Plan!":"Buona scaletta!",
+"Fülle jedes Feld mit Stichworten aus (Überschrift kurz, sonst mindestens 10 Zeichen).":"Riempi ogni campo con parole chiave (titolo breve, gli altri almeno 10 caratteri).",
+"3. Schreiben: Einleitung und Höhepunkt":"3. Scrivere: introduzione e momento culminante",
+"Schreibe jetzt nach deinem Plan die Einleitung und den Höhepunkt in Zeitlupe. Wenn du magst, schreibst du gleich die ganze Geschichte.":"Adesso, seguendo la tua scaletta, scrivi l'introduzione e il momento culminante al rallentatore. Se vuoi, scrivi subito tutta la storia.",
+"Überschrift, dann deine Einleitung … und dein Höhepunkt in Zeitlupe …":"Titolo, poi la tua introduzione … e il tuo momento culminante al rallentatore …",
+"Weiter zur Checkliste":"Avanti alla lista di controllo",
+"Stark! Du darfst gern weiterschreiben.":"Bravissimo! Se vuoi puoi continuare a scrivere.",
+"4. Meine Checkliste":"4. La mia lista di controllo",
+"Lies deinen Text noch einmal genau. Kreuze ehrlich an, was du schon geschafft hast. So weißt du, worauf du in der Klassenarbeit achten musst.":"Rileggi bene il tuo testo. Segna onestamente quello che sei già riuscito a fare. Così sai a che cosa devi fare attenzione nella verifica.",
+"Meine Überschrift macht neugierig.":"Il mio titolo incuriosisce.",
+"Die Einleitung beantwortet wer, wo, wann, was.":"L'introduzione risponde a chi, dove, quando, che cosa.",
+"Alle Reizwörter sind wichtig für die Handlung.":"Tutte le parole stimolo sono importanti per la storia.",
+"Ich habe den Höhepunkt in Zeitlupe erzählt.":"Ho raccontato il momento culminante al rallentatore.",
+"Ich zeige Gefühle und Gedanken.":"Mostro emozioni e pensieri.",
+"Ich benutze Sinneseindrücke.":"Uso le sensazioni dei cinque sensi.",
+"Ich habe wörtliche Rede mit Redezeichen.":"Ho il discorso diretto con le virgolette.",
+"Alle Verben stehen im Präteritum.":"Tutti i verbi sono al Präteritum.",
+"Meine Satzanfänge sind verschieden.":"I miei inizi di frase sono diversi.",
+"z. B. Ich achte auf das Präteritum.":"per es. Faccio attenzione al Präteritum.",
+"Darauf achte ich in der Klassenarbeit besonders:":"Nella verifica farò particolare attenzione a:",
+"Generalprobe abschließen":"Concludi la prova generale",
+"Erzählhelden-Diplom":"Diploma di eroe del racconto",
+"Herzlichen Glückwunsch, {0}! Du bist offiziell Erzählheldin oder Erzählheld der 5c. Speichere jetzt dein Logbuch als PDF und klebe es in dein Erzählheft. Viel Erfolg bei der Klassenarbeit!":"Congratulazioni, {0}! Adesso sei ufficialmente un'eroina o un eroe del racconto della 5c. Salva il tuo diario di bordo come PDF e incollalo nel tuo quaderno dei racconti. In bocca al lupo per la verifica!",
+"Pausenhof":"cortile della ricreazione","Ball":"palla","Fensterscheibe":"vetro della finestra","Handy":"cellulare","Schulbus":"scuolabus","Fundbüro":"ufficio oggetti smarriti","Martinsumzug":"corteo di San Martino","Laterne":"lanterna","Windstoß":"colpo di vento","Hund":"cane","Park":"parco","Leine":"guinzaglio","Geburtstag":"compleanno","Torte":"torta","Missgeschick":"incidente, disavventura","Schnee":"neve","Schlitten":"slittino","Hilferuf":"grido d'aiuto","Kirmes":"luna park","Achterbahn":"montagne russe","Zuckerwatte":"zucchero filato","Freibad":"piscina all'aperto","Sprungturm":"trampolino","Mut":"coraggio","Schule":"scuola","Schlüssel":"chiave","Hausmeister":"bidello","Zoo":"zoo","Pinguin":"pinguino","Gehege":"recinto","Wandertag":"gita scolastica","Rucksack":"zaino","Abkürzung":"scorciatoia","Videospiel":"videogioco","Stromausfall":"blackout","Kerze":"candela",
+
+/* ---- Logbuch ---- */
+"Erzählhelden-Logbuch":"Diario di bordo degli eroi del racconto",
+"Das Logbuch von {0}":"Il diario di bordo di {0}",
+"Klasse 5c · Klassenlehrerin Frau Waters · Deutsch bei Herrn Meyer":"Classe 5c · insegnante di classe signora Waters · tedesco con il signor Meyer",
+"Noch nicht gespielt.":"Non ancora giocato.",
+"Noch nicht gespielt. Lukas wartet auf dem Schulhof.":"Non ancora giocato. Lukas ti aspetta nel cortile.",
+"Wird nach Quest 2 freigeschaltet.":"Si sblocca dopo la missione 2.",
+"Quest {0}: {1}":"Missione {0}: {1}",
+"Nebenquest: Lukas’ Verb-Tresor":"Missione extra: la cassaforte dei verbi di Lukas",
+"Aufbau einer Erzählung":"Struttura di un racconto",
+"Gefühle, Zeitlupe, treffende Wörter":"Emozioni, rallentatore, parole precise",
+"Unregelmäßige Verben im Präteritum":"Verbi irregolari al Präteritum",
+"Wörtliche Rede":"Discorso diretto",
+"Mein Text":"Il mio testo",
+"Das kann ich schon":"Questo lo so già fare",
+"Daran arbeite ich noch":"Su questo devo ancora lavorare",
+"Mein Ziel für die Klassenarbeit":"Il mio obiettivo per la verifica",
+"Zum Speichern als PDF: Öffne die Spieldatei direkt in deinem Browser (nicht in einer Vorschau), dann klappt der Knopf „Als PDF speichern“. Du kannst auch Strg + P (am Mac: Cmd + P) drücken und „Als PDF speichern“ wählen.":"Per salvare come PDF: apri il gioco direttamente nel browser (non in un'anteprima), così funziona il pulsante „Als PDF speichern“. Puoi anche premere Ctrl + P (sul Mac: Cmd + P) e scegliere „Salva come PDF“.",
+"Text kopieren":"Copia il testo",
+"Als PDF speichern":"Salva come PDF",
+"Zurück ins Spiel":"Torna al gioco",
+"Kopieren hat nicht geklappt. Markiere den Text unten und kopiere ihn selbst:":"La copia non ha funzionato. Seleziona il testo qui sotto e copialo tu:"
+,"1. Lina rief …":"1. Lina gridò …",
+"2. … sagte Aylin.":"2. … disse Aylin.",
+"3. … fragte Herr Meyer.":"3. … chiese il signor Meyer.",
+"4. Profi: eingeschoben":"4. Esperto: frase introduttiva in mezzo",
+"Unten „":"In basso „",
+"Oben “":"In alto “",
+"Genau: {0}":"Esatto: {0}",
+"Dein Plan: {0}":"La tua scaletta: {0}",
+"Noch {0} Zeichen.":"Ancora {0} caratteri.",
+"Begonnen am {0}":"Iniziato il {0}",
+"Abgeschlossen am {0}":"Concluso il {0}",
+"erledigt am {0}":"completato il {0}",
+"sortiert am {0}":"ordinato il {0}",
+"Abzeichen: {0}":"Distintivo: {0}",
+"Begleitsatz erkannt":"Frase introduttiva riconosciuta",
+"Sätze repariert":"Frasi riparate",
+"{0} von {1} beim ersten Versuch":"{0} su {1} al primo tentativo",
+"{0} von {1} Verben beim ersten Versuch":"{0} verbi su {1} al primo tentativo",
+"{0} von {1} Verben":"{0} verbi su {1}",
+"{0} von {1} erkannt":"{0} su {1} riconosciuti",
+"{0} von {1}":"{0} su {1}",
+"{0} Züge (Minimum 6): {1}":"{0} mosse (minimo 6): {1}",
+"beim ersten Versuch":"al primo tentativo",
+"mit zweitem Versuch":"al secondo tentativo",
+"Finale: Reizwort-Generalprobe":"Finale: prova generale con le parole stimolo",
+"wie in der Klassenarbeit":"come nella verifica",
+"Geräusche-Studio":"Studio dei rumori",
+"Mein Geräusch-Satz":"La mia frase con il rumore",
+"Gefühle erkannt":"Emozioni riconosciute",
+"Satzanfänge":"Inizi di frase",
+"Treffende Verben":"Verbi precisi",
+"Ausnahme wörtliche Rede":"Eccezione: discorso diretto",
+"Vorgegebene Verben":"Verbi dati",
+"Reizwörter":"Parole stimolo",
+"Reizwörter: {0}":"Parole stimolo: {0}",
+"Überschrift":"Titolo",
+"Plan: Höhepunkt":"Scaletta: momento culminante",
+"Mein Ziel: {0}":"Il mio obiettivo: {0}",
+"Gesammelt für Herrn Lösch":"Raccolte per il signor Lösch",
+"Verliehen von Frau Waters und Herrn Meyer":"Conferito dalla signora Waters e dal signor Meyer",
+"Hiermit wird {0} aus der Klasse 5c zur Erzählheldin bzw. zum Erzählhelden der Boeselager Realschule plus ernannt. Herzlichen Glückwunsch!":"Con questo diploma {0} della classe 5c viene nominato eroina o eroe del racconto della scuola Boeselager. Congratulazioni!",
+"Verb-Memory":"Memory dei verbi",
+"Fehlerjagd":"Caccia agli errori"
+};
+
+/* ===== Italienische Hilfe (DaZ): zeigt unter deutschen Texten die italienische Übersetzung ===== */
+(function(){
+'use strict';
+IT_DICT["Ankommen"]="Arrivo";
+const KEY='erzaehlhelden5c_it';
+const norm=s=>s.replace(/\s+/g,' ').trim();
+const EXACT=new Map(),PATS=[];
+for(const [k,v] of Object.entries(IT_DICT)){
+  const nk=norm(k);
+  if(/\{\d\}/.test(nk)){
+    const re=new RegExp('^'+nk.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)').replace(/\{(\d)\}/g,'(.+?)')+'$');
+    const order=[...nk.matchAll(/\{(\d)\}/g)].map(m=>+m[1]);
+    PATS.push({re,order,v,len:nk.length});
+  }else EXACT.set(nk,v);
+}
+PATS.sort((a,b)=>b.len-a.len);
+function tr(s,depth=0){
+  s=norm(s);if(!s)return null;
+  if(EXACT.has(s))return EXACT.get(s);
+  const s2=s.replace(/[:\s]+$/,'');if(s2!==s&&EXACT.has(s2))return EXACT.get(s2)+(s.endsWith(':')?':':'');
+  if(s.endsWith(' …')){const t=tr(s.slice(0,-2),depth+1);if(t)return t+' …'}
+  if(depth>3)return null;
+  for(const p of PATS){const m=s.match(p.re);if(m){
+    let out=p.v;p.order.forEach((n,i)=>{const g=m[i+1];out=out.replace('{'+n+'}',tr(g,depth+1)||g)});return out}}
+  return null;
+}
+/* Fallback für zusammengesetzte Texte: Teile einzeln übersetzen */
+function trParts(parts,joiner=' '){
+  let any=false;const out=parts.map(p=>{const n=norm(p);if(!n)return '';const t=tr(n);if(t){any=true;return t}
+    const sub=n.split(/( – |, | · )/);if(sub.length>1){let a2=false;const r=sub.map(x=>{if(/^( – |, | · )$/.test(x))return x;const t2=tr(x);if(t2){a2=true;return t2}return x});if(a2){any=true;return r.join('')}}
+    return n.length<=40?n:'…'});
+  return any?norm(out.join(joiner)):null;
+}
+const INLINE=new Set(['B','STRONG','I','EM','KBD','U','BR','SPAN','CODE','MARK','SMALL']);
+const SKIP='.logo,#dlgWho,.it,.no-it,.hunt,.mem,canvas,script,style,textarea,input,#print-root,#portrait';
+function kids(e){return [...e.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('it')))}
+function isLeaf(e){const k=kids(e);return k.length>0&&k.every(n=>n.nodeType===3||(n.nodeType===1&&INLINE.has(n.tagName)&&isLeaf2(n)))}
+function isLeaf2(e){return [...e.childNodes].every(n=>n.nodeType===3||(n.nodeType===1&&INLINE.has(n.tagName)&&isLeaf2(n)))}
+function txt(n){if(n.nodeType===3)return n.textContent;if(n.nodeType!==1||n.classList.contains('it'))return '';return [...n.childNodes].map(txt).join('')}
+function deText(e){return norm(txt(e))}
+function annotate(root){
+  if(!on)return;
+  root.querySelectorAll('*').forEach(e=>{
+    if(e.closest(SKIP))return;
+    if(e.tagName==='OPTION'){
+      if(!e.dataset.de)e.dataset.de=e.textContent;
+      const t=tr(e.dataset.de);const want=t?e.dataset.de+' · '+t:e.dataset.de;if(e.textContent!==want)e.textContent=want;return}
+    if(e.tagName==='SELECT'||!isLeaf(e))return;
+    if(INLINE.has(e.tagName)&&e.parentElement&&isLeaf(e.parentElement)&&!e.parentElement.closest(SKIP))return;
+    const de=deText(e);if(!de){return}
+    if(e.dataset.itSrc===de&&(e.dataset.itNone||e.querySelector(':scope>.it')))return;
+    e.querySelectorAll(':scope>.it').forEach(x=>x.remove());delete e.dataset.itNone;
+    e.dataset.itSrc=de;
+    let t=tr(de);
+    if(!t){const k=kids(e);if(k.length>1)t=trParts(k.map(txt))}
+    if(!t&&de.includes(' · '))t=trParts(de.split(' · '),' · ');
+    if(!t&&de.includes(' – '))t=trParts(de.split(' – '),' – ');
+    if(!t||t===de){e.dataset.itNone='1';return}
+    const s=document.createElement('span');s.className='it';s.lang='it';s.textContent=t;e.append(s);
+  });
+  document.querySelectorAll('textarea[placeholder]').forEach(ta=>{if(!ta.dataset.de)ta.dataset.de=ta.placeholder;const t=tr(ta.dataset.de);if(t)ta.placeholder=ta.dataset.de+'\n('+t+')'});
+}
+function clearAll(){
+  document.querySelectorAll('.it').forEach(x=>x.remove());
+  document.querySelectorAll('[data-it-src]').forEach(e=>{delete e.dataset.itSrc;delete e.dataset.itNone});
+  document.querySelectorAll('option[data-de]').forEach(o=>o.textContent=o.dataset.de);
+  document.querySelectorAll('textarea[data-de]').forEach(t=>t.placeholder=t.dataset.de);
+}
+let on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}
+let queued=false;
+const app=document.getElementById('app');
+const mo=new MutationObserver(()=>{if(!on||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;annotate(app)})});
+mo.observe(app,{childList:true,subtree:true,characterData:true});
+
+/* Knöpfe */
+const NOTE_DE='Hinweis: Die italienischen Texte hat eine KI (künstliche Intelligenz) übersetzt. Es können Fehler darin sein. Wenn du einen Fehler findest, sag es bitte Herrn Meyer.';
+const NOTE_IT='Nota: i testi in italiano sono stati tradotti da un’intelligenza artificiale (IA). Possono esserci errori. Se trovi un errore, dillo per favore al signor Meyer.';
+const tBtn=document.createElement('button');tBtn.className='btn ghost no-it it-toggle';tBtn.type='button';tBtn.id='btnIT';
+const note=document.createElement('div');note.className='it-note no-it';note.innerHTML='<b>DE</b> '+NOTE_DE+'<br><b>IT</b> '+NOTE_IT;
+const card=document.querySelector('#title .title-card');
+const row=document.createElement('div');row.className='btn-row no-it';row.append(tBtn);
+card.insertBefore(row,card.querySelector('.controls-hint'));card.insertBefore(note,card.querySelector('.controls-hint'));
+const hBtn=document.createElement('button');hBtn.className='hud-btn no-it';hBtn.id='btnITHud';hBtn.type='button';hBtn.textContent='IT';hBtn.title='Italienische Hilfe an/aus · Aiuto in italiano sì/no';
+document.querySelector('#hud .hud-right').insertBefore(hBtn,document.getElementById('btnSound'));
+const toast=t=>{const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.style.opacity=1;e.style.transform='translateX(-50%) translateY(0)';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0},4200)};
+function setOn(v,announce){
+  on=v;try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}
+  document.body.classList.toggle('it-on',v);
+  tBtn.textContent=v?'IT ✓ Italiano: sì (aus­schalten)':'IT · Hilfe auf Italienisch / Aiuto in italiano';
+  hBtn.classList.toggle('active',v);hBtn.setAttribute('aria-pressed',v);
+  if(v){annotate(app);if(announce)toast('IT: Italiano attivo (traduzione IA)')}else clearAll();
+}
+tBtn.addEventListener('click',()=>setOn(!on,true));
+hBtn.addEventListener('click',e=>{e.stopPropagation();setOn(!on,true);hBtn.blur()});
+setOn(on,false);
+window.__it={tr,setOn,annotate};
+})();
+
 </script>
 </body></html>
