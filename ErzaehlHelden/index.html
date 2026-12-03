@@ -1,0 +1,1587 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style></head><body><title>Erzählhelden der 5c</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lilita+One&display=swap">
+<style>
+/* Layout: full-screen game canvas, glassy HUD on top, sheets and dialog slide over the world. One committed dusk-blue game look. */
+:root{
+  --ink:#16213a;          /* deep night-blue panels */
+  --ink-2:#22304f;
+  --paper:#fbf6ea;        /* page of a book */
+  --paper-ink:#2a2418;
+  --gold:#f4b53f;         /* quest gold */
+  --red:#d7263d;          /* Betze red */
+  --leaf:#53b86a;         /* Ahr vineyard green */
+  --sky:#7fc8f8;
+  --line:rgba(255,255,255,.14);
+  --muted:#aab6d3;
+  --good:#3fbf7f;
+  --bad:#ef5d6c;
+  --font-display:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Atkinson Hyperlegible",Verdana,"Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:var(--ink);color:#fff;font-family:var(--font-body);font-size:17px;line-height:1.45;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{position:fixed;inset:0}
+canvas#world{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow:auto}
+#title{background:radial-gradient(120% 80% at 50% 0%,rgba(22,33,58,.15),rgba(22,33,58,.85))}
+.title-card{max-width:560px;width:100%;text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center}
+.logo-eyebrow{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.logo{font-family:var(--font-display);font-size:clamp(2.6rem,9vw,4.6rem);line-height:.95;margin:0;text-wrap:balance;text-shadow:0 4px 0 #0b1224,0 10px 30px rgba(0,0,0,.45)}
+.logo span{color:var(--gold)}
+.title-sub{margin:0;color:#dfe6f7;max-width:44ch;text-wrap:balance}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{border:0;border-radius:14px;padding:12px 22px;font-weight:700;background:var(--gold);color:#2a1d02;box-shadow:0 4px 0 #a8741a;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a8741a}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 4px 0 #8a1323}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.controls-hint{font-size:.85rem;color:var(--muted);margin:0}
+
+/* avatar editor */
+#creator{background:linear-gradient(160deg,#1a2746,#101a31)}
+.creator{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;max-width:900px;width:100%;align-items:start}
+.creator h2{font-family:var(--font-display);font-size:2rem;margin:0 0 4px;font-weight:400}
+.preview-box{background:radial-gradient(circle at 50% 35%,#2f4a7a,#16213a 70%);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line);aspect-ratio:3/4;max-width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.preview-box canvas{width:100%;height:100%}
+.preview-name{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-family:var(--font-display);font-size:1.4rem}
+.opt-group{display:flex;flex-direction:column;gap:8px;min-width:0}
+.opt-label{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 2px transparent}
+.chip[aria-pressed="true"]{background:rgba(244,181,63,.18);box-shadow:inset 0 0 0 2px var(--gold)}
+.swatch{width:38px;height:38px;border-radius:50%;border:0;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25)}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--gold)}
+.creator-form{display:flex;flex-direction:column;gap:18px;min-width:0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field input,.field textarea,.field select{background:rgba(255,255,255,.08);border:2px solid var(--line);border-radius:12px;color:#fff;padding:10px 12px;font:inherit;width:100%}
+.small{font-size:.82rem;color:var(--muted)}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
+.quest-card{pointer-events:auto;background:rgba(16,24,44,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:10px 14px;max-width:min(420px,62vw);box-shadow:0 8px 24px rgba(0,0,0,.25),inset 0 0 0 1px var(--line)}
+.quest-card .eyebrow{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.quest-card .qtitle{font-family:var(--font-display);font-size:1.15rem;line-height:1.1}
+.quest-card .qobj{font-size:.9rem;color:#dfe6f7}
+.hud-right{display:flex;gap:8px;pointer-events:auto;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.hud-btn{border:0;border-radius:14px;background:rgba(16,24,44,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;padding:9px 13px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;gap:6px}
+.hud-btn .dot{width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.badges{display:flex;gap:6px}
+.badge{width:34px;height:34px;border-radius:50%;background:rgba(16,24,44,.78);box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center}
+.badge.on{background:radial-gradient(circle at 35% 30%,#ffe7a8,var(--gold) 60%,#b97a12);box-shadow:0 0 14px rgba(244,181,63,.6)}
+.badge svg{width:20px;height:20px}
+
+/* action button for touch */
+@media (max-width:560px){.quest-card{max-width:calc(100vw - 150px);padding:8px 12px}.quest-card .qtitle{font-size:1rem}.quest-card .qobj{font-size:.8rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.quest-card.open .qobj{-webkit-line-clamp:unset;display:block}}
+#joy{position:absolute;left:max(20px,calc(env(safe-area-inset-left,0px) + 20px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;background:rgba(16,24,44,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);touch-action:none;z-index:5}
+#joy .knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:none}
+@media (pointer:coarse){#hint{bottom:calc(160px + env(safe-area-inset-bottom,0px))}}
+#actBtn{position:absolute;right:max(20px,calc(env(safe-area-inset-right,0px) + 20px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:74px;height:74px;border-radius:50%;border:0;background:var(--gold);color:#2a1d02;font-family:var(--font-display);font-size:1.05rem;box-shadow:0 5px 0 #a8741a,0 10px 24px rgba(0,0,0,.35)}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));background:rgba(16,24,44,.82);border-radius:999px;padding:8px 16px;font-size:.9rem;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none;white-space:nowrap;max-width:calc(100% - 140px);overflow:hidden;text-overflow:ellipsis}
+#hint kbd{background:var(--gold);color:#2a1d02;border-radius:6px;padding:0 6px;font-weight:700;font-family:var(--font-body)}
+
+/* dialog */
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dlg.nopic{grid-template-columns:minmax(0,1fr)}.dlg.nopic canvas{display:none}
+#dialog{position:absolute;left:0;right:0;bottom:0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:center}
+.dlg{width:100%;max-width:820px;background:linear-gradient(180deg,rgba(26,38,68,.96),rgba(16,24,44,.97));border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 0 0 2px rgba(244,181,63,.35);display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:14px 16px;min-height:120px}
+.dlg canvas{width:92px;height:92px;border-radius:16px;background:radial-gradient(circle at 50% 30%,#3a5a92,#1b2948)}
+.dlg .who{font-family:var(--font-display);font-size:1.15rem;color:var(--gold)}
+.dlg .txt{font-size:1.05rem;min-height:3em}
+.dlg .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dlg .choices .chip{background:rgba(244,181,63,.14);box-shadow:inset 0 0 0 2px rgba(244,181,63,.5)}
+.dlg .more{float:right;font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* sheets: activities, quiz, logbook */
+.overlay{position:absolute;inset:0;background:rgba(8,12,24,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding-block:calc(14px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{background:var(--paper);color:var(--paper-ink);border-radius:22px;width:100%;max-width:760px;max-height:100%;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden}
+.sheet header{padding:16px 22px 10px;background:linear-gradient(180deg,#f3e9d2,var(--paper));border-bottom:2px dashed #e0d2b3}
+.sheet .eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#a0661a;font-weight:700}
+.sheet h2{font-family:var(--font-display);font-weight:400;font-size:1.65rem;margin:2px 0 0;line-height:1.1;text-wrap:balance;color:#1d2a4a}
+.sheet-body{padding:16px 22px;overflow:auto;display:flex;flex-direction:column;gap:14px;min-height:0}
+.sheet-body p{margin:0;max-width:65ch}
+.sheet footer{padding:12px 22px 16px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid #eadfc6}
+.sheet .btn.ghost{color:var(--paper-ink);background:#efe5cf;box-shadow:inset 0 0 0 2px #dccba6}
+.card{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 0 #e5d8bb,inset 0 0 0 1px #eadfc6}
+.text-card{background:#fffdf7;border-left:5px solid var(--gold);border-radius:10px;padding:12px 16px;font-size:1.02rem;line-height:1.6}
+.opts{display:grid;gap:10px}
+.opt{border:0;text-align:left;border-radius:12px;padding:12px 14px;background:#fff;color:var(--paper-ink);box-shadow:inset 0 0 0 2px #e3d5b5;font-size:1rem}
+.opt:hover{box-shadow:inset 0 0 0 2px #c9a861}
+.opt.right{background:#e3f6ea;box-shadow:inset 0 0 0 2px var(--good)}
+.opt.wrong{background:#fde8ea;box-shadow:inset 0 0 0 2px var(--bad)}
+.opt.sel{background:#fff3d6;box-shadow:inset 0 0 0 2px var(--gold)}
+.opt[disabled]{cursor:default}
+.feedback{border-radius:12px;padding:10px 14px;font-size:.98rem}
+.feedback.good{background:#e3f6ea;color:#1c5c3a}
+.feedback.bad{background:#fde8ea;color:#7a1f2b}
+.timer{height:10px;border-radius:99px;background:#eadfc6;overflow:hidden}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--good),var(--gold),var(--red));transform-origin:left;width:100%}
+.progress-dots{display:flex;gap:6px}
+.progress-dots i{width:10px;height:10px;border-radius:50%;background:#e3d5b5}
+.progress-dots i.done{background:var(--good)}
+.progress-dots i.now{background:var(--gold)}
+.sheet textarea,.sheet input[type=text],.sheet select{width:100%;border-radius:12px;border:2px solid #e0d2b3;background:#fff;color:var(--paper-ink);padding:10px 12px;font:inherit}
+.sheet textarea{min-height:140px;resize:vertical}
+.counter{font-size:.85rem;color:#7a6a49}
+.starters{display:flex;flex-wrap:wrap;gap:6px}
+.starter{border:0;border-radius:999px;background:#f1e6cc;color:#5a4417;padding:6px 12px;font-size:.88rem}
+table.plan{border-collapse:collapse;width:100%;font-size:.95rem;font-variant-numeric:tabular-nums}
+table.plan th{background:#1d2a4a;color:#fff;text-align:left;padding:8px}
+table.plan td{padding:0;border-bottom:1px solid #eadfc6}
+table.plan td button{all:unset;display:block;padding:8px;width:100%;box-sizing:border-box;cursor:pointer}
+table.plan td button:hover{background:#fff3d6}
+table.plan td button:focus-visible{outline:3px solid var(--gold)}
+table.plan td.right button{background:#e3f6ea}
+table.plan td.wrong button{background:#fde8ea}
+.scroll-x{overflow-x:auto}
+.chat{background:#e9f3ee;border-radius:16px;padding:12px}
+.bubble{background:#fff;border-radius:4px 16px 16px 16px;padding:10px 14px;box-shadow:0 1px 0 #cfe3d7;max-width:60ch;line-height:1.55}
+.bubble b{display:block;color:#1f7a4d;font-size:.85rem}
+.tokens{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:1.15rem;line-height:2.2}
+.tok{padding:0 2px}
+.gap{border:0;width:22px;height:30px;border-radius:8px;background:transparent;color:#a0661a;font-weight:700;box-shadow:inset 0 0 0 1px #e8dcc0}
+.gap.on{background:#fff3d6;box-shadow:inset 0 0 0 2px var(--gold)}
+.gap.miss{box-shadow:inset 0 0 0 2px var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.book-stage{display:flex;justify-content:center}
+.book-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.book-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.book-side .note{min-height:7.5em}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:0;padding:0;list-style:none;font-size:.88rem;color:#7a6a49}
+.parts li.on{color:#2f6b3f;font-weight:700}
+@media (max-width:640px){.book-layout{grid-template-columns:minmax(0,1fr)}.book-side{order:-1;position:sticky;top:-2px;z-index:2;background:var(--paper);padding-bottom:6px}.book-side .note{min-height:0}.parts{display:none}}
+.book{width:min(320px,100%);aspect-ratio:3/4;border-radius:6px 14px 14px 6px;position:relative;overflow:hidden;box-shadow:0 18px 30px rgba(0,0,0,.25),inset 8px 0 0 rgba(0,0,0,.12)}
+.book.open{width:min(560px,100%);aspect-ratio:3/2;border-radius:10px;background:#fffdf7;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 18px 30px rgba(0,0,0,.2)}
+.book .page{padding:14px;font-size:.78rem;line-height:1.4;color:#3b3325;border-right:1px solid #eadfc6;display:flex;flex-direction:column;gap:6px}
+.hot{all:unset;cursor:pointer;border-radius:8px;outline:2px dashed rgba(244,181,63,.0);transition:outline-color .2s,background .2s;position:relative}
+.hot:hover,.hot:focus-visible{outline:2px dashed var(--gold);background:rgba(244,181,63,.12)}
+.hot.found{outline:2px solid var(--good)}
+.hot.found::after{content:"✓";position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:var(--good);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-body)}
+.tabbar{display:flex;gap:8px;flex-wrap:wrap}
+.cover{border-radius:4px 10px 10px 4px;aspect-ratio:3/4;padding:10px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 8px 14px rgba(0,0,0,.2),inset 6px 0 0 rgba(0,0,0,.15);font-family:var(--font-display);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.cover small{font-family:var(--font-body);font-size:.72rem;opacity:.9}
+.cover svg{width:56%;align-self:center}
+.covers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.match-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,220px);gap:10px;align-items:center}
+.check-list{display:grid;gap:8px}
+.check-list label{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:10px;padding:10px 12px;box-shadow:inset 0 0 0 1px #eadfc6}
+.check-list input{width:22px;height:22px;accent-color:#2f8f5e;flex:none;margin-top:1px}
+.reward{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:10px 0}
+.reward .medal{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c4,var(--gold) 55%,#a86b0c);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px #fff3d6,0 12px 30px rgba(168,107,12,.45);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.reward .medal svg{width:58px;height:58px}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+
+/* logbook */
+.logbook .sheet{max-width:820px}
+.lb-cover{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center}
+.lb-cover img{width:110px;height:110px;border-radius:18px;background:#1d2a4a}
+.lb-entry{border-top:2px dashed #e0d2b3;padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.lb-entry h3{font-family:var(--font-display);font-weight:400;font-size:1.25rem;margin:0;color:#1d2a4a}
+.lb-meta{font-size:.82rem;color:#7a6a49}
+.lb-answer{background:#fffdf7;border-left:4px solid var(--gold);padding:8px 12px;border-radius:8px;white-space:pre-wrap}
+.lb-locked{color:#9a8c6b;font-style:italic}
+.lb-kv{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:4px 12px;font-size:.95rem}
+.lb-kv dt{color:#7a6a49}
+.lb-kv dd{margin:0}
+.note{background:#fff3d6;border-radius:12px;padding:10px 14px;font-size:.9rem}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mem button{border:0;border-radius:12px;min-height:68px;font-size:1.08rem;font-weight:700;background:#1d2a4a;color:#f4b53f;box-shadow:inset 0 0 0 2px #e3d5b5;transition:transform .15s}
+.mem button.up{background:#fffdf7;color:#1d2a4a}.mem button.pre{background:#eef3fb;color:#1f6fd0}
+.mem button.done{background:#e3f6ea;color:#1c5c3a;box-shadow:inset 0 0 0 2px var(--good)}
+@media (max-width:560px){.mem{grid-template-columns:repeat(3,minmax(0,1fr))}.mem button{min-height:58px;font-size:.95rem}}
+.hunt{line-height:2.1;font-size:1.06rem}.hunt .w{display:inline;border:0;background:none;padding:2px 3px;margin:0 1px;border-radius:6px;font:inherit;color:inherit;cursor:pointer}
+.hunt .w.sel{background:#fde8ea;box-shadow:inset 0 0 0 2px var(--bad)}.hunt .w.ok{background:#e3f6ea;box-shadow:inset 0 0 0 2px var(--good)}.hunt .w.miss{background:#fff3d6;box-shadow:inset 0 0 0 2px var(--gold)}
+.hunt .w small{color:#1c5c3a;font-weight:700}
+
+#toast{position:absolute;left:50%;top:calc(84px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--gold);color:#2a1d02;font-weight:700;border-radius:999px;padding:8px 18px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;transition:opacity .3s,transform .3s}
+#fade{position:absolute;inset:0;background:#0b1224;opacity:0;pointer-events:none;transition:opacity .28s}
+#print-root{display:none}
+
+@media (max-width:700px){
+  body{font-size:16px}
+  .creator{grid-template-columns:1fr}
+  .preview-box{max-width:240px;margin:0 auto;width:100%}
+  .dlg{grid-template-columns:62px minmax(0,1fr);gap:10px}
+  .dlg canvas{width:62px;height:62px}
+  .quest-card{max-width:58vw}
+  .hud-btn{padding-inline:12px}
+  .badges{display:none}
+  .lb-cover{grid-template-columns:80px minmax(0,1fr)}
+  .lb-cover img{width:80px;height:80px}
+  .lb-kv{grid-template-columns:1fr}
+  .match-row{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* print: only the logbook */
+@media print{
+  @page{size:A4;margin:16mm}
+  html,body{height:auto;overflow:visible;background:#fff;color:#000}
+  #app{display:none!important}
+  #print-root{display:block!important;font-family:var(--font-body);color:#1a1a1a;font-size:11pt}
+  #print-root h1{font-family:var(--font-display);font-weight:400;font-size:26pt;margin:0;color:#1d2a4a}
+  #print-root h3{font-family:var(--font-display);font-weight:400;font-size:15pt;margin:0 0 4pt;color:#1d2a4a}
+  #print-root .lb-entry{break-inside:avoid;border-top:1.5pt dashed #bbb;padding-top:8pt;margin-top:10pt}
+  #print-root .lb-answer{border-left:3pt solid #e0a530;background:#faf6ec;padding:6pt 10pt}
+  #print-root .lb-cover{display:grid;grid-template-columns:90pt 1fr;gap:14pt;align-items:center}
+  #print-root .lb-cover img{width:90pt;height:90pt;border-radius:12pt}
+  #print-root .lb-kv{display:grid;grid-template-columns:140pt 1fr;gap:2pt 10pt}
+  #print-root .lb-kv dt{color:#666}
+  #print-root .lb-kv dd{margin:0}
+  #print-root .sign{display:grid;grid-template-columns:1fr 1fr;gap:24pt;margin-top:28pt}
+  #print-root .sign div{border-top:1pt solid #333;padding-top:4pt;font-size:9pt;color:#444}
+  #print-root .noprint{display:none}
+}
+</style>
+
+<div id="app">
+  <canvas id="world" aria-label="Spielwelt: Schulgelände der Boeselager Realschule plus"></canvas>
+
+  <section id="title" class="screen">
+    <div class="title-card">
+      <div class="logo-eyebrow">Boeselager Realschule plus Ahrweiler · Klasse 5c</div>
+      <h1 class="logo">Erzähl<span>helden</span><br>der 5c</h1>
+      <p class="title-sub">Es hat geschneit an der Boeselager Realschule plus! Sammle die Werkzeuge für spannende Geschichten, entdecke neue Orte und werde zur Erzählheldin oder zum Erzählhelden.</p>
+      <div class="btn-row">
+        <button class="btn" id="btnNew">Neues Spiel</button>
+        <button class="btn ghost" id="btnContinue" hidden>Weiterspielen</button>
+        <button class="btn ghost" id="btnImport" hidden>Mit Lesehelden-Figur starten</button>
+      </div>
+      <p class="controls-hint">Laufen: Pfeiltasten, WASD oder irgendwo hintippen · Sprechen: Leertaste, E oder antippen</p>
+      <div id="resetWrap" class="btn-row" hidden>
+        <button class="btn ghost" id="btnReset" style="font-size:.85rem;padding:8px 14px">Spielstand löschen</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="creator" class="screen" hidden>
+    <div class="creator">
+      <div class="preview-box"><canvas id="preview" width="600" height="800"></canvas><div class="preview-name" id="previewName"></div></div>
+      <form class="creator-form" id="creatorForm" novalidate>
+        <div>
+          <h2>Wer bist du?</h2>
+          <p class="small">Gestalte deine Spielfigur. Dein Vorname steht später in deinem Erzählhelden-Logbuch. Alles bleibt nur auf diesem Gerät gespeichert.</p>
+        </div>
+        <div class="field"><label class="opt-label" for="nameIn">Vorname</label><input id="nameIn" maxlength="20" autocomplete="off" placeholder="z. B. Lea"></div>
+        <div class="opt-group"><span class="opt-label">Hautton</span><div class="chips" id="optSkin"></div></div>
+        <div class="opt-group"><span class="opt-label">Frisur</span><div class="chips" id="optHair"></div></div>
+        <div class="opt-group"><span class="opt-label">Haarfarbe</span><div class="chips" id="optHairColor"></div></div>
+        <div class="opt-group"><span class="opt-label">Pulli</span><div class="chips" id="optShirt"></div></div>
+        <div class="opt-group"><span class="opt-label">Hose</span><div class="chips" id="optPants"></div></div>
+        <div class="opt-group"><span class="opt-label">Extra</span><div class="chips" id="optAcc"></div></div>
+        <div class="btn-row" style="justify-content:flex-start"><button type="submit" class="btn" id="btnStart">Los geht’s!</button><span class="small" id="nameWarn" hidden>Bitte gib deinen Vornamen ein.</span></div>
+      </form>
+    </div>
+  </section>
+
+  <div id="hud" hidden>
+    <div class="quest-card" aria-live="polite"><div class="eyebrow" id="qEyebrow"></div><div class="qtitle" id="qTitle"></div><div class="qobj" id="qObj"></div></div>
+    <div class="hud-right">
+      <div class="badges" id="badges"></div>
+      <button class="hud-btn" id="btnBook"><span class="dot"></span><span class="lbl">Logbuch</span></button>
+      <button class="hud-btn" id="btnSound" aria-label="Ton an oder aus">♪</button>
+    </div>
+  </div>
+  <div id="hint" hidden></div>
+  <div id="joy" hidden aria-hidden="true"><div class="knob"></div></div>
+  <button id="actBtn" hidden aria-label="Sprechen">Reden</button>
+  <canvas id="stage" hidden aria-hidden="true"></canvas>
+  <div id="dialog" hidden><div class="dlg"><canvas id="portrait" width="184" height="184"></canvas><div><div class="who" id="dlgWho"></div><div class="txt" id="dlgTxt"></div><div class="choices" id="dlgChoices"></div><div class="more" id="dlgMore">weiter ▸</div></div></div></div>
+  <div id="sheetWrap" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true"><header><div class="eyebrow" id="shEyebrow"></div><h2 id="shTitle"></h2></header><div class="sheet-body" id="shBody"></div><footer id="shFoot"></footer></div></div>
+  <div id="toast" style="opacity:0"></div>
+  <div id="fade"></div>
+</div>
+<div id="print-root"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(k))}return e};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const today=()=>new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ================= state & storage ================= */
+const KEY='erzaehlhelden5c_v1';const OLDKEY='lesehelden5c_v1';
+const fresh=()=>({v:1,look:null,q:0,met:{},profile:{},quests:{},badges:[],started:today(),scene:'campus',x:680,y:1190,muted:false,report:null});
+let S=fresh();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.v===1&&o.look)return o}}catch(e){}return null}
+
+/* ================= audio ================= */
+let actx=null;
+function tone(freq,dur=.12,type='sine',vol=.07,delay=0){if(S.muted)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime+delay;const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+const sfx={blip:()=>tone(660,.06,'triangle',.04),good:()=>{tone(660,.12,'triangle');tone(990,.18,'triangle',.07,.1)},bad:()=>tone(180,.22,'sawtooth',.04),quest:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.07,i*.12))},door:()=>tone(300,.1,'sine',.05)};
+
+/* ================= characters ================= */
+const SKINS=['#fbe0c8','#f1c7a5','#e2a97e','#c68a5c','#9b6640','#6e4428'];
+const HAIRS=[['kurz','Kurz'],['lang','Lang'],['zopf','Zopf'],['locken','Locken'],['dutt','Dutt'],['stachel','Strubbel']];
+const HAIRCOLORS=['#2b1d16','#5b3a24','#8a5a2b','#d9a54c','#e8d38a','#b5452b','#3d3d4a','#7a4fd1'];
+const SHIRTS=['#e94f4f','#f4a93f','#4fb86a','#3d8ee8','#7a5ce0','#ec6fb0','#2ebfb3','#f2f2f2'];
+const PANTS=['#2b3445','#3f5f8f','#5b4632','#2f2f33','#6c7a3a'];
+const ACCS=[['none','Nichts'],['brille','Brille'],['cap','Cappy'],['band','Stirnband'],['kopfhoerer','Kopfhörer']];
+const shade=(hex,amt)=>{let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');const n=parseInt(c,16);let r=(n>>16)+amt,g=(n>>8&255)+amt,b=(n&255)+amt;r=clamp(r,0,255);g=clamp(g,0,255);b=clamp(b,0,255);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)};
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+
+/* side-view hair: drawn facing right, mirrored for left. Covers the back of the head, the face stays free */
+function sideHair(ctx,style,hy,flip,hc,hcD,skin){
+  ctx.save();ctx.scale(flip,1);const P=Math.PI;
+  // long hair / ponytail / bun hang behind the head
+  ctx.fillStyle=hcD;
+  if(style==='lang'){rr(ctx,-14.5,hy-6,13,29,6);ctx.fill()}
+  if(style==='zopf'){ctx.beginPath();ctx.ellipse(-16,hy+5,4.6,9.5,.35,0,P*2);ctx.fill();ctx.fillStyle='#e94f4f';ctx.beginPath();ctx.arc(-13.6,hy-2.5,2.2,0,P*2);ctx.fill();ctx.fillStyle=hcD}
+  if(style==='dutt'){ctx.beginPath();ctx.arc(-10,hy-11.5,6.5,0,P*2);ctx.fill()}
+  ctx.fillStyle=hc;
+  if(style==='locken'){
+    [[-11,-6],[-6,-11],[1,-13],[7,-10],[-13,1],[-11,7],[-5,-4]].forEach(([px,py])=>{ctx.beginPath();ctx.arc(px,hy+py,5.8,0,P*2);ctx.fill()});
+    ctx.beginPath();ctx.arc(9.5,hy-6,4.2,0,P*2);ctx.fill();
+  }else{
+    const nape=style==='kurz'||style==='stachel'?.78:.66;
+    ctx.beginPath();ctx.arc(0,hy-1,14,P*nape,P*1.86);
+    ctx.quadraticCurveTo(13.5,hy-3,11,hy-1.5);   // fringe tip over the forehead
+    ctx.quadraticCurveTo(5,hy-6.5,-.5,hy-5);      // hairline
+    ctx.quadraticCurveTo(-2.5,hy+1,-4.5,hy+6);    // sideburn down to the nape
+    ctx.closePath();ctx.fill();
+    if(style==='stachel'){ctx.beginPath();for(let i=0;i<5;i++){const a=P*(1.2+i*.14),r0=13,r1=19-Math.abs(i-2);ctx.moveTo(Math.cos(a-.12)*r0,hy-1+Math.sin(a-.12)*r0);ctx.lineTo(Math.cos(a)*r1-2,hy-1+Math.sin(a)*r1);ctx.lineTo(Math.cos(a+.12)*r0,hy-1+Math.sin(a+.12)*r0)}ctx.fill()}
+  }
+  // ear sits in front of the hair
+  ctx.fillStyle=shade(skin,-10);ctx.beginPath();ctx.ellipse(-1.5,hy+2,2.6,3.4,0,0,P*2);ctx.fill();
+  ctx.restore();
+}
+function drawChar(ctx,x,y,L,dir,t,moving,sc=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
+  const bob=moving?Math.abs(Math.sin(t*11))*2.2:Math.sin(t*2.2)*.6;
+  const sw=moving?Math.sin(t*11)*4.5:0;
+  const side=dir==='left'||dir==='right';const flip=dir==='left'?-1:1;
+  // shadow
+  ctx.fillStyle='rgba(10,20,30,.28)';ctx.beginPath();ctx.ellipse(0,0,14,5,0,0,Math.PI*2);ctx.fill();
+  const hc=L.hairColor, hcD=shade(hc,-30);
+  // back hair (long styles, seen from front)
+  if(dir==='down'&&(L.hair==='lang')){ctx.fillStyle=hcD;rr(ctx,-13,-50-bob,26,28,9);ctx.fill()}
+  // legs
+  ctx.fillStyle=L.pants;
+  if(side){rr(ctx,-4+sw*.8,-15,7,14,3);ctx.fill();ctx.fillStyle=shade(L.pants,-20);rr(ctx,-3-sw*.8,-15,7,14,3);ctx.fill()}
+  else{rr(ctx,-8,-15+(sw>0?-sw*.3:0),7,14+(sw>0?sw*.3:0),3);ctx.fill();rr(ctx,1,-15+(sw<0?sw*.3:0),7,14-(sw<0?sw*.3:0),3);ctx.fill()}
+  // shoes
+  ctx.fillStyle='#1d2130';
+  if(side){ctx.beginPath();ctx.ellipse(1+sw*.8+flip*2,-1,5,2.6,0,0,Math.PI*2);ctx.fill()}else{ctx.beginPath();ctx.ellipse(-4.5,-1,4.5,2.6,0,0,Math.PI*2);ctx.ellipse(4.5,-1,4.5,2.6,0,0,Math.PI*2);ctx.fill()}
+  // body
+  const by=-32-bob;
+  const g=ctx.createLinearGradient(0,by,0,by+20);g.addColorStop(0,shade(L.shirt,22));g.addColorStop(1,shade(L.shirt,-18));
+  ctx.fillStyle=g;rr(ctx,-11,by,22,20,8);ctx.fill();
+  if(L.zip){ctx.fillStyle=shade(L.shirt,25);ctx.beginPath();ctx.moveTo(-7,by-1);ctx.lineTo(0,by+3);ctx.lineTo(7,by-1);ctx.lineTo(7,by+3);ctx.lineTo(0,by+7);ctx.lineTo(-7,by+3);ctx.fill();if(dir!=='up'&&!side){ctx.strokeStyle='#8a8d93';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,by+5);ctx.lineTo(0,by+20);ctx.stroke();ctx.fillStyle='#c8102e';ctx.beginPath();ctx.arc(-5.5,by+10,2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-6.3,by+9.6,1.6,.8)}}
+  if(L.jersey){ctx.fillStyle='#fff';ctx.fillRect(-11,by+8,22,3);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-5,by);ctx.lineTo(0,by+5);ctx.lineTo(5,by);ctx.fill();if(dir==='up'){ctx.fillStyle='#fff';ctx.font='bold 9px Arial';ctx.textAlign='center';ctx.fillText('10',0,by+19)}}
+  if(L.blazer){ctx.fillStyle=shade(L.shirt,-30);ctx.fillRect(-2,by+2,4,18);}
+  // arms
+  const armSw=moving?Math.sin(t*11)*3:0;
+  ctx.fillStyle=shade(L.shirt,-8);
+  if(L.armsUp&&!side){const u=L.armsUp;ctx.strokeStyle=shade(L.shirt,-8);ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,by+5);ctx.lineTo(-u.sx,u.hy);ctx.moveTo(9,by+5);ctx.lineTo(u.sx,u.hy);ctx.stroke();ctx.lineCap='butt'}
+  else if(side){rr(ctx,-3-armSw,by+3,6,14,3);ctx.fill();ctx.fillStyle=L.skin;ctx.beginPath();ctx.arc(-armSw,by+17,3,0,Math.PI*2);ctx.fill()}
+  else{rr(ctx,-15,by+3+armSw*.5,6,13,3);ctx.fill();rr(ctx,9,by+3-armSw*.5,6,13,3);ctx.fill();ctx.fillStyle=L.skin;ctx.beginPath();ctx.arc(-12,by+16+armSw*.5,3,0,Math.PI*2);ctx.arc(12,by+16-armSw*.5,3,0,Math.PI*2);ctx.fill()}
+  // scarf
+  if(L.scarf){ctx.fillStyle='#d7263d';rr(ctx,-10,by-2,20,6,3);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-4,by-2,2,6);ctx.fillRect(3,by-2,2,6);if(dir!=='up'){ctx.fillStyle='#d7263d';rr(ctx,side?flip*2:4,by+2,5,11,2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(side?flip*2:4,by+9,5,2)}}
+  // head
+  const hy=-46-bob;
+  const hg=ctx.createRadialGradient(-4,hy-5,2,0,hy,15);hg.addColorStop(0,shade(L.skin,18));hg.addColorStop(1,shade(L.skin,-14));
+  ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,hy,13,0,Math.PI*2);ctx.fill();
+  // ears
+  if(!side){ctx.fillStyle=shade(L.skin,-10);ctx.beginPath();ctx.arc(-12.5,hy+1,3,0,Math.PI*2);ctx.arc(12.5,hy+1,3,0,Math.PI*2);ctx.fill()}
+  // hair front
+  ctx.fillStyle=hc;
+  const top=()=>{ctx.beginPath();if(dir==='up'){ctx.arc(0,hy,13.6,0,Math.PI*2)}else if(side){ctx.arc(0,hy-1,13.8,Math.PI*(flip>0?.62:-.38)+(flip>0?0:0),Math.PI*(flip>0?2.05:1.05));ctx.lineTo(-flip*6,hy-4)}else{ctx.arc(0,hy-1,13.8,Math.PI*.98,Math.PI*2.02);ctx.quadraticCurveTo(6,hy-9,0,hy-6);ctx.quadraticCurveTo(-7,hy-10,-13.6,hy)}ctx.fill()};
+  if(side){sideHair(ctx,L.hair,hy,flip,hc,hcD,L.skin)}
+  else if(L.hair==='locken'){const pts=dir==='up'?[[-10,-4],[-5,-10],[2,-11],[9,-7],[11,0],[-11,3],[0,-2],[6,4],[-6,5]]:[[-11,-2],[-7,-9],[0,-12],[7,-9],[11,-2],[-12,5],[12,5]];pts.forEach(([px,py])=>{ctx.beginPath();ctx.arc(px,hy+py,6,0,Math.PI*2);ctx.fill()})}
+  else if(L.hair==='stachel'){top();ctx.beginPath();for(let i=-3;i<=3;i++){ctx.moveTo(i*4-3,hy-10);ctx.lineTo(i*4,hy-19+Math.abs(i));ctx.lineTo(i*4+3,hy-10)}ctx.fill()}
+  else{top();if(L.hair==='lang'&&dir!=='down'){rr(ctx,-13,hy-4,26,24,9);ctx.fill()}if(L.hair==='lang'&&dir==='down'){rr(ctx,-14,hy-4,6,22,4);ctx.fill();rr(ctx,8,hy-4,6,22,4);ctx.fill()}
+    if(L.hair==='dutt'){ctx.beginPath();ctx.arc(0,hy-14,6.5,0,Math.PI*2);ctx.fill()}
+    if(L.hair==='zopf'&&dir==='up'){ctx.fillStyle=hcD;ctx.beginPath();ctx.ellipse(0,hy+10,5,9,0,0,Math.PI*2);ctx.fill()}}
+  // highlight on hair
+  ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.ellipse(-4,hy-9,5,2.2,-.4,0,Math.PI*2);ctx.fill();
+  // face
+  if(dir!=='up'){
+    const ex=side?[flip*5]:[-4.5,4.5];
+    ex.forEach(e=>{ctx.fillStyle='#1b1b2a';ctx.beginPath();ctx.ellipse(e,hy+1,1.9,2.6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e+.7,hy,.8,0,Math.PI*2);ctx.fill()});
+    ctx.fillStyle='rgba(240,110,110,.35)';ex.forEach(e=>{ctx.beginPath();ctx.ellipse(e+(side?flip*1:0)+(e<0?-2:2)*(side?0:1),hy+5,2.6,1.5,0,0,Math.PI*2);ctx.fill()});
+    ctx.strokeStyle='#5a3a30';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(side?flip*4:0,hy+5.5,2.4,.2,Math.PI-.2);ctx.stroke();
+  }
+  // accessories
+  const acc=L.acc;
+  if(acc==='brille'&&dir!=='up'){ctx.strokeStyle='#222';ctx.lineWidth=1.3;const ex=side?[flip*5]:[-4.5,4.5];ex.forEach(e=>{ctx.beginPath();ctx.arc(e,hy+1,3.8,0,Math.PI*2);ctx.stroke()});if(!side){ctx.beginPath();ctx.moveTo(-.8,hy+1);ctx.lineTo(.8,hy+1);ctx.stroke()}}
+  if(acc==='cap'){ctx.fillStyle=L.capColor||'#2f7d4f';ctx.beginPath();ctx.arc(0,hy-3,14,Math.PI,0);ctx.fill();ctx.fillStyle=shade(L.capColor||'#2f7d4f',-25);if(dir==='down'){ctx.beginPath();ctx.ellipse(0,hy-3,13,4,0,0,Math.PI);ctx.fill()}else if(side){ctx.beginPath();ctx.ellipse(flip*11,hy-3,9,3,0,0,Math.PI*2);ctx.fill()}}
+  if(acc==='band'){ctx.fillStyle='#fff';ctx.fillRect(-13,hy-7,26,4);ctx.fillStyle='#d7263d';ctx.fillRect(-13,hy-6,26,1.5)}
+  if(acc==='kopfhoerer'){ctx.strokeStyle='#222';ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(0,hy-1,15,Math.PI*1.08,Math.PI*1.92);ctx.stroke();ctx.fillStyle='#e94f4f';if(!side){rr(ctx,-17,hy-3,6,9,3);ctx.fill();rr(ctx,11,hy-3,6,9,3);ctx.fill()}else{rr(ctx,-3,hy-3,7,9,3);ctx.fill()}}
+  // beard (Herr Meyer): short full beard and moustache, with a broad grin
+  if(L.beard&&dir!=='up'){ctx.fillStyle=L.beard;const o=side?flip*4:0;if(side){ctx.save();ctx.translate(o,0);ctx.scale(.75,1);ctx.translate(-o,0)}
+    ctx.beginPath();ctx.moveTo(o-10.5,hy+1);ctx.quadraticCurveTo(o-11,hy+12,o,hy+14);ctx.quadraticCurveTo(o+11,hy+12,o+10.5,hy+1);ctx.quadraticCurveTo(o+7,hy+9,o,hy+9.5);ctx.quadraticCurveTo(o-7,hy+9,o-10.5,hy+1);ctx.fill();
+    ctx.beginPath();ctx.ellipse(o+(side?flip*1:0),hy+4.6,4.6,1.6,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(o+(side?flip*1.5:0),hy+7,3.4,1.5,0,0,Math.PI);ctx.fill();if(side)ctx.restore()}
+  // round glasses worn together with a cap
+  if(L.glasses&&dir!=='up'){ctx.strokeStyle='#3a3530';ctx.lineWidth=1.2;const ex=side?[flip*5]:[-4.5,4.5];ex.forEach(e=>{ctx.beginPath();ctx.arc(e,hy+1,3.9,0,Math.PI*2);ctx.stroke()});if(!side){ctx.beginPath();ctx.moveTo(-.6,hy);ctx.lineTo(.6,hy);ctx.stroke()}}
+  // flat cap (Schiebermuetze) in grey herringbone
+  if(L.flatcap){const cc='#4b4c51';ctx.fillStyle=cc;
+    if(dir==='up'){ctx.beginPath();ctx.ellipse(0,hy-5,14.5,10.5,0,0,Math.PI*2);ctx.fill()}
+    else if(side){ctx.beginPath();ctx.ellipse(-flip*1,hy-7,14.8,8.6,0,Math.PI,0);ctx.lineTo(flip*15,hy-6);ctx.fill();ctx.fillStyle=shade(cc,-18);ctx.beginPath();ctx.ellipse(flip*12,hy-5.5,7,2.4,flip*.15,0,Math.PI*2);ctx.fill()}
+    else{ctx.beginPath();ctx.ellipse(0,hy-7.5,15,8.5,0,Math.PI,0);ctx.lineTo(15,hy-6);ctx.lineTo(-15,hy-6);ctx.fill();ctx.fillStyle=shade(cc,-18);ctx.beginPath();ctx.ellipse(0,hy-5.6,13,3,0,0,Math.PI);ctx.fill()}
+    ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=.8;for(let i=-12;i<=12;i+=3){ctx.beginPath();ctx.moveTo(i,hy-14+Math.abs(i)*.35);ctx.lineTo(i+1.5,hy-8);ctx.stroke()}}
+  if(L.book&&dir==='down'){ctx.fillStyle=L.book;rr(ctx,-9,by+8,18,12,2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-1,by+8,2,12)}
+  ctx.restore();
+}
+function drawBruno(ctx,x,y,t){
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='rgba(10,20,30,.28)';ctx.beginPath();ctx.ellipse(0,0,30,8,0,0,Math.PI*2);ctx.fill();
+  const books=['#3d8ee8','#e94f4f','#f4a93f'];books.forEach((c,i)=>{ctx.fillStyle=c;rr(ctx,-26+i*3,-14-i*13,52-i*6,13,3);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-20+i*3,-10-i*13,40-i*6,2)});
+  const base=-44;const segs=5;
+  for(let i=segs-1;i>=0;i--){const sx=Math.sin(t*2+i*.8)*3+(i-2)*7;const sy=base-i*7-Math.abs(Math.sin(t*2+i))*2;const g=ctx.createRadialGradient(sx-3,sy-3,1,sx,sy,10);g.addColorStop(0,'#b8f07a');g.addColorStop(1,'#4caf50');ctx.fillStyle=g;ctx.beginPath();ctx.arc(sx,sy,i===segs-1?11:8.5,0,Math.PI*2);ctx.fill()}
+  const hx=Math.sin(t*2+3.2)*3+14,hy=base-28-Math.abs(Math.sin(t*2+4))*2;
+  ctx.fillStyle='#1b1b2a';ctx.beginPath();ctx.arc(hx-4,hy,2,0,Math.PI*2);ctx.arc(hx+4,hy,2,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#222';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(hx-4,hy,4,0,Math.PI*2);ctx.arc(hx+4.5,hy,4,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='#2e6b2f';ctx.beginPath();ctx.arc(hx,hy+4,3,.2,Math.PI-.2);ctx.stroke();
+  ctx.fillStyle='#1d2a4a';ctx.fillRect(hx-9,hy-14,18,4);ctx.beginPath();ctx.moveTo(hx-11,hy-14);ctx.lineTo(hx,hy-19);ctx.lineTo(hx+11,hy-14);ctx.fill();ctx.strokeStyle='#f4b53f';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hx+9,hy-15);ctx.lineTo(hx+12,hy-6);ctx.stroke();
+  ctx.restore();
+}
+
+/* ================= NPC definitions ================= */
+const NPCS={
+  waters:{name:'Frau Waters',look:{skin:'#f6d3b8',hair:'lang',hairColor:'#e8c977',shirt:'#2f8f8a',pants:'#2b3445',acc:'brille',blazer:true}},
+  meyer:{name:'Herr Meyer',look:{skin:'#f1c2a4',hair:'kurz',hairColor:'#4a3426',shirt:'#c8102e',pants:'#20242c',acc:'none',jersey:true,glasses:true,flatcap:true,beard:'#5a3e2b'}},
+  mia:{name:'Mia',look:{skin:'#fbe0c8',hair:'zopf',hairColor:'#d9a54c',shirt:'#f4a93f',pants:'#3f5f8f',acc:'none',book:'#7a5ce0'}},
+  emre:{name:'Emre',look:{skin:'#c68a5c',hair:'locken',hairColor:'#2b1d16',shirt:'#3d8ee8',pants:'#2b3445',acc:'kopfhoerer'}},
+  lukas:{name:'Lukas',look:{skin:'#f1c7a5',hair:'kurz',hairColor:'#b5452b',shirt:'#4fb86a',pants:'#5b4632',acc:'cap',capColor:'#e94f4f',book:'#2ebfb3'}},
+  sofia:{name:'Sofia',look:{skin:'#e2a97e',hair:'dutt',hairColor:'#2b1d16',shirt:'#7a5ce0',pants:'#2f2f33',acc:'none',book:'#e94f4f'}},
+  jonas:{name:'Jonas',look:{skin:'#f3cdb0',hair:'stachel',hairColor:'#e0b24a',shirt:'#c8102e',pants:'#20242c',acc:'none',jersey:true}},
+  lea:{name:'Lea',look:{skin:'#d9a27a',hair:'lang',hairColor:'#3a2418',shirt:'#c8102e',pants:'#3f5f8f',acc:'none',jersey:true}},
+  can:{name:'Can',look:{skin:'#b97c52',hair:'kurz',hairColor:'#1d1410',shirt:'#c8102e',pants:'#2b3445',acc:'none',jersey:true}},
+  nele:{name:'Nele',look:{skin:'#fbe3cf',hair:'zopf',hairColor:'#b5452b',shirt:'#ffffff',pants:'#c8102e',acc:'none',scarf:true}},
+  ben:{name:'Ben',look:{skin:'#f1c7a5',hair:'locken',hairColor:'#7a5032',shirt:'#c8102e',pants:'#20242c',acc:'brille',jersey:true}},
+  schmitz:{name:'Herr Lösch, Hausmeister',look:{skin:'#e9b48e',hair:'kurz',hairColor:'#8a8a8a',shirt:'#2f5fa8',pants:'#2f5fa8',acc:'cap',capColor:'#2f5fa8',beard:'#9a9a9a'}},
+  bruno:{name:'Bruno, der Bücherwurm',special:'bruno'},
+  you:{name:'Du'}
+};
+
+/* ================= scenes ================= */
+const scenes={};
+function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+
+function buildCampus(){
+  const W=1800,H=1300,R=rng(7);
+  const c=makeCanvas(W,H),x=c.getContext('2d');
+  // grass
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6fbf5e');g.addColorStop(1,'#58a653');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let i=0;i<2600;i++){x.fillStyle=`rgba(${R()<.5?'40,110,50':'170,220,120'},${.05+R()*.08})`;x.beginPath();x.ellipse(R()*W,R()*H,4+R()*22,2+R()*10,R()*3,0,Math.PI*2);x.fill()}
+  // street, sidewalk, arrival
+  x.fillStyle='#d9d3c7';x.fillRect(0,1212,W,22);x.fillStyle='#4a4f5a';x.fillRect(0,1234,W,66);x.strokeStyle='#f3f3f3';x.lineWidth=4;x.setLineDash([34,26]);x.beginPath();x.moveTo(0,1268);x.lineTo(W,1268);x.stroke();x.setLineDash([]);
+  x.fillStyle='rgba(255,255,255,.9)';x.font='bold 15px Atkinson Hyperlegible, Arial';x.fillText('Schützenstraße',40,1258);
+  // asphalt around the buildings (west lane, parking, south lane)
+  x.fillStyle='#8d9096';x.fillRect(200,330,40,890);x.fillRect(200,1000,1600,212);
+  x.fillStyle='#9a9da3';rr(x,214,1010,330,196,6);x.fill();
+  x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;for(let j=1016;j<1200;j+=30){x.beginPath();x.moveTo(230,j);x.lineTo(300,j);x.moveTo(380,j);x.lineTo(450,j);x.stroke()}
+  x.font='bold 14px Atkinson Hyperlegible, Arial';x.fillStyle='rgba(255,255,255,.85)';x.fillText('P',330,1110);
+  // grey paving of the schoolyard
+  x.fillStyle='#9ea3a9';rr(x,640,340,530,670,14);x.fill();x.fillStyle='#b4b8bd';rr(x,646,346,518,658,10);x.fill();
+  x.fillStyle='#b4b8bd';x.fillRect(240,900,960,110);x.fillRect(1160,330,330,90);x.fillRect(1480,340,320,54);x.fillRect(800,300,130,60);
+  x.save();x.beginPath();x.rect(646,346,518,658);x.rect(240,900,960,110);x.rect(1160,330,330,90);x.rect(1480,340,320,54);x.rect(800,300,130,60);x.clip();
+  x.strokeStyle='rgba(70,75,85,.15)';x.lineWidth=1.5;for(let i=240;i<1800;i+=34){x.beginPath();x.moveTo(i,300);x.lineTo(i,1010);x.stroke()}for(let j=300;j<1010;j+=34){x.beginPath();x.moveTo(240,j);x.lineTo(1800,j);x.stroke()}x.restore();
+  // the checkerboard in the middle of the yard
+  for(let i=0;i<4;i++)for(let j=0;j<5;j++){if((i+j)%2)continue;x.fillStyle='rgba(60,64,72,.5)';x.fillRect(940+i*34,640+j*34,34,34)}
+  x.strokeStyle='rgba(60,64,72,.5)';x.lineWidth=2;x.strokeRect(940,640,136,170);
+  // red running track west of the sports hall
+  x.fillStyle='#b9553a';x.fillRect(206,0,30,330);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=1.5;for(let i=213;i<236;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i,330);x.stroke()}
+  const bld=(bx,by,bw,bh,opt)=>{
+    x.fillStyle='rgba(20,30,40,.22)';rr(x,bx+14,by+24,bw,bh,10);x.fill();
+    const wallTop=by+opt.roof;
+    let gg=x.createLinearGradient(0,wallTop,0,by+bh);gg.addColorStop(0,opt.wall);gg.addColorStop(1,shade(opt.wall,-22));x.fillStyle=gg;rr(x,bx,wallTop-6,bw,bh-opt.roof+6,4);x.fill();
+    if(opt.tiles){x.strokeStyle='rgba(90,75,55,.22)';x.lineWidth=1;for(let i=bx+22;i<bx+bw;i+=22){x.beginPath();x.moveTo(i,wallTop);x.lineTo(i,by+bh);x.stroke()}for(let j=wallTop+16;j<by+bh;j+=16){x.beginPath();x.moveTo(bx,j);x.lineTo(bx+bw,j);x.stroke()}}
+    // flat roof with light rim
+    gg=x.createLinearGradient(0,by,0,wallTop);gg.addColorStop(0,shade(opt.roofC,14));gg.addColorStop(1,opt.roofC);x.fillStyle=shade(opt.roofC,25);rr(x,bx-8,by-4,bw+16,opt.roof+4,6);x.fill();x.fillStyle=gg;rr(x,bx-2,by+2,bw+4,opt.roof-6,4);x.fill();
+    if(opt.solar){for(let i=0;i<Math.floor((bw-20)/70);i++){x.fillStyle='#26303f';rr(x,bx+16+i*70,by+14,56,opt.roof-30,3);x.fill();x.strokeStyle='rgba(160,190,230,.35)';x.lineWidth=1;for(let k=1;k<4;k++){x.beginPath();x.moveTo(bx+16+i*70+k*14,by+14);x.lineTo(bx+16+i*70+k*14,by+opt.roof-16);x.stroke()}}}
+    const rows=opt.rows||2;const wy0=wallTop+16;const wh=(bh-opt.roof-64)/rows-12;
+    for(let r=0;r<rows;r++){
+      const wy=wy0+r*(wh+12);
+      if(opt.win==='band'){x.fillStyle='#3d434c';x.fillRect(bx+14,wy-3,bw-28,wh+6);const wg=x.createLinearGradient(0,wy,0,wy+wh);wg.addColorStop(0,'#ffe7a6');wg.addColorStop(1,'#e9b35a');x.fillStyle=wg;for(let wx=bx+18;wx<bx+bw-24;wx+=40){if(Math.abs(wx+18-opt.door)<44)continue;x.fillRect(wx,wy,36,wh)}continue}
+      for(let wx=bx+24;wx<bx+bw-60;wx+=opt.wgap||70){
+        if(Math.abs(wx+20-opt.door)<60)continue;if(opt.skip&&opt.skip(wx))continue;
+        if(opt.win==='blind'){x.fillStyle='#2e333b';rr(x,wx-4,wy-3,58,wh+6,2);x.fill();x.fillStyle='#4a5059';x.fillRect(wx,wy,50,wh);x.strokeStyle='rgba(20,22,26,.55)';x.lineWidth=1;for(let k=wy+3;k<wy+wh;k+=3.5){x.beginPath();x.moveTo(wx,k);x.lineTo(wx+50,k);x.stroke()}}
+        else{const wg=x.createLinearGradient(wx,wy,wx+40,wy+wh);wg.addColorStop(0,'#bfe6ff');wg.addColorStop(.5,'#7fb8e0');wg.addColorStop(1,'#4d7fb0');x.fillStyle='#3d434c';rr(x,wx-3,wy-3,46,wh+6,2);x.fill();x.fillStyle=wg;rr(x,wx,wy,40,wh,2);x.fill()}
+      }
+    }
+    if(opt.stripe){x.fillStyle='#c9472b';x.fillRect(bx+bw*.55,wallTop+wh+22,bw*.3,9)}
+    if(opt.deco)opt.deco(wallTop);
+    // door
+    const dx=opt.door-30,dy=by+bh-64;x.fillStyle='#3d434c';rr(x,dx-6,dy-6,72,70,3);x.fill();const dg=x.createLinearGradient(dx,dy,dx,dy+64);dg.addColorStop(0,'#8ab4d4');dg.addColorStop(1,'#35648e');x.fillStyle=dg;rr(x,dx,dy,60,64,2);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.fillRect(dx+29,dy,2,64);
+    x.font='bold 16px Atkinson Hyperlegible, Arial';const tw=x.measureText(opt.sign).width+28;x.fillStyle=opt.signC||'#1d2a4a';rr(x,opt.door-tw/2,dy-38,tw,26,8);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(opt.sign,opt.door,dy-20);x.textAlign='left';
+  };
+  // the red-and-grey X, the school's landmark on the sandstone facade
+  const bigX=(cx,cy,sz)=>{x.save();x.translate(cx,cy);x.lineCap='butt';x.fillStyle='rgba(0,0,0,.18)';x.save();x.translate(4,5);x.rotate(-.75);x.fillRect(-sz,-sz*.17,sz*2,sz*.34);x.restore();x.save();x.rotate(.75);x.fillStyle='#e0552e';x.fillRect(-sz,-sz*.15,sz*2,sz*.3);x.restore();x.save();x.rotate(-.75);x.fillStyle='#4a4f57';x.fillRect(-sz*.95,-sz*.17,sz*1.9,sz*.34);x.restore();x.restore()};
+  const cont=(bx,by,bw,bh,label,door,doorLabel)=>{
+    x.fillStyle='rgba(20,30,40,.22)';rr(x,bx+12,by+20,bw,bh,6);x.fill();
+    const rf=Math.round(bh*.42);
+    x.fillStyle='#e9eaec';rr(x,bx-4,by-4,bw+8,rf+6,4);x.fill();
+    for(let i=bx+6;i<bx+bw-30;i+=44){const g2=x.createLinearGradient(i,by,i+38,by+rf);g2.addColorStop(0,'#3a4b66');g2.addColorStop(1,'#1d2737');x.fillStyle=g2;x.fillRect(i,by+6,38,rf-12);x.strokeStyle='rgba(170,200,240,.3)';x.lineWidth=1;x.beginPath();x.moveTo(i+19,by+6);x.lineTo(i+19,by+rf-6);x.moveTo(i,by+rf/2);x.lineTo(i+38,by+rf/2);x.stroke()}
+    const wt=by+rf;const g3=x.createLinearGradient(0,wt,0,by+bh);g3.addColorStop(0,'#4a5059');g3.addColorStop(1,'#33383f');x.fillStyle=g3;x.fillRect(bx,wt,bw,bh-rf);
+    x.fillStyle='#e9eaec';x.fillRect(bx,wt,bw,4);for(let i=bx;i<=bx+bw;i+=60){x.fillRect(Math.min(i,bx+bw-4),wt,4,bh-rf)}
+    for(let i=bx+14;i<bx+bw-30;i+=60){if(door&&Math.abs(i+16-door)<40)continue;x.fillStyle='#e9eaec';x.fillRect(i-2,wt+14,36,bh-rf-34);const wg=x.createLinearGradient(0,wt+16,0,by+bh-22);wg.addColorStop(0,'#cfe6f5');wg.addColorStop(1,'#7ea7c6');x.fillStyle=wg;x.fillRect(i,wt+16,32,bh-rf-38)}
+    x.font='bold 14px Atkinson Hyperlegible, Arial';x.fillStyle='#fff';x.textAlign='right';x.fillText(label,bx+bw-8,wt+bh-rf-8);x.textAlign='left';
+    if(door){const dy=by+bh-56;x.fillStyle='#e9eaec';x.fillRect(door-26,dy-4,52,60);x.fillStyle='#5d7f9c';x.fillRect(door-22,dy,44,56);x.fillStyle='rgba(255,255,255,.3)';x.fillRect(door-1,dy,2,56);
+      x.font='bold 15px Atkinson Hyperlegible, Arial';const tw=x.measureText(doorLabel).width+24;x.fillStyle='#f4b53f';rr(x,door-tw/2,dy-34,tw,24,8);x.fill();x.fillStyle='#2a1d02';x.textAlign='center';x.fillText(doorLabel,door,dy-17);x.textAlign='left'}
+  };
+  // Sporthalle: big light roof with three cross skylights
+  bld(250,10,560,300,{roof:200,wall:'#e4e6e9',roofC:'#cfd3d8',rows:1,door:540,sign:'Sporthalle',win:'glass'});
+  [[380,90],[530,90],[680,90]].forEach(([sx,sy])=>{x.fillStyle='#3a4250';x.fillRect(sx-30,sy-8,60,16);x.fillRect(sx-8,sy-30,16,60)});
+  // Hauptgebaeude with inner courtyard; the library door is on its east side, facing the schoolyard
+  bld(240,380,400,520,{roof:380,wall:'#f3f4f5',roofC:'#8e9196',rows:1,door:-999,sign:'',win:'blind',stripe:true});
+  x.fillStyle='#d9dbde';for(let j=400;j<740;j+=26){x.fillRect(262,j,50,8);x.fillRect(568,j,50,8)}for(let i=262;i<620;i+=60){x.fillRect(i,406,44,8);x.fillRect(i,730,44,8)}
+  x.fillStyle='#5f6268';x.fillRect(330,470,224,234);x.fillStyle='#6fae5c';x.fillRect(338,478,208,218);x.fillStyle='#7cc7c0';rr(x,408,540,70,96,8);x.fill();x.fillStyle='#4f8d43';[[360,500],[524,500],[362,670],[522,668]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,13,0,Math.PI*2);x.fill()});
+  {const ex=640;x.fillStyle='#d3d6da';x.fillRect(ex,380,16,520);x.fillStyle='#bfc3c8';for(let j=420;j<900;j+=60)x.fillRect(ex,j,16,2);
+   x.fillStyle='#3d434c';x.fillRect(ex+2,750,18,74);x.fillStyle='#6fa0c4';x.fillRect(ex+5,754,12,66);
+   x.font='bold 15px Atkinson Hyperlegible, Arial';const t='Schulbücherei',tw=x.measureText(t).width+24;x.fillStyle='#2f6b3f';rr(x,ex+26,720,tw,26,8);x.fill();x.fillStyle='#fff';x.fillText(t,ex+38,738)}
+  // main entrance: gateway between the library building and the Aula, right where the walkways arrive
+  {x.fillStyle='rgba(0,0,0,.18)';x.fillRect(662,890,104,14);x.fillStyle='#4a4f57';x.fillRect(656,862,10,40);x.fillRect(750,862,10,40);x.fillStyle='#e9eaec';rr(x,650,852,116,16,4);x.fill();
+   x.font='bold 15px Atkinson Hyperlegible, Arial';const t='Eingang',tw=x.measureText(t).width+24;x.fillStyle='#1d2a4a';rr(x,708-tw/2,824,tw,24,8);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(t,708,841);x.textAlign='left'}
+  // Aula: dark roof with glass pyramid, sandstone front with the big X
+  bld(760,880,320,280,{roof:150,wall:'#d2c4ad',roofC:'#55585e',rows:1,door:990,sign:'Aula',signC:'#8a1323',tiles:true,skip:wx=>true,deco:wt=>bigX(860,wt+62,58)});
+  x.fillStyle='#9fc3dc';x.beginPath();x.moveTo(870,930);x.lineTo(970,930);x.lineTo(970,1000);x.lineTo(870,1000);x.closePath();x.fill();x.strokeStyle='#5d7f9c';x.lineWidth=2;x.beginPath();x.moveTo(870,930);x.lineTo(970,1000);x.moveTo(970,930);x.lineTo(870,1000);x.stroke();
+  // containers C1 + C2 (north) and C3 (east of the yard)
+  cont(940,40,380,130,'Container C1');
+  cont(940,190,380,130,'Container C2');
+  {const bx=1180,by=430,bw=300,bh=600;x.fillStyle='rgba(20,30,40,.22)';rr(x,bx+12,by+20,bw,bh,6);x.fill();
+   x.fillStyle='#e9eaec';rr(x,bx-4,by-4,bw+8,bh-50,4);x.fill();
+   for(let m=0;m<7;m++){const my=by+m*79;for(let i=bx+8;i<bx+bw-36;i+=46){const g2=x.createLinearGradient(i,my,i+40,my+70);g2.addColorStop(0,m===1?'#4f6f9a':'#3a4b66');g2.addColorStop(1,'#1d2737');x.fillStyle=g2;x.fillRect(i,my+6,40,66);x.strokeStyle='rgba(170,200,240,.3)';x.lineWidth=1;x.beginPath();x.moveTo(i+20,my+6);x.lineTo(i+20,my+72);x.stroke()}}
+   const wt=by+bh-50;x.fillStyle='#41464e';x.fillRect(bx,wt,bw,50);x.fillStyle='#e9eaec';for(let i=bx;i<=bx+bw;i+=60)x.fillRect(Math.min(i,bx+bw-4),wt,4,50);for(let i=bx+14;i<bx+bw-30;i+=60){x.fillStyle='#cfe6f5';x.fillRect(i,wt+10,32,30)}
+   // west side wall facing the yard, with the door to C32 at the back
+   x.fillStyle='#363b42';x.fillRect(bx-16,by,16,bh);x.fillStyle='#e9eaec';for(let j=by;j<by+bh;j+=79)x.fillRect(bx-16,j,16,3);
+   // C3 ends here, C4 (Verwaltung) is the lower part of the same complex
+   x.fillStyle='#2b3038';x.fillRect(bx-16,by+312,bw+16,8);
+   x.fillStyle='#e9eaec';x.fillRect(bx-18,by+430,20,64);x.fillStyle='#5d7f9c';x.fillRect(bx-15,by+434,14,56);
+   x.font='bold 15px Atkinson Hyperlegible, Arial';{const t4='C4 · Verwaltung',tw4=x.measureText(t4).width+24;x.fillStyle='#1d2a4a';rr(x,bx-28-tw4,by+448,tw4,26,8);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(t4,bx-28-tw4/2,by+466);x.textAlign='left'}
+   x.font='bold 14px Atkinson Hyperlegible, Arial';x.fillStyle='#fff';x.textAlign='right';x.fillText('C3',bx+bw-10,by+306);x.textAlign='left';
+   x.fillStyle='#e9eaec';x.fillRect(bx-18,by+22,20,64);x.fillStyle='#5d7f9c';x.fillRect(bx-15,by+26,14,56);
+   x.font='bold 15px Atkinson Hyperlegible, Arial';const t='C32 · Klasse 5c',tw=x.measureText(t).width+24;x.fillStyle='#f4b53f';rr(x,bx-28-tw,by+40,tw,26,8);x.fill();x.fillStyle='#2a1d02';x.textAlign='center';x.fillText(t,bx-28-tw/2,by+58);x.textAlign='left';
+   x.font='bold 14px Atkinson Hyperlegible, Arial';x.fillStyle='#fff';x.textAlign='right';x.fillText('Container C4',bx+bw-8,wt+44);x.textAlign='left'}
+  // two covered walkways from the street to the buildings (where everyone arrives)
+  [[598,660],[694,756]].forEach(([a,b])=>{x.fillStyle='rgba(0,0,0,.16)';x.fillRect(a+8,906,b-a,300);x.fillStyle='#eceef0';rr(x,a,900,b-a-6,300,3);x.fill();x.fillStyle='rgba(120,125,135,.25)';for(let j=910;j<1200;j+=20)x.fillRect(a+4,j,b-a-14,2)});
+  // Bolzplatz behind the containers
+  x.fillStyle='#3f9a4c';rr(x,1520,400,260,330,14);x.fill();for(let i=0;i<5;i++){x.fillStyle=i%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.04)';x.fillRect(1528,408+i*63,244,63)}
+  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=4;x.strokeRect(1540,420,220,290);x.beginPath();x.moveTo(1650,420);x.lineTo(1650,710);x.stroke();x.beginPath();x.arc(1650,565,38,0,Math.PI*2);x.stroke();
+  x.strokeStyle='#8a94a6';x.lineWidth=3;x.strokeRect(1514,394,272,342);x.fillStyle='#b4b8bd';x.fillRect(1600,390,100,8);
+  // bus stop + bike stand
+  x.fillStyle='rgba(0,0,0,.18)';x.fillRect(1018,1176,150,30);x.fillStyle='#9fc4d6';x.globalAlpha=.6;x.fillRect(1010,1168,140,36);x.globalAlpha=1;x.fillStyle='#2f3d4f';x.fillRect(1005,1162,150,8);
+  x.fillStyle='#f4c20d';x.beginPath();x.arc(1176,1172,14,0,Math.PI*2);x.fill();x.fillStyle='#1d6b3a';x.font='bold 16px Arial';x.textAlign='center';x.fillText('H',1176,1178);x.fillStyle='#555';x.fillRect(1174,1186,4,26);x.textAlign='left';
+  for(let i=0;i<5;i++){x.strokeStyle='#8a94a6';x.lineWidth=3;x.beginPath();x.arc(262+i*22,975,9,Math.PI,0);x.stroke()}
+  const scene={id:'campus',W,H,bg:c,outdoor:true,
+    walls:[[0,0,W,10],[0,1232,W,70],[0,0,200,H],[W-10,0,10,H],[250,10,560,290],[240,380,416,510],[760,880,320,270],[940,40,380,120],[940,190,380,120],[1164,430,316,600],[1514,394,86,4],[1700,394,86,4],[1514,732,272,4],[1514,394,4,120],[1514,616,4,120],[1782,394,4,342],[1005,1160,150,10],[214,1010,90,196],[364,1010,90,196]],
+    doors:[{r:[1136,448,30,64],to:'klasse',sx:450,sy:540},{r:[960,1146,60,22],to:'aula',sx:500,sy:600},{r:[650,756,20,64],to:'buecherei',sx:450,sy:540}],
+    props:[],signs:[
+      {x:708,y:880,r:60,label:'Eingang',text:['Eingang der Philipp Freiherr von Boeselager Realschule plus Ahrweiler. Hier sind Sekretariat, Lehrerzimmer und Fachräume.','Der Klassenraum der 5c ist im Container C3 rechts am Schulhof: Raum C32, ganz hinten links.']},
+      {x:1176,y:1205,r:60,label:'Haltestelle',text:['Haltestelle Schützenstraße. Hier kommen morgens die Schulbusse an.']},
+      {x:540,y:320,r:60,label:'Sporthalle',text:['Die Sporthalle. Hier habt ihr Sportunterricht. Heute ist sie abgeschlossen.']},
+      {x:1150,y:892,r:60,label:'Verwaltung',text:['Die Verwaltung ist in C4, direkt unter C3 im selben Container-Komplex. Hier kann man Fundsachen abholen und Fragen stellen.']},
+      {x:1650,y:385,r:70,label:'Bolzplatz',text:['Bolzplatz. In der großen Pause wird hier gekickt. Jemand hat mit Kreide „Betze“ an die Bande geschrieben.']}]};
+  // parked cars
+  [[230,1030],[230,1090],[230,1150],[380,1030],[380,1120],[1240,1180],[1300,1180],[1420,1180],[1540,1180],[1600,1180]].forEach(([cx,cy],i)=>scene.props.push({type:'car',x:cx,y:cy,c:['#e9e9ec','#c8102e','#2b3445','#7a8796','#f1f1f1','#30343c'][i%6],vert:cy<1170}));
+  // trees (some already in autumn colours)
+  [[850,410],[940,396],[1030,410],[780,640],[180,560],[180,780],[1420,300],[1780,860],[1600,860],[60,1000],[1760,300],[1120,330]].forEach(([tx,ty])=>{scene.props.push({type:'tree',x:tx,y:ty,s:.85+R()*.4,ph:R()*6,fall:R()<.55});scene.walls.push([tx-10,ty-10,20,14])});
+  [[820,700],[1100,780],[1115,1000]].forEach(([lx,ly])=>{scene.props.push({type:'lamp',x:lx,y:ly});scene.walls.push([lx-4,ly-4,8,6])});
+  [[760,500],[1120,640],[880,820]].forEach(([bx,by])=>{scene.props.push({type:'bench',x:bx,y:by});scene.walls.push([bx-34,by-14,68,16])});
+  scene.props.push({type:'goal',x:1540,y:565,side:-1},{type:'goal',x:1760,y:565,side:1});
+  scenes.campus=scene;
+}
+
+
+function interior(W,H,floorA,floorB,wallC){
+  const c=makeCanvas(W,H),x=c.getContext('2d');
+  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,floorA);g.addColorStop(1,floorB);x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(0,0,0,.07)';x.lineWidth=2;for(let yy=120;yy<H;yy+=28){x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy);x.stroke();for(let xx=(yy/28%2)*60;xx<W;xx+=120){x.beginPath();x.moveTo(xx,yy);x.lineTo(xx,yy+28);x.stroke()}}
+  g=x.createLinearGradient(0,0,0,110);g.addColorStop(0,shade(wallC,10));g.addColorStop(1,shade(wallC,-16));x.fillStyle=g;x.fillRect(0,0,W,110);x.fillStyle=shade(wallC,-40);x.fillRect(0,104,W,8);
+  x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,112,W,10);
+  x.fillStyle=shade(wallC,-30);x.fillRect(0,0,16,H);x.fillRect(W-16,0,16,H);x.fillRect(0,H-16,W,16);
+  // door mat at bottom
+  x.fillStyle='#6b4a32';rr(x,W/2-50,H-30,100,20,6);x.fill();
+  return{c,x};
+}
+function beams(x,W,H,list){list.forEach(bx=>{const g=x.createLinearGradient(bx,110,bx+140,H*.75);g.addColorStop(0,'rgba(255,240,200,.25)');g.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=g;x.beginPath();x.moveTo(bx,110);x.lineTo(bx+70,110);x.lineTo(bx+220,H*.8);x.lineTo(bx+80,H*.8);x.closePath();x.fill()})}
+function windowTop(x,wx){x.fillStyle='#e9e2d3';rr(x,wx-4,22,78,66,5);x.fill();const g=x.createLinearGradient(wx,26,wx+70,84);g.addColorStop(0,'#cdeeff');g.addColorStop(1,'#78b4de');x.fillStyle=g;rr(x,wx,26,70,58,3);x.fill();x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.moveTo(wx+10,80);x.lineTo(wx+34,30);x.lineTo(wx+42,30);x.lineTo(wx+18,80);x.fill()}
+
+function buildKlasse(){
+  const W=900,H=640;const {c,x}=interior(W,H,'#d9b48a','#c49a6c','#cfe0e6');
+  windowTop(x,60);windowTop(x,760);beams(x,W,H,[60,700]);
+  // board
+  x.fillStyle='#7a5a3a';rr(x,250,14,400,84,6);x.fill();const g=x.createLinearGradient(0,20,0,92);g.addColorStop(0,'#2f5e4b');g.addColorStop(1,'#234a3b');x.fillStyle=g;rr(x,258,20,384,72,4);x.fill();
+  x.fillStyle='rgba(255,255,255,.88)';x.font='22px Lilita One, Arial';x.textAlign='center';x.fillText('Willkommen zurück, 5c!',450,52);x.font='15px Atkinson Hyperlegible, Arial';x.fillText('Erzählen ist … Kino im Kopf',450,78);x.textAlign='left';
+  const walls=[[0,0,W,120],[0,0,16,H],[W-16,0,16,H],[0,H-16,360,16],[540,H-16,360,16]];
+  const props=[];
+  // teacher desk
+  props.push({type:'desk',x:450,y:215,w:150,h:46,teacher:true});walls.push([375,192,150,40]);
+  for(let r=0;r<3;r++)for(let k=0;k<4;k++){const dx=150+k*200,dy=330+r*92;props.push({type:'desk',x:dx,y:dy,w:110,h:40});walls.push([dx-55,dy-22,110,30])}
+  props.push({type:'plant',x:40,y:150},{type:'plant',x:860,y:150});walls.push([28,140,24,16],[848,140,24,16]);
+  // reading corner rug
+  x.fillStyle='#e8a2a2';x.beginPath();x.ellipse(790,560,80,40,0,0,Math.PI*2);x.fill();x.fillStyle='#f6c9c9';x.beginPath();x.ellipse(790,560,62,28,0,0,Math.PI*2);x.fill();
+  scenes.klasse={id:'klasse',W,H,bg:c,walls,props,doors:[{r:[380,H-22,140,22],to:'campus',sx:1110,sy:480}],signs:[{x:450,y:130,r:70,label:'Tafel',text:['An der Tafel steht: „Erzählen ist … Kino im Kopf.“ Darunter hat jemand eine Spannungskurve gemalt.']}]};
+}
+function buildAula(){
+  const W=1000,H=700;const {c,x}=interior(W,H,'#a96f4b','#8a5638','#e6d2c0');
+  // stage
+  let g=x.createLinearGradient(0,110,0,270);g.addColorStop(0,'#c98d5b');g.addColorStop(1,'#a76a3d');x.fillStyle=g;x.fillRect(120,110,760,160);x.fillStyle='#7a4a28';x.fillRect(120,262,760,14);
+  // curtains
+  for(const side of[0,1]){for(let i=0;i<6;i++){const cx=side?880-i*18:120+i*18;g=x.createLinearGradient(cx-9,0,cx+9,0);g.addColorStop(0,'#7a1020');g.addColorStop(.5,'#c8243a');g.addColorStop(1,'#7a1020');x.fillStyle=g;x.fillRect(cx-9,0,18,270)}}
+  x.fillStyle='#8a1323';x.fillRect(120,0,760,34);
+  // spotlights
+  [[380,150],[620,150]].forEach(([sx,sy])=>{const gg=x.createRadialGradient(sx,sy+60,10,sx,sy+60,140);gg.addColorStop(0,'rgba(255,240,190,.45)');gg.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=gg;x.beginPath();x.ellipse(sx,sy+70,150,70,0,0,Math.PI*2);x.fill()});
+  x.fillStyle='rgba(255,255,255,.9)';x.font='20px Lilita One, Arial';x.textAlign='center';x.fillText('Autorenlesung der 5c',500,64);x.textAlign='left';
+  const walls=[[0,0,W,110],[0,0,16,H],[W-16,0,16,H],[0,H-16,440,16],[560,H-16,440,16],[120,110,330,150],[550,110,330,150],[100,0,40,270],[860,0,40,270]];
+  const props=[{type:'lectern',x:500,y:250}];
+  for(let r=0;r<3;r++)for(let k=0;k<8;k++){if(k===3||k===4)continue;const cx=150+k*100,cy=400+r*80;props.push({type:'chair',x:cx,y:cy});walls.push([cx-18,cy-16,36,18])}
+  scenes.aula={id:'aula',W,H,bg:c,walls,props,doors:[{r:[440,H-22,120,22],to:'campus',sx:990,sy:1196}],signs:[{x:500,y:290,r:60,label:'Rednerpult',text:['Ein Rednerpult mit Mikrofon. Hier liest die 5c bald ihre eigenen Geschichten vor.']}]};
+}
+function buildBuecherei(){
+  const W=900,H=640,R=rng(3);const {c,x}=interior(W,H,'#e9dcc4','#d8c6a6','#d8e7d4');
+  const shelf=(sx,sy,sw,sh)=>{x.fillStyle='rgba(0,0,0,.18)';x.fillRect(sx+6,sy+8,sw,sh);x.fillStyle='#8a5a33';x.fillRect(sx,sy,sw,sh);const rows=Math.max(1,Math.floor(sh/26));for(let r=0;r<rows;r++){let bx=sx+4;const by=sy+4+r*26;while(bx<sx+sw-8){const bw=5+R()*7;x.fillStyle=['#e94f4f','#3d8ee8','#f4a93f','#4fb86a','#7a5ce0','#ec6fb0','#2ebfb3','#f2f2f2'][Math.floor(R()*8)];x.fillRect(bx,by+(R()*4),bw,20-(R()*4));bx+=bw+1}x.fillStyle='#6b4426';x.fillRect(sx,by+22,sw,3)}};
+  shelf(30,20,250,84);shelf(620,20,250,84);shelf(330,30,240,70);
+  shelf(40,180,40,300);shelf(820,180,40,300);
+  shelf(200,200,160,50);shelf(540,200,160,50);
+  // rug
+  x.fillStyle='#6fa0c8';x.beginPath();x.ellipse(450,400,170,90,0,0,Math.PI*2);x.fill();x.fillStyle='#9cc3e0';x.beginPath();x.ellipse(450,400,140,70,0,0,Math.PI*2);x.fill();
+  x.fillStyle='#1d2a4a';x.font='15px Atkinson Hyperlegible, Arial';x.textAlign='center';x.fillText('Leseinsel',450,405);x.textAlign='left';
+  const walls=[[0,0,W,110],[0,0,16,H],[W-16,0,16,H],[0,H-16,380,16],[520,H-16,380,16],[40,180,40,300],[820,180,40,300],[200,200,160,50],[540,200,160,50],[420,290,60,24]];
+  const props=[{type:'beanbag',x:300,y:470,c:'#f4a93f'},{type:'beanbag',x:610,y:470,c:'#ec6fb0'},{type:'plant',x:140,y:560},{type:'plant',x:760,y:560}];
+  walls.push([280,458,40,20],[590,458,40,20]);
+  scenes.buecherei={id:'buecherei',W,H,bg:c,walls,props,doors:[{r:[380,H-22,140,22],to:'campus',sx:700,sy:790}],signs:[{x:110,y:150,r:60,label:'Regal',text:['Abenteuer, Fantasy, Krimis … Jedes Regal hat ein Schild mit dem Genre.']}]};
+}
+
+/* ================= world rendering ================= */
+const cv=$('#world'),ctx=cv.getContext('2d');
+let DPR=1,VW=0,VH=0,zoom=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=cv.clientWidth;VH=cv.clientHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);zoom=clamp(Math.min(VW/880,VH/600),.62,1.45)}
+window.addEventListener('resize',resize);
+
+const P={x:680,y:1190,dir:'up',moving:false,speed:175,target:null,targetNpc:null};
+let scene=null,cam={x:0,y:0},T=0,mode='title',particles=[];
+const keys=new Set();
+
+function propDraw(p){
+  const x=ctx;
+  if(p.type==='tree'){const s=p.s,sway=Math.sin(T*1.3+p.ph)*1.6;x.save();x.translate(p.x,p.y);x.fillStyle='rgba(10,30,20,.25)';x.beginPath();x.ellipse(8,4,38*s,12*s,0,0,Math.PI*2);x.fill();x.fillStyle='#7a5434';rr(x,-6,-34*s,12,36*s,4);x.fill();
+    const cols=p.fall?['#cfdce8','#dfe9f2','#eef4fa']:['#2b6e44','#33804d','#3d8f57'];const hi=p.fall?'#ffffff':'#e9f5ee';[[0,-70,40],[-20,-56,28],[22,-58,30],[0,-86,26]].forEach(([cx,cy,r],i)=>{const g=x.createRadialGradient(cx*s-r*.35+sway,cy*s-r*.4,2,cx*s+sway,cy*s,r*s);g.addColorStop(0,hi);g.addColorStop(1,cols[i%3]);x.fillStyle=g;x.beginPath();x.arc(cx*s+sway,cy*s,r*s,0,Math.PI*2);x.fill()});x.restore();return}
+  if(p.type==='car'){x.save();x.translate(p.x,p.y);if(p.vert){x.fillStyle='rgba(0,0,0,.22)';rr(x,4,-20,64,34,8);x.fill();x.fillStyle=p.c;rr(x,0,-24,64,32,9);x.fill();x.fillStyle='rgba(30,40,55,.75)';rr(x,16,-21,30,26,5);x.fill();x.fillStyle='rgba(255,255,255,.25)';x.fillRect(18,-19,26,3)}else{x.fillStyle='rgba(0,0,0,.22)';rr(x,4,-60,34,64,8);x.fill();x.fillStyle=p.c;rr(x,0,-64,32,64,9);x.fill();x.fillStyle='rgba(30,40,55,.75)';rr(x,3,-48,26,30,5);x.fill()}x.restore();return}
+  if(p.type==='lamp'){x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.ellipse(p.x+6,p.y,10,4,0,0,Math.PI*2);x.fill();x.fillStyle='#5b6068';x.fillRect(p.x-2,p.y-92,4,92);x.fillStyle='#3d424a';rr(x,p.x-3,p.y-98,18,7,3);x.fill();x.fillStyle='rgba(255,236,170,.9)';x.fillRect(p.x+2,p.y-92,10,2);return}
+  if(p.type==='bench'){x.fillStyle='rgba(0,0,0,.2)';x.fillRect(p.x-34,p.y-2,72,8);x.fillStyle='#8a5a33';rr(x,p.x-36,p.y-22,72,10,3);x.fill();x.fillStyle='#a46d40';rr(x,p.x-36,p.y-12,72,10,3);x.fill();x.fillStyle='#444';x.fillRect(p.x-30,p.y-4,4,6);x.fillRect(p.x+26,p.y-4,4,6);return}
+  if(p.type==='goal'){x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.moveTo(p.x,p.y-80);x.lineTo(p.x,p.y-80-30);x.lineTo(p.x+p.side*24,p.y-80-18);x.moveTo(p.x,p.y+80);x.lineTo(p.x,p.y+80-30);x.stroke();x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1.5;for(let i=-80;i<=80;i+=12){x.beginPath();x.moveTo(p.x,p.y+i-30);x.lineTo(p.x+p.side*24,p.y+i-18);x.stroke()}x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.moveTo(p.x,p.y-110);x.lineTo(p.x,p.y+50);x.stroke();return}
+  if(p.type==='desk'){x.fillStyle='rgba(0,0,0,.2)';rr(x,p.x-p.w/2+5,p.y-p.h/2+8,p.w,p.h,6);x.fill();const g=x.createLinearGradient(0,p.y-p.h/2,0,p.y+p.h/2);g.addColorStop(0,p.teacher?'#a0714a':'#e8d6b8');g.addColorStop(1,p.teacher?'#7d5533':'#cdb792');x.fillStyle=g;rr(x,p.x-p.w/2,p.y-p.h/2-8,p.w,p.h,6);x.fill();if(!p.teacher){x.fillStyle='#3d8ee8';x.fillRect(p.x-30,p.y-18,22,14);x.fillStyle='#f4a93f';x.fillRect(p.x+8,p.y-16,18,12)}else{x.fillStyle='#e94f4f';x.fillRect(p.x-50,p.y-22,30,8);x.fillStyle='#fff';x.fillRect(p.x+20,p.y-24,34,14)}return}
+  if(p.type==='plant'){x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.ellipse(p.x,p.y+4,16,5,0,0,Math.PI*2);x.fill();x.fillStyle='#c0603f';rr(x,p.x-12,p.y-18,24,22,5);x.fill();for(let i=0;i<5;i++){x.fillStyle=i%2?'#3b9150':'#4fae5e';x.beginPath();x.ellipse(p.x+(i-2)*6,p.y-30-Math.abs(i-2)*-3,6,16,(i-2)*.35,0,Math.PI*2);x.fill()}return}
+  if(p.type==='chair'){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(p.x-16,p.y-4,34,8);x.fillStyle='#2f4a7a';rr(x,p.x-16,p.y-30,32,14,4);x.fill();x.fillStyle='#3d5f99';rr(x,p.x-16,p.y-16,32,14,4);x.fill();return}
+  if(p.type==='lectern'){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(p.x-22,p.y-4,46,8);x.fillStyle='#5a3a22';rr(x,p.x-20,p.y-46,40,46,4);x.fill();x.fillStyle='#7a5032';rr(x,p.x-26,p.y-54,52,12,3);x.fill();x.strokeStyle='#222';x.lineWidth=2;x.beginPath();x.moveTo(p.x+10,p.y-54);x.lineTo(p.x+18,p.y-74);x.stroke();x.fillStyle='#333';x.beginPath();x.arc(p.x+18,p.y-76,4,0,Math.PI*2);x.fill();return}
+  if(p.type==='snowman'){x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(p.x+6,p.y+2,24,7,0,0,Math.PI*2);x.fill();[[0,-16,20],[0,-46,15],[0,-70,11]].forEach(([a,b,r])=>{const g=x.createRadialGradient(p.x+a-r*.3,p.y+b-r*.3,2,p.x+a,p.y+b,r);g.addColorStop(0,'#fff');g.addColorStop(1,'#d4e2ee');x.fillStyle=g;x.beginPath();x.arc(p.x+a,p.y+b,r,0,Math.PI*2);x.fill()});x.fillStyle='#222';x.fillRect(p.x-4,p.y-74,2.5,2.5);x.fillRect(p.x+2,p.y-74,2.5,2.5);x.fillStyle='#f08a2c';x.beginPath();x.moveTo(p.x,p.y-69);x.lineTo(p.x+10,p.y-67);x.lineTo(p.x,p.y-65);x.fill();x.fillStyle='#c8102e';x.fillRect(p.x-12,p.y-60,24,5);x.fillRect(p.x+6,p.y-58,5,14);return}
+  if(p.type==='ballbox'){x.fillStyle='rgba(0,0,0,.2)';x.fillRect(p.x-30,p.y-2,64,8);x.fillStyle='#7a5a3a';rr(x,p.x-30,p.y-30,60,30,4);x.fill();['#fff','#e94f4f','#f4a93f','#3d8ee8'].forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.arc(p.x-18+i*12,p.y-32-(i%2)*4,7,0,Math.PI*2);x.fill()});return}
+  if(p.type==='mat'){x.fillStyle='#2f5fa8';rr(x,p.x-70,p.y-26,140,52,6);x.fill();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(p.x-66,p.y-22,132,6);return}
+  if(p.type==='beanbag'){x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.ellipse(p.x,p.y+4,28,9,0,0,Math.PI*2);x.fill();const g=x.createRadialGradient(p.x-8,p.y-18,3,p.x,p.y-10,30);g.addColorStop(0,shade(p.c,30));g.addColorStop(1,p.c);x.fillStyle=g;x.beginPath();x.ellipse(p.x,p.y-10,26,18,0,0,Math.PI*2);x.fill();return}
+}
+
+/* ===== fan celebration after Herr Meyer's quest ===== */
+// item: fck / devil = waving flag, doppel = two-pole banner, scarf = scarf held overhead
+const FANS=[
+  {id:'lukas',x:690,y:522,item:'scarf',ph:.4},{id:'jonas',x:884,y:520,item:'doppel',ph:3.1},
+  {id:'mia',x:668,y:606,item:'scarf',ph:1.1},{id:'emre',x:872,y:604,item:'devil',ph:2.3},{id:'can',x:960,y:580,item:'devil',ph:.9},
+  {id:'nele',x:722,y:690,item:'scarf',ph:2.8},{id:'lea',x:892,y:700,item:'doppel',ph:1.7},{id:'ben',x:995,y:650,item:'fck',ph:3.7}];
+const FANLINES={
+  mia:'Rote Teufel! Hast du Herrn Meyers Bericht gelesen? Jetzt klingt er wie eine echte Geschichte!',
+  emre:'„Der Ball flog an den Pfosten und dann ins Netz!“ Präteritum. So schreibt man das!',
+  lukas:'Ich habe nachgezählt: In Herrn Meyers Bericht stehen acht Verben im Präteritum. Alle richtig!',
+  jonas:'Auf geht’s, Lautern! Heute Abend schreibe ich auf, wie ich mein erstes Tor geschossen habe. Mit Zeitlupe!',
+  lea:'Den Doppelhalter habe ich in Technik gebaut. Und darüber schreibe ich meine Reizwortgeschichte: Holz, Säge, Fanblock!',
+  can:'Meine Geschichte beginnt so: „An einem kalten Samstag im November …“ Klingt gut, oder?',
+  nele:'Meine Oma erzählt immer von der Westkurve. Ganz spannend, mit Gänsehaut-Momenten.',
+  ben:'Wer erzählt, gewinnt! Fast so wie der FCK.'};
+const fanTex={};
+function drawDevil(x,cx,cy,s){
+  x.save();x.translate(cx,cy);x.scale(s,s);x.lineJoin='round';
+  // horns
+  x.fillStyle='#fff';x.strokeStyle='#2a0a0e';x.lineWidth=1.4;
+  [-1,1].forEach(k=>{x.beginPath();x.moveTo(k*6,-9);x.quadraticCurveTo(k*15,-14,k*13,-25);x.quadraticCurveTo(k*11,-15,k*2,-11);x.closePath();x.fill();x.stroke()});
+  // ears
+  x.fillStyle='#e01c34';[-1,1].forEach(k=>{x.beginPath();x.moveTo(k*10,-4);x.lineTo(k*19,-8);x.lineTo(k*11,4);x.closePath();x.fill();x.stroke()});
+  // face with goatee
+  x.beginPath();x.moveTo(0,-12);x.bezierCurveTo(12,-12,13,-2,11,5);x.quadraticCurveTo(7,13,3,15);x.lineTo(0,21);x.lineTo(-3,15);x.quadraticCurveTo(-7,13,-11,5);x.bezierCurveTo(-13,-2,-12,-12,0,-12);x.closePath();x.fill();x.stroke();
+  // brows and eyes
+  x.fillStyle='#2a0a0e';[-1,1].forEach(k=>{x.beginPath();x.moveTo(k*1.5,-3);x.lineTo(k*10,-8);x.lineTo(k*10,-5);x.lineTo(k*2,-1);x.closePath();x.fill()});
+  x.fillStyle='#ffd23f';[-1,1].forEach(k=>{x.beginPath();x.ellipse(k*5.5,0,3,2,k*.35,0,Math.PI*2);x.fill()});
+  x.fillStyle='#2a0a0e';[-1,1].forEach(k=>{x.beginPath();x.arc(k*5.2,.2,1,0,Math.PI*2);x.fill()});
+  // grin
+  x.fillStyle='#fff';x.beginPath();x.moveTo(-7,6);x.quadraticCurveTo(0,13,7,6);x.quadraticCurveTo(0,9,-7,6);x.fill();x.stroke();
+  x.restore();
+}
+function drawFckLogo(x,cx,cy,r){
+  x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();
+  x.fillStyle='#e30613';x.beginPath();x.arc(cx,cy,r*.92,0,Math.PI*2);x.fill();
+  // letter shapes traced from the club crest (source box 1920, circle radius 896 around 961,958)
+  x.save();x.translate(cx,cy);x.scale(r*.92/896,r*.92/896);x.translate(-961,-958);x.fillStyle='#fff';
+  const poly=a=>{x.beginPath();x.moveTo(a[0],a[1]);for(let k=2;k<a.length;k+=2)x.lineTo(a[k],a[k+1]);x.closePath();x.fill()};
+  x.beginPath();x.moveTo(1065,135);x.lineTo(866,135);x.bezierCurveTo(840,138,815,178,790,200);x.bezierCurveTo(762,224,728,222,728,234);x.lineTo(728,358);x.lineTo(822,358);x.lineTo(822,734);x.lineTo(1065,734);x.closePath();x.fill();
+  poly([209,734,822,734,822,925,454,925,454,975,822,975,822,1132,746,1152,454,1152,454,1371,209,1371]);
+  poly([1065,734,1302,734,1302,973,1491,734,1768,734,1500,1039,1717,1371,1444,1371,1308,1142,1308,1371,1046,1371,1065,1134]);
+  x.beginPath();x.moveTo(746,1152);x.lineTo(822,1132);x.quadraticCurveTo(930,1118,1065,1134);x.lineTo(1046,1371);
+  x.bezierCurveTo(1030,1320,990,1284,931,1279);x.bezierCurveTo(900,1281,870,1285,840,1310);
+  x.bezierCurveTo(780,1360,780,1490,830,1545);x.bezierCurveTo(870,1590,1030,1600,1043,1497);x.lineTo(1284,1497);
+  x.bezierCurveTo(1278,1580,1230,1660,1180,1695);x.bezierCurveTo(1120,1740,1060,1770,970,1780);
+  x.bezierCurveTo(850,1782,690,1760,610,1650);x.bezierCurveTo(520,1520,540,1310,620,1240);x.bezierCurveTo(660,1200,700,1170,746,1152);x.closePath();x.fill();
+  x.restore();
+}
+function getFanTex(kind){
+  if(fanTex[kind])return fanTex[kind];
+  let c,x;
+  if(kind==='fck'){c=makeCanvas(132,88);x=c.getContext('2d');x.fillStyle='#d01f2f';x.fillRect(0,0,132,88);x.fillStyle='#fff';x.fillRect(0,8,132,6);x.fillRect(0,74,132,6);drawFckLogo(x,66,44,27)}
+  if(kind==='devil'){c=makeCanvas(132,88);x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,132,88);x.fillStyle='#d01f2f';x.fillRect(0,0,132,44);x.fillStyle='#d01f2f';x.fillRect(0,0,10,88);drawDevil(x,68,44,1.75)}
+  if(kind==='doppel'){c=makeCanvas(96,80);x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,96,80);x.strokeStyle='#d01f2f';x.lineWidth=8;x.strokeRect(4,4,88,72);drawDevil(x,48,30,1.12);drawFckLogo(x,48,62,12)}
+  if(kind==='scarf'){c=makeCanvas(104,20);x=c.getContext('2d');x.fillStyle='#d01f2f';x.fillRect(0,0,104,20);x.fillStyle='#fff';x.fillRect(0,2,104,2);x.fillRect(0,16,104,2);x.fillRect(10,0,5,20);x.fillRect(89,0,5,20);x.font='900 12px Arial Black, Arial, sans-serif';x.textAlign='center';x.fillText('LAUTERN',52,14.5)}
+  return fanTex[kind]=c;
+}
+// draws a texture as a waving cloth; amp grows from the attached edge
+function drawCloth(tex,x0,y0,w,h,t,amp,fixedLeft){
+  const n=Math.ceil(w/2);
+  for(let i=0;i<n;i++){const u=i/n,k=fixedLeft?u:1,ph=t*7-u*5;const dy=Math.sin(ph)*amp*k;
+    ctx.drawImage(tex,u*tex.width,0,tex.width/n+.5,tex.height,x0+i*2,y0+dy,2.6,h);
+    const sh=Math.cos(ph)*.16*k;if(sh>0){ctx.fillStyle=`rgba(0,0,0,${sh})`;ctx.fillRect(x0+i*2,y0+dy,2.6,h)}}
+}
+function fanNear(){return S.q>=3&&scene.id==='campus'&&Math.hypot(P.x-820,P.y-590)<280}
+function drawFan(n,look){
+  const t=T+n.ph,pump=Math.sin(t*6)*3.5,item=n.item||n.fan;
+  const sx=item==='doppel'?21:item==='scarf'?20:17,hy=-64+pump;
+  drawChar(ctx,n.x,n.y,{...look,armsUp:{sx,hy}},'down',T+n.x,false);
+  const hx=n.x,hyW=n.y+hy;
+  ctx.lineCap='round';
+  if(item==='fck'||item==='devil'){
+    const a=Math.sin(t*3.2)*.42;ctx.save();ctx.translate(hx+sx,hyW);ctx.rotate(a);
+    ctx.strokeStyle='#6b4a2b';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(0,10);ctx.lineTo(0,-64);ctx.stroke();
+    ctx.fillStyle='#d8b24a';ctx.beginPath();ctx.arc(0,-65,2.4,0,Math.PI*2);ctx.fill();
+    drawCloth(getFanTex(item==='fck'?'fck':'devil'),1,-63,46,31,t,3.2,true);ctx.restore();
+      }
+  if(item==='doppel'){
+    const lean=Math.sin(t*2.4)*3;
+    ctx.strokeStyle='#6b4a2b';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(hx-sx,hyW+12);ctx.lineTo(hx-sx+lean,hyW-56);ctx.moveTo(hx+sx,hyW+12);ctx.lineTo(hx+sx+lean,hyW-56);ctx.stroke();
+    drawCloth(getFanTex('doppel'),hx-sx+lean,hyW-54,sx*2,36,t*.5,1.3,false);
+  }
+  if(item==='scarf'){
+    const tex=getFanTex('scarf'),w=sx*2+10,x0=hx-sx-5;
+    for(let i=0;i<w;i+=2){const u=i/w,sag=Math.sin(u*Math.PI)*3+Math.sin(t*5+u*4)*1.2;ctx.drawImage(tex,u*tex.width,0,tex.width*2/w+.5,tex.height,x0+i,hyW-7+sag,2.6,9)}
+    // hanging ends with fringes
+    [-1,1].forEach(k=>{const ex=hx+k*sx-(k<0?6:-1)+(k<0?0:-1);ctx.fillStyle='#d01f2f';ctx.fillRect(ex,hyW,5,11);ctx.fillStyle='#fff';ctx.fillRect(ex,hyW+6,5,2);ctx.strokeStyle='#fff';ctx.lineWidth=1;for(let f=0;f<3;f++){ctx.beginPath();ctx.moveTo(ex+1+f*1.6,hyW+11);ctx.lineTo(ex+1+f*1.6+Math.sin(t*6+f)*1,hyW+15);ctx.stroke()}});
+  }
+  ctx.lineCap='butt';
+  // hands on top of poles and scarf
+  ctx.fillStyle=look.skin;ctx.beginPath();ctx.arc(hx-sx,hyW,3.3,0,Math.PI*2);ctx.arc(hx+sx,hyW,3.3,0,Math.PI*2);ctx.fill();
+}
+const CHANTS=['Auf geht’s, Lautern!','Rote Teufel!','Wer erzählt, gewinnt!'];
+
+/* NPC placement depends on quest progress */
+function npcList(){
+  const q=S.q,L=[];
+  if(scene.id==='campus'){
+    if(q<3)L.push({id:'mia',x:760,y:526,dir:'down'},{id:'emre',x:1080,y:1100,dir:'left'},{id:'lukas',x:1120,y:666,dir:'left'});
+    else FANS.forEach(f=>L.push({...f,dir:'down',fan:true}));
+    if(q<2||(q>=3&&q<=4))L.push({id:'meyer',x:800,y:470,dir:'down',fan:q>=3?'fck':false,ph:0});
+    if(q>=1)L.push({id:'schmitz',x:1120,y:960,dir:'left'});
+    if(q>=5){L.push({id:'meyer',x:960,y:860,dir:'down'},{id:'waters',x:1040,y:860,dir:'down'})}
+  }
+  if(scene.id==='klasse'){L.push({id:'sofia',x:620,y:400,dir:'left'});if(q<=2||q===4||q>=6)L.push({id:'waters',x:450,y:180,dir:'down',reach:115,front:72})}
+  if(scene.id==='aula'){if(q===3)L.push({id:'waters',x:430,y:300,dir:'down',reach:90})}
+  if(scene.id==='buecherei'){L.push({id:'bruno',x:450,y:318,special:true})}
+  if(scene.id==='sporthalle'){if(q===2)L.push({id:'meyer',x:500,y:300,dir:'down',ball:true});if(q<=2)L.push({id:'jonas',x:260,y:420,dir:'right'},{id:'lea',x:740,y:420,dir:'left'})}
+  return L;
+}
+function targetOf(){
+  const q=S.q;
+  if(q===0)return{scene:'klasse',npc:'waters',door:'klasse'};
+  if(q===1)return{scene:'klasse',npc:'waters',door:'klasse'};
+  if(q===2)return{scene:'sporthalle',npc:'meyer',door:'sporthalle'};
+  if(q===3)return{scene:'aula',npc:'waters',door:'aula'};
+  if(q===4)return{scene:'buecherei',npc:'bruno',door:'buecherei'};
+  if(q===5)return{scene:'campus',npc:'waters'};
+  return null;
+}
+function targetPoint(){
+  const t=targetOf();if(!t)return null;
+  if(t.scene===scene.id){const n=npcList().find(n=>n.id===t.npc);return n?{x:n.x,y:n.y,npc:true}:null}
+  if(scene.id==='campus'){const d=scene.doors.find(d=>d.to===t.door);return d?{x:d.r[0]+d.r[2]/2,y:d.r[1]+d.r[3],npc:false}:null}
+  const d=scene.doors[0];return{x:d.r[0]+d.r[2]/2,y:d.r[1],npc:false};
+}
+
+function collide(nx,ny){const fx=nx-10,fy=ny-8,fw=20,fh=10;for(const w of scene.walls){if(fx<w[0]+w[2]&&fx+fw>w[0]&&fy<w[1]+w[3]&&fy+fh>w[1])return true}for(const n of npcList()){if(Math.abs(n.x-nx)<18&&Math.abs(n.y-ny)<10)return true}return false}
+
+function loadScene(id,sx,sy){scene=scenes[id];P.x=sx;P.y=sy;P.target=null;P.targetNpc=null;S.scene=id;S.x=sx;S.y=sy;particles=[];
+  cam.x=P.x;cam.y=P.y-30}
+
+let transitioning=false;
+async function goDoor(d){if(transitioning)return;transitioning=true;sfx.door();$('#fade').style.opacity=1;await sleep(280);loadScene(d.to,d.sx,d.sy);P.dir=d.to==='campus'?'down':'up';save();$('#fade').style.opacity=0;await sleep(200);transitioning=false}
+
+function update(dt){
+  T+=dt;
+  {const show=isCoarse&&mode==='play'&&!sheetOpen&&!dialogOpen&&!!S.look&&$('#title').hidden&&$('#creator').hidden;if(joyEl.hidden===show){joyEl.hidden=!show;if(!show){joyV.x=joyV.y=0;joyEl.firstChild.style.transform=''}}}
+  if(mode!=='play'){if(scene&&!S.look){cam.x=scene.W/2+Math.sin(T*.12)*scene.W*.3;cam.y=scene.H*.5+Math.cos(T*.1)*120}return}
+  let dx=0,dy=0;
+  if(keys.has('ArrowLeft')||keys.has('a'))dx-=1;if(keys.has('ArrowRight')||keys.has('d'))dx+=1;if(keys.has('ArrowUp')||keys.has('w'))dy-=1;if(keys.has('ArrowDown')||keys.has('s'))dy+=1;
+  if(Math.hypot(joyV.x,joyV.y)>.25){dx=joyV.x;dy=joyV.y}
+  if(dx||dy){P.target=null;P.targetNpc=null}
+  else if(P.target){const vx=P.target.x-P.x,vy=P.target.y-P.y,d=Math.hypot(vx,vy);if(d<6||(P.targetNpc&&d<44)){const tn=P.targetNpc;P.target=null;P.targetNpc=null;if(tn)interact(tn)}else{dx=vx/d;dy=vy/d}}
+  P.moving=!!(dx||dy);
+  if(P.moving){const l=Math.hypot(dx,dy);dx/=l;dy/=l;const sp=P.speed*dt;const nx=P.x+dx*sp,ny=P.y+dy*sp;let moved=false;if(!collide(nx,P.y)){P.x=nx;moved=true}if(!collide(P.x,ny)){P.y=ny;moved=true}if(!moved&&P.target){P.target=null;P.targetNpc=null}
+    P.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+    for(const d of scene.doors){const r=d.r;if(P.x>r[0]&&P.x<r[0]+r[2]&&P.y>r[1]-4&&P.y<r[1]+r[3]+6){goDoor(d);break}}
+  }
+  P.x=clamp(P.x,20,scene.W-20);P.y=clamp(P.y,20,scene.H-20);
+  const tx=P.x,ty=P.y-30;cam.x+=(tx-cam.x)*Math.min(1,dt*6);cam.y+=(ty-cam.y)*Math.min(1,dt*6);
+  // particles
+  if(scene.outdoor&&Math.random()<dt*14)particles.push({x:cam.x+(Math.random()-.5)*VW/zoom*1.3,y:cam.y-VH/zoom*.6,vx:-8+Math.random()*16,vy:30+Math.random()*30,life:9,c:'#ffffff',r:1.6+Math.random()*2.2,ph:Math.random()*6});
+  if(!scene.outdoor&&Math.random()<dt*2)particles.push({x:cam.x+(Math.random()-.5)*VW/zoom,y:cam.y+(Math.random()-.5)*VH/zoom,vx:4,vy:-6,life:5,c:'rgba(255,245,210,.8)',r:1.4,ph:Math.random()*6});
+  particles.forEach(p=>{p.life-=dt;p.x+=p.vx*dt+Math.sin(T*2+p.ph)*.4;p.y+=p.vy*dt});particles=particles.filter(p=>p.life>0);
+  updateHint();
+}
+
+function nearestInteract(){
+  let best=null,bd=1e9;
+  for(const n of npcList()){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<(n.reach||62)&&d<bd){bd=d;best={kind:'npc',id:n.id,n}}}
+  for(const s of scene.signs||[]){const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<s.r&&d<bd){bd=d;best={kind:'sign',s}}}
+  for(const f of funkenHere()){const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<60&&d<bd){bd=d;best={kind:'sign',s:{label:'Wortfunke',funke:f}}}}
+  return best;
+}
+let hintKey='';
+function updateHint(){const n=nearestInteract();const h=$('#hint');const coarse=matchMedia('(pointer:coarse)').matches;
+  const key=n?(n.kind==='npc'?n.id:n.s.label):'';if(key===hintKey)return;hintKey=key;
+  if(!n||dialogOpen||sheetOpen){h.hidden=true;$('#actBtn').hidden=!coarse||!n;return}
+  const name=n.kind==='npc'?NPCS[n.id].name:n.s.label;h.innerHTML='';if(!coarse){h.append(el('kbd',{},'Leertaste'),' ')}h.append((n.kind==='npc'?'Mit ':'')+name+(n.kind==='npc'?' sprechen':(n.s.funke?' einsammeln':' lesen')));h.hidden=false;$('#actBtn').hidden=!coarse;$('#actBtn').textContent=n.kind==='npc'?'Reden':'Lesen'}
+
+function render(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle=scene&&scene.outdoor?'#3f7d44':'#2a2219';ctx.fillRect(0,0,VW,VH);
+  if(!scene)return;
+  const vw=VW/zoom,vh=VH/zoom;
+  let cx=clamp(cam.x,vw/2,Math.max(vw/2,scene.W-vw/2)),cy=clamp(cam.y,vh/2,Math.max(vh/2,scene.H-vh/2));
+  if(scene.W<vw)cx=scene.W/2;if(scene.H<vh)cy=scene.H/2;
+  ctx.setTransform(DPR*zoom,0,0,DPR*zoom,DPR*(VW/2-cx*zoom),DPR*(VH/2-cy*zoom));
+  ctx.drawImage(scene.bg,0,0);
+  // y-sorted
+  const list=[];
+  scene.props.forEach(p=>list.push({y:p.y,f:()=>propDraw(p)}));
+  const tgt=targetOf();
+  npcList().forEach(n=>{list.push({y:n.y,f:()=>{
+    if(n.special)drawBruno(ctx,n.x,n.y,T);else{
+      const look=NPCS[n.id].look;const nearDir=Math.hypot(n.x-P.x,n.y-P.y)<90?(Math.abs(P.x-n.x)>Math.abs(P.y-n.y)?(P.x<n.x?'left':'right'):(P.y<n.y?'up':'down')):n.dir;
+      if((n.fan)&&fanNear())drawFan(n,look);else drawChar(ctx,n.x,n.y,look,nearDir,T+n.x,false);
+      if(n.id==='meyer'&&n.fan&&fanNear()){const c=CHANTS[Math.floor(T/2.4)%CHANTS.length];ctx.font='bold 13px Atkinson Hyperlegible, Arial';ctx.textAlign='center';const w=ctx.measureText(c).width+18,by=n.y-150;ctx.fillStyle='rgba(255,255,255,.95)';rr(ctx,n.x-w/2,by,w,24,12);ctx.fill();ctx.beginPath();ctx.moveTo(n.x-6,by+23);ctx.lineTo(n.x+2,by+32);ctx.lineTo(n.x+6,by+23);ctx.fill();ctx.fillStyle='#c8102e';ctx.fillText(c,n.x,by+16)}
+      if(n.ball){const by=n.y-8-Math.abs(Math.sin(T*3.2))*46;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(n.x+18,n.y,6,2,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(n.x+18,by,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#222';ctx.beginPath();ctx.arc(n.x+18,by,2.2,0,Math.PI*2);ctx.fill()}
+    }
+    // quest marker
+    if(tgt&&tgt.scene===scene.id&&tgt.npc===n.id){const my=n.y-(n.special?110:78)-Math.abs(Math.sin(T*3))*6;ctx.save();ctx.translate(n.x,my);ctx.fillStyle='rgba(244,181,63,.35)';ctx.beginPath();ctx.arc(0,0,16+Math.sin(T*4)*2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4b53f';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(10,0);ctx.lineTo(0,13);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();ctx.fillStyle='#2a1d02';ctx.font='bold 15px Atkinson Hyperlegible, Arial';ctx.textAlign='center';ctx.fillText('!',0,5);ctx.restore()}
+    // name tag when near
+    if(Math.hypot(n.x-P.x,n.y-P.y)<120){ctx.font='bold 12px Atkinson Hyperlegible, Arial';ctx.textAlign='center';const nm=NPCS[n.id].name.split(',')[0];const w=ctx.measureText(nm).width+14;ctx.fillStyle='rgba(16,24,44,.75)';rr(ctx,n.x-w/2,n.y+8,w,18,9);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(nm,n.x,n.y+21)}
+  }})});
+  if(mode==='play'||mode==='dialog')list.push({y:P.y,f:()=>drawChar(ctx,P.x,P.y,S.look,P.dir,T,P.moving)});
+  funkenHere().forEach(f=>list.push({y:f.y,f:()=>drawFunke(f)}));
+  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+  // tap target marker
+  if(P.target&&!P.targetNpc){ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(P.target.x,P.target.y,10+Math.sin(T*8)*2,4,0,0,Math.PI*2);ctx.stroke()}
+  // door glow toward target
+  const tp=(mode==='play')&&targetPoint();
+  if(tp&&!tp.npc){const g=ctx.createRadialGradient(tp.x,tp.y,4,tp.x,tp.y,46);g.addColorStop(0,'rgba(244,181,63,.55)');g.addColorStop(1,'rgba(244,181,63,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(tp.x,tp.y,46+Math.sin(T*4)*4,0,Math.PI*2);ctx.fill()}
+  // particles
+  particles.forEach(p=>{ctx.globalAlpha=Math.min(1,p.life/2);ctx.fillStyle=p.c;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.6,T+p.ph,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+  // screen-space light
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const vg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.35,VW/2,VH/2,Math.max(VW,VH)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,14,30,.42)');ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);
+  if(scene.outdoor){const sg=ctx.createLinearGradient(0,0,VW,VH);sg.addColorStop(0,'rgba(220,235,255,.14)');sg.addColorStop(1,'rgba(80,120,255,.10)');ctx.fillStyle=sg;ctx.fillRect(0,0,VW,VH)}
+  // off-screen arrow to target
+  if(tp){const sx=(tp.x-cx)*zoom+VW/2,sy=(tp.y-cy)*zoom+VH/2;const m=48;if(sx<m||sx>VW-m||sy<m+60||sy>VH-m){const ax=clamp(sx,m,VW-m),ay=clamp(sy,m+70,VH-m-10);const ang=Math.atan2(sy-VH/2,sx-VW/2);ctx.save();ctx.translate(ax,ay);ctx.rotate(ang);ctx.fillStyle='rgba(244,181,63,.95)';ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-10,-12);ctx.lineTo(-4,0);ctx.lineTo(-10,12);ctx.closePath();ctx.fill();ctx.restore()}}
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(scene){update(dt);render()}requestAnimationFrame(loop)}
+
+/* ================= input ================= */
+window.addEventListener('keydown',e=>{
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
+  if(dialogOpen&&(k===' '||k==='Enter'||k==='e')){e.preventDefault();advanceDialog();return}
+  if(mode==='play'&&!sheetOpen&&(k===' '||k==='Enter'||k==='e')){e.preventDefault();const n=nearestInteract();if(n)interact(n.kind==='npc'?n.id:n);return}
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))e.preventDefault();
+  keys.add(k);
+});
+window.addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys.delete(k)});
+window.addEventListener('blur',()=>keys.clear());
+cv.addEventListener('pointerdown',e=>{try{window.focus()}catch(_){}
+  if(mode!=='play'||sheetOpen)return;if(dialogOpen){advanceDialog();return}
+  const vw=VW/zoom,vh=VH/zoom;let cx=clamp(cam.x,vw/2,Math.max(vw/2,scene.W-vw/2)),cy=clamp(cam.y,vh/2,Math.max(vh/2,scene.H-vh/2));if(scene.W<vw)cx=scene.W/2;if(scene.H<vh)cy=scene.H/2;
+  const wx=(e.clientX-VW/2)/zoom+cx,wy=(e.clientY-VH/2)/zoom+cy;
+  // tapped NPC?
+  for(const n of npcList()){if(Math.abs(wx-n.x)<26&&wy<n.y+12&&wy>n.y-(n.special?100:64)){if(Math.hypot(n.x-P.x,n.y-P.y)<(n.reach||62)){interact(n.id)}else{P.target={x:n.x,y:n.y+(n.front||26)};P.targetNpc=n.id}return}}
+  for(const s of scene.signs||[]){if(Math.hypot(wx-s.x,wy-s.y)<34){if(Math.hypot(s.x-P.x,s.y-P.y)<s.r){interact(s)}else{P.target={x:s.x,y:s.y+20};P.targetNpc=null}return}}
+  P.target={x:wx,y:wy};P.targetNpc=null;
+});
+
+/* touch: virtual joystick for walking, and tap anywhere on a talk to continue */
+const isCoarse=matchMedia('(pointer:coarse)').matches;const joyEl=$('#joy');const joyV={x:0,y:0};let joyId=null;
+function joyMove(e){const r=joyEl.getBoundingClientRect();let vx=e.clientX-(r.left+r.width/2),vy=e.clientY-(r.top+r.height/2);const d=Math.hypot(vx,vy),m=r.width/2-14;if(d>m){vx*=m/d;vy*=m/d}joyV.x=vx/m;joyV.y=vy/m;joyEl.firstChild.style.transform=`translate(${vx}px,${vy}px)`}
+joyEl.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;try{joyEl.setPointerCapture(e.pointerId)}catch(_){}joyMove(e)});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
+const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joyV.x=joyV.y=0;joyEl.firstChild.style.transform=''};
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+['#dialog','#stage'].forEach(id=>$(id).addEventListener('pointerup',e=>{if(e.target.closest('button'))return;if(dialogOpen)advanceDialog()}));
+$('.quest-card').addEventListener('click',()=>$('.quest-card').classList.toggle('open'));
+$('#actBtn').addEventListener('click',()=>{if(dialogOpen){advanceDialog();return}const n=nearestInteract();if(n)interact(n.kind==='npc'?n.id:n)});
+
+/* ================= dialog ================= */
+let dialogOpen=false,dlgResolve=null,typing=null,fullText='',pctx=$('#portrait').getContext('2d'),portraitId=null;
+function drawPortrait(){if(!dialogOpen)return;drawStage();pctx.clearRect(0,0,184,184);if(portraitId==='bruno'){pctx.save();pctx.scale(1.6,1.6);drawBruno(pctx,52,150,T);pctx.restore()}else{const look=portraitId==='you'?S.look:NPCS[portraitId].look;drawChar(pctx,92,248,look,'down',T,false,3.3)}requestAnimationFrame(drawPortrait)}
+
+/* ================= talk stage: the speaker, half-length, in front of the school ================= */
+const stg=$('#stage'),sctx=stg.getContext('2d');let stageBg=null,stageKey='';
+function paintStageBg(w,h){
+  const c=makeCanvas(w,h),x=c.getContext('2d');
+  let g=x.createLinearGradient(0,0,0,h*.6);g.addColorStop(0,'#4f8fd8');g.addColorStop(1,'#bcdcf5');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle='rgba(255,255,255,.92)';[[.18,.1,.09],[.27,.08,.06],[.62,.14,.11],[.74,.11,.07],[.9,.07,.06]].forEach(([a,b,r])=>{x.beginPath();x.ellipse(a*w,b*h,r*w,r*w*.38,0,0,Math.PI*2);x.fill()});
+  // vineyard hills of the Ahr valley behind the school
+  x.fillStyle='#7aa65a';x.beginPath();x.moveTo(0,h*.42);x.quadraticCurveTo(w*.3,h*.27,w*.6,h*.37);x.quadraticCurveTo(w*.82,h*.3,w,h*.36);x.lineTo(w,h*.6);x.lineTo(0,h*.6);x.fill();
+  x.strokeStyle='rgba(60,90,40,.35)';x.lineWidth=2;for(let i=0;i<9;i++){x.beginPath();x.moveTo(0,h*(.44+i*.018));x.quadraticCurveTo(w*.3,h*(.3+i*.018),w*.6,h*(.4+i*.018));x.quadraticCurveTo(w*.82,h*(.33+i*.018),w,h*(.39+i*.018));x.stroke()}
+  const gy=h*.8;
+  // white building with dark blinds and the red band
+  x.fillStyle='#eef0f2';x.fillRect(-10,h*.3,w*.48,gy-h*.3);x.fillStyle='#d5d8dc';x.fillRect(-10,h*.3,w*.48,h*.025);
+  const ww=w*.085,wh=h*.13;for(let r=0;r<2;r++)for(let i=0;i<4;i++){const wx=w*.02+i*w*.11,wy=h*.37+r*h*.2;x.fillStyle='#2e333b';x.fillRect(wx-3,wy-3,ww+6,wh+6);x.fillStyle='#4a5059';x.fillRect(wx,wy,ww,wh);x.strokeStyle='rgba(20,22,26,.5)';x.lineWidth=1;for(let k=wy+4;k<wy+wh;k+=5){x.beginPath();x.moveTo(wx,k);x.lineTo(wx+ww,k);x.stroke()}}
+  x.fillStyle='#c9472b';x.fillRect(w*.22,h*.53,w*.26,h*.022);
+  // sandstone building with the big X
+  x.fillStyle='#d2c4ad';x.fillRect(w*.52,h*.26,w*.5,gy-h*.26);x.fillStyle='#bfb197';x.fillRect(w*.52,h*.26,w*.5,h*.02);
+  x.strokeStyle='rgba(90,75,55,.2)';x.lineWidth=1;for(let i=w*.52;i<w;i+=w*.03){x.beginPath();x.moveTo(i,h*.28);x.lineTo(i,gy);x.stroke()}for(let j=h*.28;j<gy;j+=h*.035){x.beginPath();x.moveTo(w*.52,j);x.lineTo(w,j);x.stroke()}
+  {const cx=w*.77,cy=h*.5,sz=Math.min(w,h)*.2;x.save();x.translate(cx,cy);x.save();x.rotate(.78);x.fillStyle='#e0552e';x.fillRect(-sz,-sz*.15,sz*2,sz*.3);x.restore();x.save();x.rotate(-.78);x.fillStyle='#4a4f57';x.fillRect(-sz*.95,-sz*.17,sz*1.9,sz*.34);x.restore();x.restore()}
+  // tree and street lamp in the gap
+  x.fillStyle='#7a5434';x.fillRect(w*.485,h*.45,w*.012,gy-h*.45);[[.49,.42,.06,'#d0612a'],[.46,.47,.045,'#e08a3a'],[.52,.47,.045,'#c98a1e'],[.49,.36,.04,'#e9a54a']].forEach(([a,b,r,col])=>{x.fillStyle=col;x.beginPath();x.arc(a*w,b*h,r*w,0,Math.PI*2);x.fill()});
+  // grey paving
+  g=x.createLinearGradient(0,gy,0,h);g.addColorStop(0,'#aeb2b7');g.addColorStop(1,'#8f9399');x.fillStyle=g;x.fillRect(0,gy,w,h-gy);
+  x.strokeStyle='rgba(60,64,72,.18)';x.lineWidth=1.5;for(let i=-10;i<=10;i++){x.beginPath();x.moveTo(w/2+i*w*.06,gy);x.lineTo(w/2+i*w*.2,h);x.stroke()}for(let j=0;j<5;j++){const yy=gy+(h-gy)*(j/5)**1.4;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke()}
+  // soft focus: lighten the background so the speaker stands out
+  x.fillStyle='rgba(235,240,248,.28)';x.fillRect(0,0,w,h);
+  const v=x.createRadialGradient(w*.35,h*.55,h*.2,w*.5,h*.5,Math.max(w,h)*.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,18,36,.45)');x.fillStyle=v;x.fillRect(0,0,w,h);
+  return c;
+}
+function drawStage(){
+  const w=stg.clientWidth,h=stg.clientHeight;if(!w||!h)return;
+  const key=w+'x'+h+'@'+DPR;if(key!==stageKey){stageKey=key;stg.width=Math.round(w*DPR);stg.height=Math.round(h*DPR);stageBg=paintStageBg(w,h)}
+  const x=sctx;x.setTransform(DPR,0,0,DPR,0,0);x.drawImage(stageBg,0,0,w,h);
+  const dlgH=($('#dialog').offsetHeight||150);
+  const sc=Math.max(4,Math.min((h*.82-dlgH)/44,w/38));
+  const cx=w<700?w/2:w*.32,feet=h-dlgH+16*sc;
+  x.save();x.beginPath();x.rect(0,0,w,h-dlgH+30);x.clip();
+  if(portraitId==='bruno'){x.save();x.translate(cx,h-dlgH+sc*3);x.scale(sc/2.6,sc/2.6);drawBruno(x,0,0,T);x.restore()}
+  else{const look=portraitId==='you'?S.look:NPCS[portraitId].look;drawChar(x,cx,feet,look,'down',T,false,sc)}
+  x.restore();
+}
+function showDialog(who,text,choices){
+  return new Promise(res=>{
+    $('#dialog').hidden=false;$('#hint').hidden=true;$('#actBtn').hidden=!matchMedia('(pointer:coarse)').matches||!!choices;
+    const first=!dialogOpen;dialogOpen=true;mode='dialog';portraitId=who;$('#stage').hidden=false;$('.dlg').classList.add('nopic');if(first)drawPortrait();
+    $('#dlgWho').textContent=who==='you'?S.look.name:NPCS[who].name;
+    const tx=$('#dlgTxt');tx.textContent='';fullText=text;const ch=$('#dlgChoices');ch.innerHTML='';$('#dlgMore').hidden=!!choices;
+    let i=0;clearInterval(typing);
+    const finish=()=>{clearInterval(typing);typing=null;tx.textContent=fullText;if(choices){choices.forEach((c,ix)=>ch.append(el('button',{class:'chip',onclick:()=>{sfx.blip();ch.innerHTML='';res(ix)}},c)));const b=ch.querySelector('button');b&&b.focus()}};
+    typing=setInterval(()=>{i+=2;tx.textContent=fullText.slice(0,i);if(i>=fullText.length)finish()},18);
+    dlgResolve=()=>{if(typing){finish();return}if(choices)return;sfx.blip();res()};
+  });
+}
+function advanceDialog(){dlgResolve&&dlgResolve()}
+function closeDialog(){dialogOpen=false;$('#dialog').hidden=true;$('#stage').hidden=true;dlgResolve=null;if(!sheetOpen)mode='play';hintKey='~';updateHint()}
+async function say(lines){for(const [who,text] of lines)await showDialog(who,text)}
+async function ask(who,text,choices){return showDialog(who,text,choices)}
+
+/* ================= sheets ================= */
+let sheetOpen=false;
+function openSheet(eyebrow,title){sheetOpen=true;mode='sheet';$('#dialog').hidden=true;$('#stage').hidden=true;dialogOpen=false;$('#hint').hidden=true;$('#actBtn').hidden=true;$('#shEyebrow').textContent=eyebrow;$('#shTitle').textContent=title;const b=$('#shBody');b.innerHTML='';b.scrollTop=0;$('#shFoot').innerHTML='';$('#sheetWrap').hidden=false;return b}
+function closeSheet(){sheetOpen=false;$('#sheetWrap').hidden=true;mode='play';hintKey='~'}
+function footBtn(label,cls='btn'){const b=el('button',{class:cls},label);$('#shFoot').append(b);return b}
+const click=b=>new Promise(r=>b.addEventListener('click',()=>r(),{once:true}));
+function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;e.style.transform='translateX(-50%) translateY(0)';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0},2400)}
+
+function timerBar(sec){const bar=el('div',{class:'timer'},el('i'));const i=bar.firstChild;let stop=false;const p=new Promise(res=>{const t0=performance.now();const tick=()=>{if(stop)return res(false);const f=1-(performance.now()-t0)/(sec*1000);i.style.transform=`scaleX(${Math.max(0,f)})`;if(f<=0)return res(true);requestAnimationFrame(tick)};tick()});return{bar,done:p,stop:()=>{stop=true}}}
+
+/* shuffle so that (almost) no item stays at the position of its answer */
+function mixed(arr,key){let out=arr;for(let k=0;k<40;k++){out=shuffle(arr);if(out.filter((x,i)=>key(x)===i).length<=1)break}return out}
+
+/* multiple-choice question inside current sheet body; returns true if first try right */
+function mcq(body,q,opts,correct,explain){
+  return new Promise(res=>{
+    const wrap=el('div',{class:'card'},el('p',{style:'font-weight:700'},q));const box=el('div',{class:'opts'});wrap.append(box);body.append(wrap);
+    const order=shuffle(opts.map((o,i)=>i));let first=true;
+    order.forEach(i=>{const b=el('button',{class:'opt'},opts[i]);b.addEventListener('click',()=>{
+      if(i===correct){sfx.good();b.classList.add('right');box.querySelectorAll('button').forEach(x=>x.disabled=true);if(explain)wrap.append(el('div',{class:'feedback good'},'Richtig! '+explain));res(first)}
+      else{sfx.bad();b.classList.add('wrong');b.disabled=true;if(first&&explain){wrap.append(el('div',{class:'feedback bad'},'Noch nicht. Lies die Frage noch einmal genau.'))}first=false}
+    });box.append(b)});
+  });
+}
+
+/* quiz with score */
+async function runQuiz(qn,eyebrow,title,questions){
+  let best=0;
+  for(let attempt=0;;attempt++){
+    let score=0;
+    for(let i=0;i<questions.length;i++){
+      const body=openSheet(eyebrow,title);
+      const dots=el('div',{class:'progress-dots'});questions.forEach((_,k)=>dots.append(el('i',{class:k<i?'done':k===i?'now':''})));
+      body.append(el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:12px'},dots,el('span',{class:'counter'},`Frage ${i+1} von ${questions.length}`)));
+      const Q=questions[i];
+      const ok=await mcq(body,Q.q,Q.o,0,Q.e);if(ok)score++;
+      const nx=footBtn(i<questions.length-1?'Nächste Frage':'Auswertung');await click(nx);
+    }
+    best=Math.max(best,score);
+    const body=openSheet(eyebrow,title+': Ergebnis');
+    const pct=score/questions.length;
+    body.append(el('div',{class:'reward'},el('div',{class:'medal',html:pct>=.8?ICON.star:ICON.book}),el('h3',{style:'font-family:var(--font-display);font-weight:400;font-size:1.6rem;margin:0;color:#1d2a4a'},`${score} von ${questions.length} Punkten`),el('p',{},pct>=.8?'Stark! Du kennst dich richtig gut aus.':pct>=.5?'Gut gemacht! Ein paar Dinge kannst du noch einmal wiederholen.':'Das war ein Anfang. Versuch es ruhig noch einmal.')));
+    const again=footBtn('Quiz wiederholen','btn ghost');const go=footBtn('Weiter');
+    const r=await Promise.race([click(again).then(()=>'a'),click(go).then(()=>'g')]);
+    if(r==='g'){return{score:best,max:questions.length}}
+  }
+}
+
+/* free answer */
+async function freeAnswer(eyebrow,title,prompt,guide,starters,min=80,prefill=''){
+  const body=openSheet(eyebrow,title);
+  body.append(el('p',{},prompt));
+  if(guide)body.append(el('ul',{style:'margin:0;padding-left:20px'},guide.map(g=>el('li',{},g))));
+  const ta=el('textarea',{id:'free-'+title.replace(/\W+/g,'-'),'aria-label':title,placeholder:'Schreibe hier in ganzen Sätzen …'});ta.value=prefill;
+  const st=el('div',{class:'starters'},starters.map(s=>el('button',{class:'starter',type:'button',onclick:()=>{ta.value+=(ta.value&&!ta.value.endsWith(' ')?' ':'')+s+' ';ta.focus();upd()}},s+' …')));
+  const cnt=el('div',{class:'counter'});
+  body.append(el('div',{class:'small',style:'color:#7a6a49'},'Satzanfänge zum Antippen:'),st,ta,cnt);
+  const b=footBtn('Ins Logbuch eintragen');
+  const upd=()=>{const n=ta.value.trim().length;cnt.textContent=n<min?`Noch ${min-n} Zeichen, dann kannst du eintragen.`:'Super, das reicht. Du darfst gern noch mehr schreiben.';b.disabled=n<min};
+  ta.addEventListener('input',upd);upd();ta.focus();
+  await click(b);sfx.good();return ta.value.trim();
+}
+
+async function rewardSheet(eyebrow,title,icon,text){
+  const body=openSheet(eyebrow,title);sfx.quest();
+  body.append(el('div',{class:'reward'},el('div',{class:'medal',html:icon}),el('p',{style:'max-width:46ch'},text)));
+  await click(footBtn('Weiter'));closeSheet();
+}
+
+/* ================= icons ================= */
+const ICON={
+  compass:'<svg viewBox="0 0 24 24" fill="none" stroke="#2a1d02" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#2a1d02"/></svg>',
+  scarf:'<svg viewBox="0 0 24 24"><path d="M4 7h16v4H4z" fill="#d7263d"/><path d="M8 7h2v4H8zM14 7h2v4h-2z" fill="#fff"/><path d="M13 11h4v9h-4z" fill="#d7263d"/><path d="M13 16h4v2h-4z" fill="#fff"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="#2a1d02" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3" fill="#2a1d02"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg>',
+  key:'<svg viewBox="0 0 24 24" fill="none" stroke="#2a1d02" stroke-width="2.2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#2a1d02"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="#2a1d02" stroke-width="2"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg>',
+  curve:'<svg viewBox="0 0 24 24" fill="none" stroke="#2a1d02" stroke-width="2.4" stroke-linejoin="round"><path d="M2 19h5l9-13 6 13"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="#2a1d02" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l-3 2M4 5l3-2M20 5l-3-2"/></svg>',
+  mask:'<svg viewBox="0 0 24 24" fill="none" stroke="#2a1d02" stroke-width="2"><path d="M4 5h16v6a8 8 0 01-16 0z"/><path d="M8 9h.01M16 9h.01" stroke-width="3" stroke-linecap="round"/><path d="M8 14q4 3 8 0"/></svg>',
+  bubble:'<svg viewBox="0 0 24 24" fill="none" stroke="#2a1d02" stroke-width="2"><path d="M4 5h16v10H10l-5 4v-4H4z"/><path d="M8 9h3M8 12h6"/></svg>',
+  spark:'<svg viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="#2a1d02"/></svg>',
+  lib:'<svg viewBox="0 0 24 24" fill="none" stroke="#2a1d02" stroke-width="2"><path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10l10-6 10 6z"/></svg>'
+};
+/* ===== NEU: Sporthalle ===== */
+function buildSporthalle(){
+  const W=1000,H=680;const {c,x}=interior(W,H,'#e2b77a','#cf9f5f','#dfe6ec');
+  x.strokeStyle='rgba(30,90,200,.75)';x.lineWidth=4;x.strokeRect(70,150,860,470);x.beginPath();x.moveTo(500,150);x.lineTo(500,620);x.stroke();x.beginPath();x.arc(500,385,70,0,Math.PI*2);x.stroke();
+  x.strokeStyle='rgba(220,60,60,.75)';[[70,1],[930,-1]].forEach(([gx,s])=>{x.beginPath();x.arc(gx,385,150,s>0?-Math.PI/2:Math.PI/2,s>0?Math.PI/2:Math.PI*1.5);x.stroke()});
+  x.fillStyle='#fff';[[40,330],[930,330]].forEach(([gx,gy])=>{x.fillRect(gx,gy,30,6);x.fillRect(gx,gy+104,30,6);x.fillRect(gx+(gx<500?0:24),gy,6,110)});
+  x.fillStyle='rgba(255,255,255,.9)';x.font='20px Lilita One, Arial';x.textAlign='center';x.fillText('Sporthalle · Elfmeter-Turnier der 5c',500,64);x.textAlign='left';
+  // Sprossenwand
+  x.fillStyle='#b8874f';for(let i=0;i<6;i++)x.fillRect(700+i*30,20,8,86);for(let k=0;k<8;k++)x.fillRect(700,26+k*10,158,3);
+  const walls=[[0,0,W,120],[0,0,16,H],[W-16,0,16,H],[0,H-16,440,16],[560,H-16,440,16],[30,320,46,130],[924,320,46,130]];
+  const props=[{type:'ballbox',x:180,y:200},{type:'mat',x:780,y:560}];walls.push([150,180,60,26]);
+  scenes.sporthalle={id:'sporthalle',W,H,bg:c,walls,props,doors:[{r:[440,H-22,120,22],to:'campus',sx:540,sy:345}],signs:[{x:180,y:230,r:60,label:'Ballkiste',text:['Eine Kiste voller Bälle. Einer hat einen Filzstift-Spruch: „Wer erzählt, trifft!“']}]};
+}
+/* ===== NEU: Winter ===== */
+function snowCampus(){const sc=scenes.campus,x=sc.bg.getContext('2d'),R=rng(11);x.fillStyle='rgba(236,244,255,.30)';x.fillRect(0,0,sc.W,sc.H);for(let i=0;i<260;i++){const sx=R()*sc.W,sy=R()*sc.H,r=6+R()*26;const g=x.createRadialGradient(sx,sy,1,sx,sy,r);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.ellipse(sx,sy,r*1.6,r,0,0,Math.PI*2);x.fill()}
+  // Schneemann
+  sc.props.push({type:'snowman',x:1000,y:1060});sc.walls.push([986,1050,28,12]);
+  // Hausmeister-Schild + Sporthallentür
+  sc.doors.push({r:[510,292,60,18],to:'sporthalle',sx:500,sy:600});
+  const sp=sc.signs.find(s=>s.label==='Sporthalle');if(sp){sp.x=600;sp.y=330;sp.text=['Die Sporthalle. Heute ist sie offen: Die 5c übt für das Elfmeter-Turnier.']}
+}
+/* ===== NEU: Wortfunken ===== */
+const FUNKEN=[
+  {id:'ploetzlich',w:'Plötzlich',k:'Satzanfang',scene:'campus',x:760,y:600},
+  {id:'augenblick',w:'Im letzten Augenblick',k:'Satzanfang',scene:'campus',x:1110,y:1120},
+  {id:'nichts',w:'Wie aus dem Nichts',k:'Satzanfang',scene:'campus',x:1640,y:880},
+  {id:'schleichen',w:'schleichen',k:'treffendes Verb',scene:'campus',x:1400,y:360},
+  {id:'fluestern',w:'flüstern',k:'treffendes Verb',scene:'buecherei',x:700,y:560},
+  {id:'stolpern',w:'stolpern',k:'treffendes Verb',scene:'sporthalle',x:300,y:540},
+  {id:'huschen',w:'huschen',k:'treffendes Verb',scene:'campus',x:620,y:1180},
+  {id:'gaensehaut',w:'Gänsehaut',k:'Gefühl / Körper',scene:'aula',x:150,y:620},
+  {id:'herzklopfen',w:'Herzklopfen',k:'Gefühl / Körper',scene:'klasse',x:790,y:560},
+  {id:'kloss',w:'Kloß im Hals',k:'Gefühl / Körper',scene:'campus',x:300,y:900}];
+function funkenHere(){if(!S.funkenOn)return[];return FUNKEN.filter(f=>f.scene===scene.id&&!(S.funken||{})[f.id])}
+function drawFunke(f){const y=f.y-28-Math.sin(T*3+f.x)*4;ctx.save();ctx.translate(f.x,y);const g=ctx.createRadialGradient(0,0,2,0,0,26);g.addColorStop(0,'rgba(255,240,150,.95)');g.addColorStop(1,'rgba(255,200,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,26,0,Math.PI*2);ctx.fill();ctx.rotate(T*1.5);ctx.fillStyle='#fff7c2';ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?4:11;ctx.lineTo(Math.cos(i*Math.PI/5)*r,Math.sin(i*Math.PI/5)*r)}ctx.closePath();ctx.fill();ctx.restore()}
+function collectFunke(f){S.funken=S.funken||{};S.funken[f.id]=1;sfx.good();tone(1320,.15,'triangle',.06,.12);const n=Object.keys(S.funken).length;toast(`Wortfunke: „${f.w}“ (${n}/${FUNKEN.length})`);save();refreshHud()}
+async function hausmeister(){
+  const n=Object.keys(S.funken||{}).length;
+  if(!S.funkenOn){await say([
+    ['schmitz',`Morgen! Ich bin Herr Lösch, der Hausmeister. Und du bist bestimmt ${S.look.name}. Hast du den Schnee gesehen?`],
+    ['schmitz','Heute Nacht hat der Wind das Fenster der Schreibwerkstatt aufgedrückt. Dabei sind die Wortfunken von Frau Waters herausgeflogen. Jetzt leuchten sie überall auf dem Gelände!'],
+    ['schmitz','Das sind besondere Wörter, die Geschichten spannend machen. Zehn Stück. Einige liegen draußen, andere sind in die Gebäude geweht. Sammelst du sie für mich ein? Geh einfach hin und tippe sie an.']]);
+    S.funkenOn=true;save();toast('Neue Nebenquest: Wortfunken (0/10)');sfx.quest();return}
+  if(S.funkenDone){await say([['schmitz','Die Wortfunken sind wieder sicher in der Schreibwerkstatt. Und das Fenster habe ich festgeschraubt!']]);return}
+  if(n<FUNKEN.length){await say([['schmitz',`Du hast schon ${n} von ${FUNKEN.length} Wortfunken. Schau auch in der Sporthalle, der Aula, der Bücherei und im Klassenraum nach!`]]);return}
+  await say([['schmitz','Alle zehn! Klasse! Aber jetzt sind sie durcheinander. Hilf mir, sie in die richtigen Kisten zu sortieren.']]);closeDialog();
+  const body=openSheet('Nebenquest','Wortfunken sortieren');
+  body.append(el('p',{},'In welche Kiste gehört jeder Wortfunke?'));
+  const first=await selectCheck(body,shuffle(FUNKEN).map(f=>({label:el('p',{style:'font-weight:700'},f.w),correct:f.k})),['Satzanfang','treffendes Verb','Gefühl / Körper']);
+  body.append(el('div',{class:'note'},'Tipp: Diese Wörter kannst du in der Klassenarbeit gut gebrauchen! Schreib sie in den Werkzeugkasten deines Erzählhefts.'));
+  await click(footBtn('Fertig'));
+  S.funkenDone={first,date:today()};addBadge('funke');save();
+  await rewardSheet('Nebenquest','Wortfunken-Sammlerin / Wortfunken-Sammler',ICON.spark,'Herr Lösch ist begeistert und schenkt dir den goldenen Wortfunken. Die Wörter stehen jetzt in deinem Logbuch.');
+}
+/* ===== NEU: Geräusche ===== */
+let noiseBuf=null;
+function noise(dur,vol,delay,freq){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(!noiseBuf){noiseBuf=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const t=actx.currentTime+delay;const s=actx.createBufferSource();s.buffer=noiseBuf;const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=freq||900;const g=actx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(actx.destination);s.start(t);s.stop(t+dur+.05)}catch(e){}}
+function rawTone(freq,dur,type,vol,delay,slide){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime+delay;const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+const SOUNDS={
+  herz:()=>{for(let i=0;i<5;i++){rawTone(62,.16,'sine',.5,i*.62);rawTone(55,.14,'sine',.38,i*.62+.2)}},
+  schritte:()=>{for(let i=0;i<6;i++)noise(.09,.5,i*.45,500)},
+  klopfen:()=>{[0,.22,.44,1.1,1.32].forEach(d=>{noise(.06,.8,d,1600);rawTone(180,.06,'square',.08,d)})},
+  bellen:()=>{[0,.35,1.0].forEach(d=>{rawTone(520,.16,'sawtooth',.18,d,240);noise(.12,.25,d,1400)})},
+  knarren:()=>{rawTone(90,1.2,'sawtooth',.07,0,140);rawTone(95,1.2,'square',.03,0,130)}};
+
+const BADGES=[['kurve','Spannungskurve',ICON.curve],['uhr','Zeitmaschine',ICON.clock],['maske','Gefühlsmaske',ICON.mask],['blase','Sprechblase',ICON.bubble],['funke','Goldener Wortfunke',ICON.spark],['tresor','Verb-Tresor',ICON.key]];
+
+/* ================= quests ================= */
+const QUESTS={
+  0:{eyebrow:'Ankommen',title:'Zurück in der 5c',obj:'Geh in den Klassenraum der 5c (Raum C32 im Container C3 rechts am Schulhof) und sprich mit Frau Waters.'},
+  1:{eyebrow:'Quest 1 · Aufbau',title:'Das Geschichten-Puzzle',obj:'Frau Waters wartet im Klassenraum C32.'},
+  2:{eyebrow:'Quest 2 · Präteritum',title:'Herr Meyers Zeitmaschine',obj:'Herr Meyer wartet in der Sporthalle (oben links am Schulhof).'},
+  3:{eyebrow:'Quest 3 · Spannung',title:'Das Gefühle-Studio',obj:'Frau Waters wartet in der Aula.'},
+  4:{eyebrow:'Quest 4 · Wörtliche Rede',title:'Brunos Sprechblasen',obj:'Geh in die Schulbücherei zu Bruno, dem Bücherwurm.'},
+  5:{eyebrow:'Finale',title:'Die Reizwort-Generalprobe',obj:'Frau Waters und Herr Meyer warten auf dem Schulhof.'},
+  6:{eyebrow:'Geschafft',title:'Du bist ein Erzählheld!',obj:'Schau in dein Logbuch und speichere es als PDF. Klebe es in dein Erzählheft.'}
+};
+function refreshHud(){
+  const q=QUESTS[S.q];$('#qEyebrow').textContent=q.eyebrow;$('#qTitle').textContent=q.title;$('#qObj').textContent=q.obj+(S.funkenOn&&!S.funkenDone?` · Wortfunken: ${Object.keys(S.funken||{}).length}/${FUNKEN.length}`:'')+(S.q>=3&&!S.verbDone?' · Nebenquest: Lukas wartet beim Fanblock auf dem Schulhof.':'');
+  const b=$('#badges');b.innerHTML='';BADGES.forEach(([id,name,ic])=>b.append(el('div',{class:'badge'+(S.badges.includes(id)?' on':''),title:name,html:S.badges.includes(id)?ic:''})));
+}
+function addBadge(id){if(!S.badges.includes(id))S.badges.push(id);refreshHud()}
+
+let busy=false;
+async function interact(target){
+  if(busy||transitioning)return;busy=true;P.target=null;P.targetNpc=null;keys.clear();
+  try{
+    if(typeof target==='object'){await say(target.s.text.map(t=>['you',t]));}
+    else await talk(target);
+  }finally{if(!sheetOpen)closeDialog();busy=false;refreshHud();save()}
+}
+
+const CHAT={
+  mia:'Ich schreibe in mein Erzählheft, wie mein Hamster in meine Schultasche geklettert ist. Der Höhepunkt war in der Mathestunde!',
+  emre:'Mein Tipp: Verrate in der Einleitung nie schon das Ende. Sonst liest keiner weiter.',
+  lukas:'Wusstest du, dass „Präteritum“ aus dem Lateinischen kommt? Es heißt so viel wie „vorübergegangen“. Passt doch für Geschichten!',
+  jonas:'Gleich ist Elfmeter-Turnier! Letztes Jahr habe ich den entscheidenden Elfer verschossen. Darüber schreibe ich eine Geschichte, mit Zeitlupe!',
+  lea:'Herr Meyer hat seinen Bericht im Präsens geschrieben? Das klingt ja wie ein Liveticker!',
+  sofia:'Ich benutze die Gefühlstabelle. Statt „Ich hatte Angst“ schreibe ich: „Mein Herz klopfte bis zum Hals.“'
+};
+async function talk(id){
+  const q=S.q;
+  if(id==='schmitz'){await hausmeister();return}
+  if(id==='waters'){
+    if(q===0){await say([
+      ['waters',`Da bist du ja, ${S.look.name}! Schön, dass du da bist. Draußen liegt Schnee, und hier drin wird es heute spannend.`],
+      ['waters','Jetzt kommt unser nächstes großes Thema: das Erzählen. Am Ende schreibt ihr eine Klassenarbeit, eine Reizwortgeschichte.'],
+      ['waters','Hier im Spiel sammelst du alle Werkzeuge, die du dafür brauchst: Aufbau, Präteritum, Gefühle, Zeitlupe und wörtliche Rede. Alles kommt in dein Erzählhelden-Logbuch.'],
+      ['waters','Wir fangen gleich an. Lina aus unserer Lesedetektive-Geschichte hat ein neues Abenteuer erlebt, aber die Geschichte ist völlig durcheinandergeraten …']]);
+      S.q=1;closeDialog();await quest1();return}
+    if(q===1){await say([['waters','Bereit für das Geschichten-Puzzle? Dann los!']]);closeDialog();await quest1();return}
+    if(q===2||q===4){await say([['waters',q===2?'Herr Meyer sucht dich! Er ist in der Sporthalle und bereitet das Elfmeter-Turnier vor. Es geht wohl wieder um den Betze …':'Bruno, der Bücherwurm, wartet in der Schulbücherei auf dich. Er hat ein Problem mit seinen Sprechblasen.']]);return}
+    if(q===3){await say([
+      ['waters',`Willkommen im Gefühle-Studio, ${S.look.name}! Hier in der Aula findet bald unsere Autorenlesung statt.`],
+      ['waters','Eine Geschichte wird erst richtig spannend, wenn die Leser mitfühlen. Heute lernst du, Gefühle zu zeigen und den Höhepunkt in Zeitlupe zu erzählen.']]);closeDialog();await quest3();return}
+    if(q===5){closeDialog();await finale();return}
+    await say([['waters','Ich freue mich schon auf deine Geschichte bei der Autorenlesung! Vergiss nicht, dein Logbuch als PDF zu speichern.']]);return;
+  }
+  if(id==='meyer'){
+    if(q<2){await say([['meyer','Hallo! Hilf erst einmal Frau Waters im Klassenraum. Danach brauche ich dich, es ist dringend. Na gut, fast dringend.']]);return}
+    if(q===2){await say([
+      ['meyer',`${S.look.name}! Dank dir habe ich letztes Mal den Zug zum Betze erwischt. Das Spiel war der Wahnsinn!`],
+      ['meyer','Ich habe für die Zeitung vom Fanclub aufgeschrieben, was ich erlebt habe. Aber irgendwie klingt das wie ein Liveticker und nicht wie eine Geschichte.'],
+      ['meyer','Frau Waters sagt, ich habe in der falschen Zeitform geschrieben. Geschichten stehen im Präteritum! Kannst du meine Verben mit der Zeitmaschine reparieren?']]);closeDialog();await quest2();return}
+    if(q===3||q===4){await say([['meyer','Der Fanclub-Bericht ist gedruckt! Alle Verben im Präteritum. Danke dir!'],['meyer',q===3?'Frau Waters wartet in der Aula auf dich.':'Ab in die Schulbücherei! Bruno wartet.']]);return}
+    if(q===5){closeDialog();await finale();return}
+    await say([['meyer','Erzählen ist wie ein Elfmeter: Anlauf nehmen, Spannung aufbauen und dann im richtigen Moment zuschlagen!']]);return;
+  }
+  if(id==='lukas'&&q>=3){await lukasQuest();return}
+  if(FANLINES[id]&&q>=3&&id!=='sofia'){await say([[id,FANLINES[id]]]);return}
+  if(CHAT[id]){await say([[id,CHAT[id]]]);return}
+  if(id==='bruno'){
+    if(q<4){await say([['bruno','Psst! Ich bin’s, Bruno. Ich sammle gerade Sätze, in denen Figuren sprechen. Komm wieder, wenn du Frau Waters und Herrn Meyer geholfen hast.']]);return}
+    if(q===4){await say([
+      ['bruno',`Hallöchen, ${S.look.name}! Schön, dich wiederzusehen. Ich habe ein Riesenproblem.`],
+      ['bruno','Ich sammle die schönsten Sätze, in denen Figuren sprechen. Aber beim Herumkriechen sind die Redezeichen herausgefallen! Jetzt weiß niemand mehr, wer was sagt.'],
+      ['bruno','Hilfst du mir, die wörtliche Rede wieder in Ordnung zu bringen?']]);closeDialog();await quest4();return}
+    await say([['bruno','„Danke“, sagte Bruno, „meine Sätze sind wieder komplett!“ Siehst du? Mit Redezeichen.']]);return;
+  }
+}
+
+/* ---------- helpers ---------- */
+async function selectCheck(body,rows,optsAll,hintFn){
+  // rows: [{label(el or text), correct:value}]; returns first-try right count
+  const sels=rows.map((r,i)=>{const s=el('select',{id:'sel'+i+'_'+Math.random().toString(36).slice(2,6),'aria-label':'Auswahl '+(i+1)},el('option',{value:''},'wählen …'),(r.opts||optsAll).map(o=>el('option',{value:o},o)));body.append(el('div',{class:'card match-row'},typeof r.label==='string'?el('p',{},r.label):r.label,s));return s});
+  const fb=el('div');body.append(fb);const chk=footBtn('Prüfen');let first=null;
+  while(true){await click(chk);let right=0;sels.forEach((s,i)=>{const ok=s.value!==''&&(Array.isArray(rows[i].correct)?rows[i].correct.includes(s.value):s.value===rows[i].correct);s.style.borderColor=ok?'var(--good)':'var(--bad)';if(ok)right++});if(first===null)first=right;
+    if(right===rows.length){sfx.good();fb.className='feedback good';fb.textContent='Alles richtig!';sels.forEach(s=>s.disabled=true);break}
+    sfx.bad();fb.className='feedback bad';fb.textContent=`${right} von ${rows.length} richtig. ${hintFn?hintFn():'Die rot markierten Felder stimmen noch nicht.'}`}
+  chk.remove();return first;
+}
+
+/* ---------- Quest 1: Aufbau ---------- */
+const LINA=[
+  ['B','An einem Freitagnachmittag im Oktober spielte Lina mit ihrer Freundin Aylin im Garten Fußball. Den neuen Ball hatte Lina zu ihrem elften Geburtstag bekommen.'],
+  ['D','Aylin wollte einen Elfmeter schießen. Lina stand im Tor zwischen zwei Blumentöpfen. „Den hältst du nie!“, rief Aylin und lief an.'],
+  ['F','Der Ball flog hoch über Linas Kopf, über die Hecke und landete mit einem dumpfen „Plopp“ im Garten von Herrn Brenner. Alle Kinder in der Straße wussten: Bei Herrn Brenner wohnte Rocky, ein riesiger Schäferhund.'],
+  ['A','Lina schluckte. Sie schob sich durch das Loch in der Hecke. Der Rasen war nass und ihre Turnschuhe quietschten bei jedem Schritt. Da lag der Ball, direkt neben der Hundehütte.'],
+  ['G','Sie schlich näher. Noch drei Schritte. Noch zwei. Plötzlich raschelte es hinter ihr. Ein lautes Bellen zerriss die Stille. Linas Herz raste. Langsam drehte sie sich um …'],
+  ['C','… und sah in zwei große braune Augen. Rocky wedelte mit dem Schwanz, schnappte sich den Ball und legte ihn Lina vor die Füße. Er wollte nur mitspielen!'],
+  ['E','Seit diesem Tag holte Lina jeden Freitag Rocky zum Spielen ab. Und Herr Brenner freute sich, dass sein Hund endlich Freunde gefunden hatte.']];
+async function quest1(){
+  const E=QUESTS[1].eyebrow;const res={};
+  let body=openSheet(E,'1. Das Geschichten-Puzzle');
+  body.append(el('div',{class:'note'},el('b',{},'Dein Auftrag: '),'Bringe die sieben Teile in die richtige Reihenfolge. Wähle bei jedem Teil die passende Nummer (1 bis 7).'),el('p',{class:'small',style:'color:#7a6a49'},'Tipp: Die Einleitung sagt, wer, wo und wann. Der Schluss erzählt, was danach war.'));
+  const nums=['1','2','3','4','5','6','7'];
+  const shuffled=mixed(LINA.map((p,i)=>i),v=>v);
+  res.puzzle=await selectCheck(body,shuffled.map(i=>({label:el('p',{style:'font-size:.95rem'},LINA[i][1]),correct:String(i+1)})),nums,()=>'Achte auf Hinweise: Wann fliegt der Ball? Wann ist Lina schon im fremden Garten?');
+  await click(footBtn('Weiter zur Spannungskurve'));
+  body=openSheet(E,'2. Die Spannungskurve');
+  body.append(el('div',{class:'note'},el('b',{},'So ist eine Erzählung aufgebaut: '),'Einleitung (kurz: wer, wo, wann, was) · Hauptteil, in dem die Spannung Schritt für Schritt steigt · Höhepunkt, der spannendste Moment · Schluss (kurz und passend).'));
+  body.append(el('div',{html:'<svg viewBox="0 0 400 120" width="100%" style="max-width:520px"><polyline points="10,100 70,100 270,20 390,95" fill="none" stroke="#1F4E79" stroke-width="5" stroke-linejoin="round"/><text x="40" y="116" font-size="12" text-anchor="middle">Einleitung</text><text x="170" y="116" font-size="12" text-anchor="middle">Hauptteil</text><text x="270" y="13" font-size="13" fill="#c00000" font-weight="bold" text-anchor="middle">Höhepunkt</text><text x="350" y="116" font-size="12" text-anchor="middle">Schluss</text></svg>'}));
+  const parts=['Einleitung','Hauptteil','Höhepunkt','Schluss'];
+  res.kurve=await selectCheck(body,LINA.map(([k,t],i)=>({label:el('p',{style:'font-size:.9rem'},`${i+1}. ${t}`),correct:i===0?'Einleitung':i===6?'Schluss':i===4?'Höhepunkt':i===5?['Höhepunkt','Schluss']:'Hauptteil'})),parts,()=>'Es gibt nur eine Einleitung und einen Schluss. Der Höhepunkt ist der Moment, in dem Lina den Hund bellen hört.');
+  await click(footBtn('Weiter zur Einleitung'));
+  body=openSheet(E,'3. Gut anfangen');
+  let w=0;
+  if(await mcq(body,'Welche Einleitung ist am besten?',['An einem Freitagnachmittag im Oktober spielten Aylin und ich in unserem Garten Fußball.','Ich erzähle euch jetzt, wie mich ein Hund fast gefressen hätte und am Ende war alles gut.','Es war einmal ein Ball.'],0,'Sie beantwortet die W-Fragen und verrät das Ende nicht.'))w++;
+  if(await mcq(body,'„An einem Freitagnachmittag im Oktober“ beantwortet die Frage …',['Wann?','Wer?','Wo?'],0,'Das ist die Zeitangabe.'))w++;
+  if(await mcq(body,'„im Garten“ beantwortet die Frage …',['Wo?','Was?','Warum?'],0,'Das ist der Ort.'))w++;
+  res.einleitung=w;
+  await click(footBtn('Zum Quiz'));
+  const quiz=await runQuiz(1,E,'Quiz: Aufbau einer Erzählung',[
+    {q:'Was gehört in die Einleitung?',o:['Wer, wo, wann und was','Das Ende der Geschichte','Eine lange Beschreibung des Höhepunkts'],e:'Die Einleitung führt kurz in die Situation ein.'},
+    {q:'Was passiert im Hauptteil?',o:['Die Spannung steigt Schritt für Schritt','Die Geschichte ist schon vorbei','Man stellt nur die Personen vor'],e:'Schritt für Schritt geht es auf den Höhepunkt zu.'},
+    {q:'Was ist der Höhepunkt?',o:['Der spannendste Moment der Geschichte','Der erste Satz','Die Überschrift'],e:'Den Höhepunkt erzählst du besonders ausführlich.'},
+    {q:'Wie sollte der Schluss sein?',o:['Kurz und passend, die Spannung löst sich','Genauso lang wie der Hauptteil','Mit einem ganz neuen Abenteuer'],e:'Ein guter Schluss rundet die Geschichte ab.'},
+    {q:'Was ist eine Erlebniserzählung?',o:['Eine Geschichte über ein Erlebnis, spannend erzählt','Ein Bericht mit nur Fakten','Eine Beschreibung von einem Gegenstand'],e:'Du erzählst ein Erlebnis so, dass die Leser mitfiebern.'}]);
+  const txt=await freeAnswer(E,'Meine Einleitung','Denke an ein eigenes Erlebnis (das erste Tor, ein verlorenes Handy, eine Übernachtung …). Schreibe dazu eine Einleitung mit den W-Fragen. Verrate das Ende noch nicht!',['Wer ist dabei?','Wo und wann passiert es?','Was machst du gerade?'],['An einem','Letzten Sommer','Es war ein ganz normaler','Zusammen mit']);
+  S.quests[1]={...res,quiz,text:txt,date:today()};
+  addBadge('kurve');S.q=2;save();
+  await rewardSheet(E,'Quest geschafft: Spannungskurve',ICON.curve,'Frau Waters hängt Linas Geschichte als Spannungskurve an die Tafel. Du bekommst das Abzeichen Spannungskurve! Herr Meyer wartet in der Sporthalle auf dich.');
+  refreshHud();
+}
+
+/* ---------- Quest 2: Präteritum ---------- */
+async function quest2(){
+  const E=QUESTS[2].eyebrow;const res={};
+  let body=openSheet(E,'1. Der Fanclub-Bericht');
+  body.append(el('div',{class:'note'},el('b',{},'Merke: '),'Geschichten stehen im Präteritum. Schwache Verben bekommen -te (spielen → spielte). Starke Verben ändern sich (laufen → lief).'),el('p',{},'Herr Meyer hat im Präsens geschrieben. Wähle bei jedem Verb die richtige Präteritum-Form.'));
+  const V=[['Am Samstag ___ ich mit dem Fanclub zum Betzenberg.','fuhr',['fuhr','fahre','fahrte']],['Im Zug ___ alle die Lieder der Roten Teufel.','sangen',['sangen','singen','singten']],['Vor dem Stadion ___ ich mir eine Bratwurst.','kaufte',['kaufte','kaufe','kief']],['Dann ___ wir in die Westkurve.','gingen',['gingen','gehen','gehten']],['In der 89. Minute ___ es immer noch 0:0.','stand',['stand','steht','stehte']],['Plötzlich ___ unser Stürmer aufs Tor.','schoss',['schoss','schießt','schießte']],['Der Ball ___ an den Pfosten und dann ins Netz!','flog',['flog','fliegt','fliegte']],['Ich ___ so laut, dass mir der Hals wehtat.','schrie',['schrie','schreie','schreite']]];
+  res.bericht=await selectCheck(body,V.map(([s,c,o])=>({label:s,correct:c,opts:shuffle(o)})),null,()=>'Frag dich: Wie würde es in einem Märchen klingen? „Es war einmal …“');
+  body.append(el('div',{class:'text-card'},el('b',{},'Herr Meyers Bericht: '),V.map(([s,c])=>s.replace('___',c)).join(' ')));
+  await click(footBtn('Weiter zur Zeitmaschine'));
+  // speed round
+  const SP=shuffle([['laufen','lief','laufte'],['sehen','sah','sehte'],['rufen','rief','rufte'],['finden','fand','findete'],['denken','dachte','denkte'],['bringen','brachte','bringte'],['springen','sprang','springte'],['werfen','warf','werfte'],['kommen','kam','kommte'],['treffen','traf','treffte']]).slice(0,8);
+  let sp=0;
+  for(let i=0;i<SP.length;i++){
+    const [inf,ok,bad]=SP[i];
+    body=openSheet(E,`2. Zeitmaschine: Verb ${i+1} von ${SP.length}`);
+    body.append(el('p',{},'Schnell! Wähle die Präteritum-Form (er/sie). Du hast 8 Sekunden.'));
+    const tb=timerBar(8);body.append(tb.bar,el('div',{class:'text-card',style:'font-size:1.6rem;text-align:center;font-family:var(--font-display)'},inf));
+    const opts=shuffle([ok,bad,inf.replace(/en$/,'t')]);const box=el('div',{class:'grid2'});body.append(box);const fb=el('div');body.append(fb);
+    const pick=new Promise(r=>opts.forEach(o=>{const b=el('button',{class:'opt'},o);b.addEventListener('click',()=>{box.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add(o===ok?'right':'wrong');r(o===ok)});box.append(b)}));
+    const r=await Promise.race([pick,tb.done.then(()=>'t')]);tb.stop();box.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent===ok)x.classList.add('right')});
+    if(r===true){sp++;sfx.good();fb.className='feedback good';fb.textContent=`Richtig: ${inf} → ${ok}`}else{sfx.bad();fb.className='feedback bad';fb.textContent=(r==='t'?'Zeit um! ':'')+`Richtig ist: ${inf} → ${ok}`}
+    await click(footBtn(i<SP.length-1?'Nächstes Verb':'Weiter'));
+  }
+  res.speed=sp;res.speedMax=SP.length;
+  body=openSheet(E,'3. Die Ausnahme');
+  const ex=await mcq(body,'„Tor!“, schrie Herr Meyer. „Das ist der Sieg!“ Warum steht „ist“ hier im Präsens?',['Weil es wörtliche Rede ist: Figuren sprechen wie im echten Leben','Weil Herr Meyer einen Fehler gemacht hat','Weil Fußball immer im Präsens steht'],0,'In der wörtlichen Rede darf das Präsens stehen. Der Erzähltext bleibt im Präteritum.');
+  res.ausnahme=ex?1:0;
+  await click(footBtn('Zum Quiz'));
+  const quiz=await runQuiz(2,E,'Quiz: Präteritum',[
+    {q:'In welcher Zeitform erzählt man Geschichten?',o:['Präteritum','Futur','Präsens'],e:'Das Präteritum ist die Erzählzeit.'},
+    {q:'Wie heißt „spielen“ im Präteritum (er/sie)?',o:['spielte','spielt','spielete'],e:'Schwache Verben bekommen -te.'},
+    {q:'Wie heißt „gehen“ im Präteritum (er/sie)?',o:['ging','gehte','geht'],e:'„gehen“ ist ein starkes Verb.'},
+    {q:'Welcher Satz steht im Präteritum?',o:['Lina rannte zur Hecke.','Lina rennt zur Hecke.','Lina ist zur Hecke gerannt.'],e:'„rannte“ ist Präteritum. „ist gerannt“ ist Perfekt.'},
+    {q:'Herrn Meyers Bonusfrage: Wie nennen die Fans das Stadion auf dem Betzenberg liebevoll?',o:['Betze','Bergi','Rote Hütte'],e:'Der Betze!'}]);
+  const txt=await freeAnswer(E,'Mein Wochenende im Präteritum','Erzähle in mindestens fünf Sätzen, was du am letzten Wochenende erlebt hast. Achte darauf, dass alle Verben im Präteritum stehen.',['Was hast du gemacht?','Wer war dabei?','Was war das Beste daran?'],['Am Samstag','Zuerst','Danach','Am Abend'],120);
+  S.quests[2]={...res,quiz,text:txt,date:today()};
+  addBadge('uhr');S.q=3;save();
+  await rewardSheet(E,'Quest geschafft: Zeitmaschine',ICON.clock,`„Jetzt klingt es wie eine richtige Geschichte!“, ruft Herr Meyer. Du bekommst die Zeitmaschine. Hörst du das? Auf dem Schulhof wird schon gefeiert … Danach wartet Frau Waters in der Aula.`);
+  toast('Neue Nebenquest: Lukas’ Verb-Tresor');refreshHud();
+}
+
+/* ---------- Nebenquest: Lukas' Verb-Tresor (unregelmäßige Verben, Tabelle AB 3) ---------- */
+const VERBS=[['gehen','ging'],['laufen','lief'],['rennen','rannte'],['sehen','sah'],['rufen','rief'],['schreien','schrie'],['fallen','fiel'],['springen','sprang'],['finden','fand'],['stehen','stand'],['denken','dachte'],['bringen','brachte'],['liegen','lag'],['sitzen','saß'],['werfen','warf'],['treffen','traf'],['fliegen','flog'],['schlafen','schlief'],['wissen','wusste'],['kommen','kam']];
+const DIARY=[['Gestern'],['kam',0],['ich'],['zu'],['spät'],['zum'],['Training.'],['Ich'],['rennte','rannte'],['sofort'],['los.'],['An'],['der'],['Ecke'],['fallte','fiel'],['ich'],['fast'],['hin.'],['Der'],['Trainer'],['stand',0],['schon'],['am'],['Tor'],['und'],['rufte','rief'],['laut'],['meinen'],['Namen.'],['Ich'],['springte','sprang'],['über'],['die'],['Bank'],['und'],['saß',0],['endlich'],['in'],['der'],['Kabine.'],['Dort'],['findete','fand'],['ich'],['meinen'],['Schuh'],['nicht.'],['Ich'],['denkte','dachte'],['schon'],['an'],['das'],['Schlimmste.'],['Doch'],['dann'],['lag',0],['er'],['unter'],['der'],['Bank.'],['Nur'],['Jonas'],['wisste','wusste'],['davon.'],['Er'],['grinste'],['frech.']];
+async function lukasQuest(){
+  if(S.verbDone){await say([['lukas','Mein Tagebuch ist wieder offen, und alle Verben stimmen. „Ich kam, ich sah, ich schrieb!“ Danke dir!']]);return}
+  await say([
+    ['lukas',`${S.look.name}, gut, dass du kommst! Mein Tagebuch hat ein Zahlenschloss: den Verb-Tresor.`],
+    ['lukas','Er geht nur auf, wenn alle Verben im Präteritum stimmen. Bei den unregelmäßigen Verben bin ich aber durcheinandergekommen. Die ändern sich innen drin: laufen wird lief, nicht laufte!'],
+    ['lukas','Hilfst du mir? Drei Schlösser: ein Verb-Memory, eine Fehlerjagd in meinem Tagebuch und ein Quiz.']]);
+  closeDialog();
+  const E='Nebenquest · Unregelmäßige Verben';const res={};
+  // 1 memory
+  let body=openSheet(E,'Schloss 1: Das Verb-Memory');
+  body.append(el('div',{class:'note'},el('b',{},'Merke: '),'Unregelmäßige Verben ändern im Präteritum ihren Wortstamm: laufen → lief, sehen → sah. Manche bekommen dazu noch -te: denken → dachte, bringen → brachte. Diese Formen muss man lernen.'),
+    el('p',{},'Decke immer zwei Karten auf. Finde zu jeder Grundform die passende Präteritum-Form.'));
+  const pick=shuffle(VERBS).slice(0,6);
+  const cards=shuffle(pick.flatMap((v,i)=>[{t:v[0],k:i,pre:false},{t:v[1],k:i,pre:true}]));
+  const grid=el('div',{class:'mem'});body.append(grid);const info=el('div',{class:'counter'});body.append(info);
+  let moves=0,found=0,open=[],lock=false;
+  await new Promise(done=>{cards.forEach(c=>{const b=el('button',{type:'button','aria-label':'Karte'},'?');c.b=b;b.addEventListener('click',async()=>{
+    if(lock||c.up||open.length>1)return;c.up=true;b.textContent=c.t;b.classList.add(c.pre?'pre':'up');sfx.blip();open.push(c);
+    if(open.length===2){moves++;const [a,d]=open;
+      if(a.k===d.k&&a.pre!==d.pre){[a,d].forEach(x=>{x.b.classList.add('done');x.b.disabled=true});found++;sfx.good();open=[];
+        const v=pick[a.k];info.textContent=`Paar gefunden: ${v[0]} → ${v[1]}`;if(found===pick.length)done()}
+      else{lock=true;await sleep(900);[a,d].forEach(x=>{x.up=false;x.b.textContent='?';x.b.classList.remove('up','pre')});open=[];lock=false;info.textContent=`Züge: ${moves}`}}
+  });grid.append(b)})});
+  res.memory=moves;res.verben=pick.map(v=>v[1]);
+  body.append(el('div',{class:'feedback good'},`Schloss 1 ist offen! Du hast ${moves} Züge gebraucht (6 sind das Minimum).`));
+  await click(footBtn('Weiter zu Schloss 2'));
+  // 2 Fehlerjagd
+  body=openSheet(E,'Schloss 2: Fehlerjagd im Tagebuch');
+  body.append(el('p',{},'In Lukas’ Tagebuch sind 7 Verben falsch. Tippe sie an und drücke dann auf „Prüfen“.'));
+  const box=el('div',{class:'text-card hunt'});body.append(box);
+  const toks=DIARY.map(([w,c])=>{const b=el('button',{type:'button',class:'w'},w);b.addEventListener('click',()=>{if(b.disabled)return;b.classList.toggle('sel');b.classList.remove('miss')});box.append(b,' ');return{w,c,b}});
+  const fb=el('div');body.append(fb);const chk=footBtn('Prüfen');let first=null;
+  while(true){await click(chk);let hit=0,fp=0;
+    toks.forEach(t=>{const wrong=typeof t.c==='string';const sel=t.b.classList.contains('sel');if(wrong&&sel)hit++;if(!wrong&&sel){fp++;t.b.classList.add('miss')}});
+    if(first===null)first=Math.max(0,hit-fp);
+    if(hit===7&&fp===0){sfx.good();toks.forEach(t=>{t.b.disabled=true;if(typeof t.c==='string'){t.b.classList.remove('sel');t.b.classList.add('ok');t.b.innerHTML='';t.b.append(el('s',{},t.w),' ',el('small',{},t.c))}});fb.className='feedback good';fb.textContent='Alle 7 Fehler gefunden! Grün siehst du die richtigen Formen.';break}
+    sfx.bad();fb.className='feedback bad';fb.textContent=`Du hast ${hit} von 7 Fehlern gefunden.`+(fp?` ${fp} markierte Wörter sind aber richtig (gelb). Tippe sie noch einmal an.`:' Such weiter! Tipp: Lies jedes Verb mit „gestern“ davor.')}
+  chk.remove();res.jagd=first;
+  await click(footBtn('Weiter zu Schloss 3'));
+  // 3 quiz
+  const quiz=await runQuiz('v',E,'Schloss 3: Das Verb-Quiz',[
+    {q:'Woran erkennst du ein unregelmäßiges Verb im Präteritum?',o:['Der Wortstamm ändert sich (laufen → lief).','Es bekommt immer -te (spielen → spielte).','Es steht nur in der wörtlichen Rede.'],e:'Der Stamm ändert sich. Darum muss man diese Formen lernen.'},
+    {q:'Wie heißt „sitzen“ im Präteritum (er/sie)?',o:['saß','sitzte','saßte'],e:'sitzen → saß.'},
+    {q:'Wie heißt „bringen“ im Präteritum (er/sie)?',o:['brachte','bringte','brang'],e:'„bringen“ ändert den Stamm und bekommt -te: brachte.'},
+    {q:'„Wir ___ den Schlüssel unter der Matte.“',o:['fanden','findeten','fandten'],e:'finden → fand, wir fanden.'},
+    {q:'Welches Verb ist unregelmäßig?',o:['fliegen','spielen','lachen'],e:'fliegen → flog. „spielen“ und „lachen“ bekommen nur -te.'},
+    {q:'Lukas’ Bonusfrage: Wie heißt „schlafen“ im Präteritum?',o:['schlief','schlafte','schlof'],e:'schlafen → schlief.'}]);
+  // free answer
+  const sel5=shuffle(VERBS).slice(0,5);
+  const txt=await freeAnswer(E,'Meine Pech-Geschichte','Erzähle von einem Moment, in dem etwas schiefging. Benutze mindestens vier dieser unregelmäßigen Verben im Präteritum: '+sel5.map(v=>v[0]).join(', ')+'.',['Was ist passiert?','Wie ging es aus?','Unterstreiche in Gedanken jedes Verb: Steht es im Präteritum?'],['Neulich','Plötzlich','Zum Glück','Am Ende'],120);
+  S.quests.verb={...res,quiz,vorgabe:sel5.map(v=>v[0]),text:txt,date:today()};S.verbDone=true;addBadge('tresor');save();
+  await rewardSheet(E,'Nebenquest geschafft: Verb-Tresor',ICON.key,'Klick! Der Tresor springt auf. „Ich kam, ich sah, ich schrieb!“, ruft Lukas. Du bekommst den Verb-Schlüssel. Die Verben stehen jetzt in deinem Logbuch.');
+  refreshHud();
+}
+
+/* ---------- Quest 3: Gefühle und Zeitlupe ---------- */
+async function quest3(){
+  const E=QUESTS[3].eyebrow;const res={};
+  let body=openSheet(E,'1. Das Geräusche-Studio');
+  body.append(el('div',{class:'note'},el('b',{},'Kopfhörer auf! '),'Spiele jedes Geräusch ab. Was hörst du? Gute Erzähler nutzen Geräusche, um Spannung zu erzeugen.'));
+  const GS=[['herz','Ein klopfendes Herz',['Ein klopfendes Herz','Ein Fußball','Ein Wecker']],['schritte','Schritte, die näher kommen',['Schritte, die näher kommen','Regen am Fenster','Ein Auto']],['klopfen','Jemand klopft an die Tür',['Jemand klopft an die Tür','Eine Glocke','Ein Hund']],['bellen','Ein bellender Hund',['Ein bellender Hund','Eine Katze','Ein Vogel']],['knarren','Eine knarrende Tür',['Eine knarrende Tür','Ein Flugzeug','Eine Gitarre']]];
+  let gs=0;
+  for(const [k,ok,o] of GS){const b=el('button',{class:'btn ghost',type:'button'},'▶ Geräusch abspielen');b.addEventListener('click',()=>SOUNDS[k]());body.append(b);if(await mcq(body,'Was hörst du?',o,0,'Genau: '+ok+'.'))gs++}
+  res.geraeusche=gs;
+  const gsel=el('input',{type:'text',id:'gs-satz',placeholder:'Plötzlich hörte ich …'});body.append(el('div',{class:'field'},el('label',{for:'gs-satz',style:'font-weight:700'},'Wähle ein Geräusch und schreibe einen spannenden Satz dazu:'),gsel));
+  const gn=footBtn('Weiter');const gv=()=>{gn.disabled=gsel.value.trim().length<20};gsel.addEventListener('input',gv);gv();await click(gn);res.geraeuschSatz=gsel.value.trim();
+  body=openSheet(E,'2. Zeigen statt sagen');
+  body.append(el('div',{class:'note'},el('b',{},'Trick: '),'Statt „Ich hatte Angst“ zeigst du, was der Körper macht und was die Figur denkt. Dann fühlen die Leser mit.'),el('p',{},'Welches Gefühl passt zu den Körperzeichen?'));
+  const G=['Angst','Freude','Wut','Nervosität','Peinlichkeit','Erleichterung'];
+  res.gefuehle=await selectCheck(body,mixed([['Mein Herz klopfte wie wild. Meine Hände zitterten.','Angst'],['Ich sprang in die Luft und jubelte.','Freude'],['Ich ballte die Fäuste und stampfte mit dem Fuß.','Wut'],['Mein Bauch kribbelte und ich kaute auf meiner Lippe.','Nervosität'],['Mein Gesicht wurde knallrot. Am liebsten wäre ich im Boden versunken.','Peinlichkeit'],['Ich atmete tief aus. Puh, Glück gehabt!','Erleichterung']],v=>v).map(([t,c])=>({label:t,correct:c})),G);
+  await click(footBtn('Weiter zum Satz-Upgrade'));
+  body=openSheet(E,'3. Satz-Upgrade');
+  let up=0;
+  if(await mcq(body,'Welcher Satz zeigt das Gefühl besser?',['Meine Knie wurden weich. „Bloß nicht runterschauen“, dachte ich.','Ich hatte Angst auf dem Sprungturm.','Der Sprungturm war hoch.'],0,'Körper + Gedanke: So fühlen die Leser mit.'))up++;
+  if(await mcq(body,'Welcher Satz nutzt die Sinne?',['Es roch nach Popcorn, und die Achterbahn ratterte über unseren Köpfen.','Wir waren auf der Kirmes.','Die Kirmes war schön.'],0,'Riechen und hören machen die Szene lebendig.'))up++;
+  if(await mcq(body,'Welcher Satz verrät, was die Figur denkt?',['„Hoffentlich merkt das keiner“, dachte Emre.','Emre war das peinlich.','Emre ging nach Hause.'],0,'Gedanken in Anführungszeichen: die innere Stimme.'))up++;
+  res.upgrade=up;
+  await click(footBtn('Weiter zur Zeitlupe'));
+  body=openSheet(E,'4. Die „und dann“-Falle');
+  body.append(el('p',{},'Diese Geschichte klingt langweilig, weil jeder Satz mit „Und dann“ anfängt. Wähle für jeden Satz einen anderen Satzanfang.'));
+  const ST=['Plötzlich','Kurz darauf','In diesem Moment','Zuerst','Schließlich','Und dann'];
+  const SS=['ich in die Schule kam, merkte ich, dass mein Rucksack offen war.','suchte ich mein Handy in allen Taschen.','wurde mir eiskalt: Es war weg!','rannte ich zurück zur Bushaltestelle.'];
+  const sels=SS.map((s,i)=>{const sel=el('select',{id:'st'+i,'aria-label':'Satzanfang '+(i+1)},el('option',{value:''},'Satzanfang …'),ST.map(o=>el('option',{value:o},o)));body.append(el('div',{class:'card match-row'},sel,el('p',{},(i===0?'Als ':'')+'… '+s)));return sel});
+  const fb3=el('div');body.append(fb3);const chk3=footBtn('Prüfen');let first3=null;
+  while(true){await click(chk3);const v=sels.map(s=>s.value);const bad=v.filter(x=>!x||x==='Und dann').length;const dup=v.filter(x=>x).length-new Set(v.filter(x=>x)).size;const ok=!bad&&!dup;if(first3===null)first3=ok?1:0;
+    if(ok){sfx.good();fb3.className='feedback good';fb3.textContent='Super! Mit verschiedenen Satzanfängen klingt die Geschichte viel spannender.';sels.forEach(s=>s.disabled=true);break}
+    sfx.bad();fb3.className='feedback bad';fb3.textContent=bad?'Wähle bei jedem Satz einen Anfang, aber nie „Und dann“.':'Benutze jeden Satzanfang nur einmal.'}
+  chk3.remove();res.satzanfang=first3;
+  await click(footBtn('Weiter zu den Verben'));
+  body=openSheet(E,'5. Treffende Verben statt „sagte“ und „ging“');
+  res.verben=await selectCheck(body,[{label:'„Psst, leise!“, ___ Aylin.',correct:'flüsterte'},{label:'„Hilfe, ein Hund!“, ___ Lina.',correct:'schrie'},{label:'„Ä-ä-ähm, ich war das nicht“, ___ Ben.',correct:'stotterte'},{label:'Ganz leise ___ Lina durch das Loch in der Hecke.',correct:'schlich'},{label:'Der Hund ___ mit großen Sprüngen auf sie zu.',correct:'rannte'}],['flüsterte','schrie','stotterte','schlich','rannte']);
+  await click(footBtn('Zum Quiz'));
+  const quiz=await runQuiz(3,E,'Quiz: Spannend erzählen',[
+    {q:'Was bedeutet „Zeitlupe“ beim Erzählen?',o:['Den Höhepunkt ganz langsam und genau erzählen','Die Geschichte möglichst kurz machen','Die Uhrzeit nennen'],e:'Am Höhepunkt erzählst du Sekunde für Sekunde.'},
+    {q:'Wie zeigst du ein Gefühl am besten?',o:['Mit Körperzeichen und Gedanken','Mit dem Satz „Ich hatte ein Gefühl.“','Gar nicht'],e:'Zeigen statt nur sagen!'},
+    {q:'Welcher Satzanfang erzeugt Spannung?',o:['Plötzlich','Und dann','Danach dann'],e:'„Plötzlich“ kündigt eine Überraschung an.'},
+    {q:'Welche Sinne kannst du nutzen?',o:['Hören, sehen, riechen, fühlen, schmecken','Nur sehen','Nur hören'],e:'Je mehr Sinne, desto lebendiger.'},
+    {q:'Welches Verb passt besser als „ging“ für jemanden, der Angst hat und leise sein will?',o:['schlich','stürmte','hüpfte'],e:'„schleichen“ zeigt: leise und vorsichtig.'}]);
+  const txt=await freeAnswer(E,'Meine Zeitlupe','Mach aus dem Satz „Ich hatte Angst vor dem Hund.“ einen Höhepunkt in Zeitlupe. Schreibe mindestens vier Sätze mit Körper, Gedanken und Sinnen.',['Was hörst und siehst du?','Was macht dein Körper?','Was denkst du?'],['Plötzlich hörte ich','Mein Herz','„Bitte nicht“, dachte ich','In diesem Moment'],150);
+  S.quests[3]={...res,quiz,text:txt,date:today()};
+  addBadge('maske');S.q=4;save();
+  await rewardSheet(E,'Quest geschafft: Gefühlsmaske',ICON.mask,'Frau Waters ist begeistert: „Bei deiner Zeitlupe habe ich richtig mitgezittert!“ Du bekommst die Gefühlsmaske. Jetzt ab in die Schulbücherei: Bruno braucht dich.');
+  refreshHud();
+}
+
+/* ---------- Quest 4: wörtliche Rede ---------- */
+async function quest4(){
+  const E=QUESTS[4].eyebrow;const res={};
+  let body=openSheet(E,'1. Brunos Regelkarten');
+  body.append(el('div',{class:'grid2'},
+    el('div',{class:'card'},el('p',{style:'font-weight:700'},'Begleitsatz vorn'),el('p',{},'Aylin rief: „Den hältst du nie!“'),el('p',{class:'small'},'Doppelpunkt, dann unten „ und oben “.')),
+    el('div',{class:'card'},el('p',{style:'font-weight:700'},'Begleitsatz hinten'),el('p',{},'„Den hältst du nie!“, rief Aylin.'),el('p',{class:'small'},'Nach dem “ kommt ein Komma. Ein Punkt in der Rede fällt weg: „Ich komme“, sagte Lina.')),
+    el('div',{class:'card'},el('p',{style:'font-weight:700'},'Profi: Begleitsatz eingeschoben'),el('p',{},'„Den hältst du“, rief Aylin, „nie im Leben!“'),el('p',{class:'small'},'Der Begleitsatz steht in der Mitte, mit Kommas.'))));
+  body.append(el('div',{class:'note'},'Merke: Unten anfangen „ und oben aufhören “.'));
+  await click(footBtn('Los geht’s'));
+  body=openSheet(E,'2. Wo steht der Begleitsatz?');
+  const pos=['vorn','hinten','eingeschoben'];
+  res.position=await selectCheck(body,mixed([['Mia fragte: „Kommst du mit ins Freibad?“','vorn'],['„Nein, ich habe Training“, antwortete Ben.','hinten'],['„Pass auf“, flüsterte Emre, „hinter dir ist der Hausmeister!“','eingeschoben'],['„Wo ist mein Handy?“, jammerte Lea.','hinten'],['Bruno seufzte: „Wo sind nur meine Redezeichen?“','vorn']],v=>v).map(([t,c])=>({label:t,correct:c})),pos);
+  await click(footBtn('Weiter zur Reparatur'));
+  body=openSheet(E,'3. Brunos kaputte Sätze');
+  body.append(el('p',{},'Welcher Satz ist richtig geschrieben?'));
+  let rp=0;
+  if(await mcq(body,'1. Lina rief …',['Lina rief: „Hilfe!“','Lina rief „Hilfe!“','Lina rief: Hilfe!'],0,'Doppelpunkt nach dem Begleitsatz, dann die Rede in Anführungszeichen.'))rp++;
+  if(await mcq(body,'2. … sagte Aylin.',['„Ich komme gleich“, sagte Aylin.','„Ich komme gleich.“ sagte Aylin.','„Ich komme gleich“ sagte Aylin.'],0,'Der Punkt fällt weg, nach dem “ kommt ein Komma.'))rp++;
+  if(await mcq(body,'3. … fragte Herr Meyer.',['„Wer hat meinen Schal?“, fragte Herr Meyer.','„Wer hat meinen Schal“, fragte Herr Meyer?','„Wer hat meinen Schal?“ fragte Herr Meyer.'],0,'Das Fragezeichen bleibt in der Rede, danach Komma.'))rp++;
+  if(await mcq(body,'4. Profi: eingeschoben',['„Komm“, flüsterte Sofia, „wir schauen nach.“','„Komm, flüsterte Sofia, wir schauen nach.“','„Komm“ flüsterte Sofia „wir schauen nach.“'],0,'Beide Redeteile bekommen eigene Anführungszeichen, der Begleitsatz steht zwischen Kommas.'))rp++;
+  res.reparatur=rp;
+  await click(footBtn('Zum Quiz'));
+  const quiz=await runQuiz(4,E,'Quiz: Wörtliche Rede',[
+    {q:'Was ist wörtliche Rede?',o:['Das, was eine Figur genau sagt','Ein Wort aus dem Wörterbuch','Die Überschrift einer Geschichte'],e:'Wörtliche Rede gibt genau wieder, was jemand sagt.'},
+    {q:'Wie beginnen die Anführungszeichen?',o:['Unten „','Oben “','Gar nicht'],e:'Unten anfangen, oben aufhören.'},
+    {q:'Was steht nach einem vorangestellten Begleitsatz?',o:['Ein Doppelpunkt','Ein Komma','Ein Punkt'],e:'Lina rief: „…“'},
+    {q:'Warum macht wörtliche Rede eine Geschichte lebendig?',o:['Man hört die Figuren direkt sprechen','Weil sie die Geschichte länger macht','Weil man dann keine Satzzeichen braucht'],e:'Wie im Film: Die Figuren sprechen selbst.'},
+    {q:'Welches Verb kann „sagte“ ersetzen?',o:['flüsterte','schlief','aß'],e:'Auch: rief, schrie, murmelte, stotterte, fragte …'}]);
+  const txt=await freeAnswer(E,'Mein Gespräch mit Bruno','Schreibe ein kurzes Gespräch zwischen dir und Bruno. Benutze mindestens drei Sätze mit wörtlicher Rede und unterschiedliche Begleitsätze. Anführungszeichen: „ und “ (oder einfach ").',['Was fragst du Bruno?','Was antwortet er?','Wie sprechen die beiden (flüstern, rufen …)?'],['Ich fragte: „','„','“, antwortete Bruno.','Bruno kicherte: „'],120);
+  S.quests[4]={...res,quiz,text:txt,date:today()};
+  addBadge('blase');S.q=5;save();
+  await rewardSheet(E,'Quest geschafft: Sprechblase',ICON.bubble,'„Hurra“, rief Bruno, „alle Sätze sind repariert!“ Du bekommst die Sprechblase. Frau Waters und Herr Meyer warten auf dem Schulhof auf dich. Es ist Zeit für die Generalprobe!');
+  refreshHud();
+}
+
+/* ---------- Finale: Reizwort-Generalprobe ---------- */
+const REIZ=[['Pausenhof','Ball','Fensterscheibe'],['Handy','Schulbus','Fundbüro'],['Martinsumzug','Laterne','Windstoß'],['Hund','Park','Leine'],['Geburtstag','Torte','Missgeschick'],['Schnee','Schlitten','Hilferuf'],['Kirmes','Achterbahn','Zuckerwatte'],['Freibad','Sprungturm','Mut'],['Schule','Schlüssel','Hausmeister'],['Zoo','Pinguin','Gehege'],['Wandertag','Rucksack','Abkürzung'],['Videospiel','Stromausfall','Kerze']];
+async function finale(){
+  await say([
+    ['meyer',`${S.look.name}! Da ist ja unser Erzähltalent! Frau Waters und ich haben gehört, was du alles geschafft hast.`],
+    ['waters','Du kennst jetzt den Aufbau, das Präteritum, Gefühle und Zeitlupe und die wörtliche Rede. Das sind alle Werkzeuge für die Klassenarbeit.'],
+    ['meyer','Jetzt kommt die Generalprobe, genau wie in der Klassenarbeit: Reizwörter ziehen, Schreibplan machen, schreiben. Anpfiff!']]);
+  closeDialog();
+  const E='Finale';const res={};
+  let body=openSheet(E,'1. Der Reizwort-Automat');
+  body.append(el('p',{},'Drück auf „Drehen“. Wenn dir die Reizwörter nicht gefallen, darfst du noch zweimal drehen.'));
+  const reel=el('div',{class:'text-card',style:'font-size:1.4rem;text-align:center;font-family:var(--font-display);min-height:2.4em'},'? – ? – ?');body.append(reel);
+  let cur=null,spins=0;const spin=footBtn('Drehen','btn ghost');const take=footBtn('Diese Reizwörter nehmen');take.disabled=true;
+  spin.addEventListener('click',async()=>{if(spins>=3)return;spins++;spin.disabled=true;for(let k=0;k<12;k++){cur=REIZ[Math.floor(Math.random()*REIZ.length)];reel.textContent=cur.join(' – ');tone(400+k*40,.05,'triangle',.04);await sleep(60+k*12)}sfx.good();take.disabled=false;spin.disabled=spins>=3;spin.textContent=spins>=3?'Keine Drehung mehr':`Nochmal drehen (${3-spins})`});
+  await click(take);res.reiz=cur.slice();
+  body=openSheet(E,'2. Mein Schreibplan');
+  body.append(el('div',{class:'note'},el('b',{},'Deine Reizwörter: '),res.reiz.join(' – '),'. Alle drei müssen wichtig für die Handlung sein.'));
+  const F=[['titel','Überschrift (macht neugierig, verrät nicht das Ende)'],['einl','Einleitung: Wer? Wo? Wann? Was?'],['haupt','Hauptteil: Wie steigt die Spannung? (2 bis 3 Schritte)'],['hoehe','Höhepunkt: Was ist der spannendste Moment?'],['schluss','Schluss: Wie löst sich die Spannung?']];
+  const inp={};F.forEach(([k,l])=>{inp[k]=el('input',{type:'text',id:'plan-'+k,placeholder:'Stichworte'});body.append(el('div',{class:'field'},el('label',{for:'plan-'+k,style:'font-weight:700'},l),inp[k]))});
+  const cntP=el('div',{class:'counter'});body.append(cntP);const svP=footBtn('Plan fertig');
+  const vP=()=>{const ok=F.every(([k])=>inp[k].value.trim().length>=(k==='titel'?3:10));svP.disabled=!ok;cntP.textContent=ok?'Guter Plan!':'Fülle jedes Feld mit Stichworten aus (Überschrift kurz, sonst mindestens 10 Zeichen).'};
+  F.forEach(([k])=>inp[k].addEventListener('input',vP));vP();await click(svP);
+  res.plan=Object.fromEntries(F.map(([k])=>[k,inp[k].value.trim()]));
+  body=openSheet(E,'3. Schreiben: Einleitung und Höhepunkt');
+  body.append(el('p',{},'Schreibe jetzt nach deinem Plan die Einleitung und den Höhepunkt in Zeitlupe. Wenn du magst, schreibst du gleich die ganze Geschichte.'),el('div',{class:'note small'},`Dein Plan: ${res.plan.einl} → ${res.plan.haupt} → ${res.plan.hoehe} → ${res.plan.schluss}`));
+  const ta=el('textarea',{id:'gp-text',style:'min-height:240px',placeholder:'Überschrift, dann deine Einleitung … und dein Höhepunkt in Zeitlupe …'});ta.value=res.plan.titel+'\n\n';
+  const cntT=el('div',{class:'counter'});body.append(ta,cntT);const svT=footBtn('Weiter zur Checkliste');
+  const vT=()=>{const n=ta.value.trim().length;svT.disabled=n<300;cntT.textContent=n<300?`Noch ${300-n} Zeichen.`:'Stark! Du darfst gern weiterschreiben.'};ta.addEventListener('input',vT);vT();await click(svT);res.text=ta.value.trim();
+  body=openSheet(E,'4. Meine Checkliste');
+  body.append(el('p',{},'Lies deinen Text noch einmal genau. Kreuze ehrlich an, was du schon geschafft hast. So weißt du, worauf du in der Klassenarbeit achten musst.'));
+  const CK=['Meine Überschrift macht neugierig.','Die Einleitung beantwortet wer, wo, wann, was.','Alle Reizwörter sind wichtig für die Handlung.','Ich habe den Höhepunkt in Zeitlupe erzählt.','Ich zeige Gefühle und Gedanken.','Ich benutze Sinneseindrücke.','Ich habe wörtliche Rede mit Redezeichen.','Alle Verben stehen im Präteritum.','Meine Satzanfänge sind verschieden.'];
+  const cl=el('div',{class:'check-list'});const boxes=CK.map((c,i)=>{const cb=el('input',{type:'checkbox',id:'ck'+i});cl.append(el('label',{for:'ck'+i},cb,c));return cb});body.append(cl);
+  const ziel=el('input',{type:'text',id:'gp-ziel',placeholder:'z. B. Ich achte auf das Präteritum.'});body.append(el('div',{class:'field'},el('label',{for:'gp-ziel',style:'font-weight:700'},'Darauf achte ich in der Klassenarbeit besonders:'),ziel));
+  const svC=footBtn('Generalprobe abschließen');const vC=()=>{svC.disabled=ziel.value.trim().length<10};ziel.addEventListener('input',vC);vC();await click(svC);
+  res.check=CK.filter((c,i)=>boxes[i].checked);res.offen=CK.filter((c,i)=>!boxes[i].checked);res.ziel=ziel.value.trim();res.date=today();
+  S.final=res;S.q=6;S.finishDate=today();save();refreshHud();
+  burst();
+  await rewardSheet('Finale','Erzählhelden-Diplom',ICON.star,`Herzlichen Glückwunsch, ${S.look.name}! Du bist offiziell Erzählheldin oder Erzählheld der 5c. Speichere jetzt dein Logbuch als PDF und klebe es in dein Erzählheft. Viel Erfolg bei der Klassenarbeit!`);
+}
+function burst(){for(let i=0;i<80;i++)particles.push({x:P.x,y:P.y-40,vx:(Math.random()-.5)*300,vy:-100-Math.random()*200,life:2+Math.random(),c:['#f4b53f','#d7263d','#fff','#53b86a','#7fc8f8'][i%5],r:3+Math.random()*3,ph:0})}
+
+/* ================= logbook ================= */
+function portraitURL(){const c=makeCanvas(220,220),x=c.getContext('2d');const g=x.createRadialGradient(110,80,10,110,110,140);g.addColorStop(0,'#3a5a92');g.addColorStop(1,'#16213a');x.fillStyle=g;x.fillRect(0,0,220,220);drawChar(x,110,300,S.look,'down',0,false,4);return c.toDataURL('image/png')}
+function lbEntry(title,meta,content){return el('section',{class:'lb-entry'},el('h3',{},title),el('div',{class:'lb-meta'},meta),content)}
+function kv(pairs){const d=el('dl',{class:'lb-kv'});pairs.forEach(([k,v])=>{if(v==null||v==='')return;d.append(el('dt',{},k),el('dd',{},String(v)))});return d}
+function buildLogbook(forPrint){
+  const root=el('div',{class:'logbook-content',style:'display:flex;flex-direction:column;gap:14px'});
+  root.append(el('div',{class:'lb-cover'},el('img',{src:portraitURL(),alt:'Spielfigur'}),el('div',{},forPrint?el('h1',{},'Erzählhelden-Logbuch'):null,el('div',{style:'font-family:var(--font-display);font-size:1.5rem;color:#1d2a4a'},S.look.name),el('div',{class:'lb-meta'},'Klasse 5c · Klassenlehrerin Frau Waters · Deutsch bei Herrn Meyer'),el('div',{class:'lb-meta'},'Philipp Freiherr von Boeselager Realschule plus Ahrweiler'),el('div',{class:'lb-meta'},`Begonnen am ${S.started}${S.finishDate?' · Abgeschlossen am '+S.finishDate:''}`),el('div',{class:'lb-meta'},`Abzeichen: ${S.badges.length?BADGES.filter(b=>S.badges.includes(b[0])).map(b=>b[1]).join(', '):'noch keine'}`))));
+  const Q=S.quests;const locked=t=>el('p',{class:'lb-locked'},t);
+  const quizLine=q=>q&&q.quiz?`${q.quiz.score} von ${q.quiz.max} Punkten`:'';
+  const ent=(n,title,meta,pairs,label)=>{const q=Q[n];root.append(lbEntry(`Quest ${n}: ${title}`,meta+(q?' · erledigt am '+q.date:''),q?el('div',{style:'display:flex;flex-direction:column;gap:6px'},kv([...pairs(q),['Quiz',quizLine(q)]]),el('b',{},label),el('div',{class:'lb-answer'},q.text)):locked('Noch nicht gespielt.')))};
+  ent(1,'Das Geschichten-Puzzle','Aufbau einer Erzählung',q=>[['Puzzle',`${q.puzzle} von 7 beim ersten Versuch`],['Spannungskurve',`${q.kurve} von 7 beim ersten Versuch`],['Einleitung',`${q.einleitung} von 3`]],'Meine Einleitung');
+  ent(2,'Herr Meyers Zeitmaschine','Präteritum',q=>[['Fanclub-Bericht',`${q.bericht} von 8 Verben beim ersten Versuch`],['Zeitmaschine',`${q.speed} von ${q.speedMax} Verben`],['Ausnahme wörtliche Rede',q.ausnahme?'gewusst':'gelernt']],'Mein Wochenende im Präteritum');
+  ent(3,'Das Gefühle-Studio','Gefühle, Zeitlupe, treffende Wörter',q=>[['Geräusche-Studio',`${q.geraeusche} von 5 erkannt`],['Mein Geräusch-Satz',q.geraeuschSatz],['Gefühle erkannt',`${q.gefuehle} von 6 beim ersten Versuch`],['Satz-Upgrade',`${q.upgrade} von 3`],['Satzanfänge',q.satzanfang?'beim ersten Versuch':'mit zweitem Versuch'],['Treffende Verben',`${q.verben} von 5 beim ersten Versuch`]],'Meine Zeitlupe');
+  ent(4,'Brunos Sprechblasen','Wörtliche Rede',q=>[['Begleitsatz erkannt',`${q.position} von 5 beim ersten Versuch`],['Sätze repariert',`${q.reparatur} von 4`]],'Mein Gespräch mit Bruno');
+  {const v=Q.verb;root.append(lbEntry('Nebenquest: Lukas’ Verb-Tresor','Unregelmäßige Verben im Präteritum'+(v?' · erledigt am '+v.date:''),v?el('div',{style:'display:flex;flex-direction:column;gap:6px'},kv([['Verb-Memory',`${v.memory} Züge (Minimum 6): ${v.verben.join(', ')}`],['Fehlerjagd',`${v.jagd} von 7 beim ersten Versuch`],['Quiz',quizLine(v)],['Vorgegebene Verben',v.vorgabe.join(', ')]]),el('b',{},'Meine Pech-Geschichte'),el('div',{class:'lb-answer'},v.text)):locked(S.q>=3?'Noch nicht gespielt. Lukas wartet auf dem Schulhof.':'Wird nach Quest 2 freigeschaltet.')))}
+  const f=S.final;
+  root.append(lbEntry('Finale: Reizwort-Generalprobe','wie in der Klassenarbeit'+(f?' · erledigt am '+f.date:''),f?el('div',{style:'display:flex;flex-direction:column;gap:6px'},kv([['Reizwörter',f.reiz.join(' – ')],['Überschrift',f.plan.titel],['Plan: Einleitung',f.plan.einl],['Plan: Hauptteil',f.plan.haupt],['Plan: Höhepunkt',f.plan.hoehe],['Plan: Schluss',f.plan.schluss]]),el('b',{},'Mein Text'),el('div',{class:'lb-answer',style:'white-space:pre-wrap'},f.text),kv([['Das kann ich schon',f.check.join(' · ')||'–'],['Daran arbeite ich noch',f.offen.join(' · ')||'–'],['Mein Ziel für die Klassenarbeit',f.ziel]])):locked('Noch nicht gespielt.')));
+  if(S.funkenOn)root.append(lbEntry('Nebenquest: Wortfunken','Gesammelt für Herrn Lösch'+(S.funkenDone?' · sortiert am '+S.funkenDone.date:''),kv(['Satzanfang','treffendes Verb','Gefühl / Körper'].map(k=>[k,FUNKEN.filter(f=>f.k===k&&(S.funken||{})[f.id]).map(f=>f.w).join(' · ')||'–']))));
+  if(S.q>=6)root.append(lbEntry('Erzählhelden-Diplom','Verliehen von Frau Waters und Herrn Meyer',el('p',{style:'font-size:1.05rem'},`Hiermit wird ${S.look.name} aus der Klasse 5c zur Erzählheldin bzw. zum Erzählhelden der Boeselager Realschule plus ernannt. Herzlichen Glückwunsch!`)));
+  if(forPrint)root.append(el('div',{class:'sign'},el('div',{},'Gesehen (Eltern), Datum'),el('div',{},'Gesehen (Lehrkraft), Datum')));
+  return root;
+}
+function logbookText(){
+  const L=[];const q=S.quests;L.push(`ERZÄHLHELDEN-LOGBUCH von ${S.look.name}, Klasse 5c`,'');
+  const T={1:'Das Geschichten-Puzzle',2:'Herr Meyers Zeitmaschine',3:'Das Gefühle-Studio',4:'Brunos Sprechblasen'};
+  [1,2,3,4].forEach(n=>{if(q[n])L.push(`Quest ${n}: ${T[n]}`,`Quiz: ${q[n].quiz.score}/${q[n].quiz.max}`,q[n].text,'')});
+  if(q.verb)L.push('Nebenquest: Lukas’ Verb-Tresor',`Quiz: ${q.verb.quiz.score}/${q.verb.quiz.max}`,q.verb.text,'');
+  if(S.final){const f=S.final;L.push('Finale: Reizwort-Generalprobe',`Reizwörter: ${f.reiz.join(' – ')}`,`Plan: ${f.plan.einl} | ${f.plan.haupt} | ${f.plan.hoehe} | ${f.plan.schluss}`,f.text,`Mein Ziel: ${f.ziel}`,'')}
+  return L.join('\n');
+}
+
+let embedded=true;try{embedded=window.self!==window.top}catch(e){embedded=true}
+function openLogbook(){
+  const body=openSheet('Erzählhelden-Logbuch',`Das Logbuch von ${S.look.name}`);$('#sheetWrap').classList.add('logbook');
+  body.append(buildLogbook(false));
+  if(embedded)body.append(el('div',{class:'note noprint'},'Zum Speichern als PDF: Öffne die Spieldatei direkt in deinem Browser (nicht in einer Vorschau), dann klappt der Knopf „Als PDF speichern“. Du kannst auch Strg + P (am Mac: Cmd + P) drücken und „Als PDF speichern“ wählen.'));
+  const copy=footBtn('Text kopieren','btn ghost');copy.addEventListener('click',()=>{const t=logbookText();const done=()=>toast('Text kopiert');try{navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t))}catch(e){fallbackCopy(t)}});
+  const pr=footBtn('Als PDF speichern');pr.addEventListener('click',()=>{fillPrint();try{window.print()}catch(e){}});
+  const cl=footBtn('Zurück ins Spiel','btn ghost');cl.addEventListener('click',()=>{$('#sheetWrap').classList.remove('logbook');closeSheet()});
+}
+function fallbackCopy(t){const body=$('#shBody');const ta=el('textarea',{readonly:true,style:'min-height:160px'});ta.value=t;body.append(el('p',{class:'small',style:'color:#7a6a49'},'Kopieren hat nicht geklappt. Markiere den Text unten und kopiere ihn selbst:'),ta);ta.select()}
+function fillPrint(){const pr=$('#print-root');pr.innerHTML='';pr.append(buildLogbook(true))}
+window.addEventListener('beforeprint',()=>{if(S.look)fillPrint()});
+$('#btnBook').addEventListener('click',()=>{if(sheetOpen||dialogOpen||busy)return;openLogbook()});
+$('#btnSound').addEventListener('click',()=>{S.muted=!S.muted;$('#btnSound').textContent=S.muted?'♪̸':'♪';$('#btnSound').setAttribute('aria-pressed',S.muted?'true':'false');save()});
+
+/* ================= avatar creator ================= */
+let draft={name:'',skin:SKINS[1],hair:'kurz',hairColor:HAIRCOLORS[1],shirt:SHIRTS[3],pants:PANTS[0],acc:'none'};
+const prev=$('#preview'),prc=prev.getContext('2d');
+function swatches(id,list,key){const c=$('#'+id);c.innerHTML='';list.forEach(v=>{const b=el('button',{type:'button',class:'swatch',style:`background:${v}`,'aria-label':v,'aria-pressed':draft[key]===v?'true':'false'});b.addEventListener('click',()=>{draft[key]=v;swatches(id,list,key);sfx.blip()});c.append(b)})}
+function chips(id,list,key){const c=$('#'+id);c.innerHTML='';list.forEach(([v,l])=>{const b=el('button',{type:'button',class:'chip','aria-pressed':draft[key]===v?'true':'false'},l);b.addEventListener('click',()=>{draft[key]=v;chips(id,list,key);sfx.blip()});c.append(b)})}
+function buildCreator(){swatches('optSkin',SKINS,'skin');chips('optHair',HAIRS,'hair');swatches('optHairColor',HAIRCOLORS,'hairColor');swatches('optShirt',SHIRTS,'shirt');swatches('optPants',PANTS,'pants');chips('optAcc',ACCS,'acc');$('#nameIn').value=draft.name}
+let creatorOn=false;
+function previewLoop(){if(!creatorOn)return;prc.clearRect(0,0,600,800);const dirs=['down','right','up','left'];const d=dirs[Math.floor(T/1.6)%4];prc.fillStyle='rgba(255,255,255,.06)';prc.beginPath();prc.ellipse(300,640,170,40,0,0,Math.PI*2);prc.fill();drawChar(prc,300,640,draft,d,T,Math.floor(T/1.6)%2===1,7.5);T+=1/60;requestAnimationFrame(previewLoop)}
+$('#nameIn').addEventListener('input',e=>{draft.name=e.target.value;$('#previewName').textContent=draft.name.trim();$('#nameWarn').hidden=true});
+$('#creatorForm').addEventListener('submit',e=>{e.preventDefault();const n=draft.name.trim();if(!n){$('#nameWarn').hidden=false;$('#nameIn').focus();return}draft.name=n;S=fresh();S.look={...draft};creatorOn=false;startGame(true)});
+
+/* ================= boot ================= */
+function startGame(isNew){
+  $('#title').hidden=true;$('#creator').hidden=true;$('#hud').hidden=false;
+  try{document.activeElement&&document.activeElement.blur()}catch(e){}
+  loadScene(S.scene||'campus',S.x||680,S.y||1190);
+  // a save from an older map version can put the player inside a wall: move back to the arrival point
+  if(collide(P.x,P.y)){if(scene.id==='campus'){P.x=680;P.y=1190}else{const d=scene.doors[0];P.x=d.r[0]+d.r[2]/2;P.y=d.r[1]-40}}
+  mode='play';refreshHud();$('#btnSound').textContent=S.muted?'♪̸':'♪';save();
+  if(isNew){setTimeout(()=>{busy=true;say([['you',`Wow, über Nacht hat es geschneit! Der ganze Schulhof ist weiß.`],['you','Frau Waters wollte mit uns etwas Neues anfangen: das Erzählen. Sie wartet im Klassenraum der 5c, Raum C32 im Container C3. Der goldene Pfeil zeigt mir den Weg.'],['you','Und die Sporthalle ist heute offen. Da war ich noch nie drin …']]).then(()=>{closeDialog();busy=false})},400)}
+}
+$('#btnNew').addEventListener('click',()=>{sfx.blip();$('#title').hidden=true;$('#creator').hidden=false;buildCreator();creatorOn=true;previewLoop();setTimeout(()=>$('#nameIn').focus(),50)});
+$('#btnContinue').addEventListener('click',()=>{const s=load();if(s){S=s;startGame(false)}});
+let resetArm=false;$('#btnReset').addEventListener('click',()=>{if(!resetArm){resetArm=true;$('#btnReset').textContent='Wirklich löschen? Nochmal tippen';setTimeout(()=>{resetArm=false;$('#btnReset').textContent='Spielstand löschen'},4000);return}try{localStorage.removeItem(KEY)}catch(e){}S=fresh();$('#btnContinue').hidden=true;$('#resetWrap').hidden=true;$('#btnReset').textContent='Spielstand löschen';toast('Spielstand gelöscht')});
+
+resize();buildCampus();buildKlasse();buildAula();buildBuecherei();buildSporthalle();snowCampus();
+const saved=load();if(saved){$('#btnContinue').hidden=false;$('#resetWrap').hidden=false;$('#btnContinue').textContent=`Weiterspielen als ${saved.look.name}`}
+const oldSave=(()=>{try{const o=JSON.parse(localStorage.getItem(OLDKEY)||'null');return o&&o.look?o:null}catch(e){return null}})();
+if(!saved&&oldSave){$('#btnImport').hidden=false;$('#btnImport').textContent=`Als ${oldSave.look.name} aus Lesehelden weiterspielen`}
+$('#btnImport').addEventListener('click',()=>{sfx.blip();S=fresh();S.look={...oldSave.look};S.imported=true;startGame(true)});
+scene=scenes.campus;cam.x=900;cam.y=650;
+const rebuild=()=>{buildCampus();buildKlasse();buildAula();buildBuecherei();buildSporthalle();snowCampus();if(scene)scene=scenes[scene.id]};
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rebuild);
+requestAnimationFrame(loop);
+window.__game={collide,FUNKEN,drawChar,drawFckLogo,getFanTex,S:()=>S,setS:o=>{S=o},P,talk,interact,loadScene,scenes:()=>scenes,mode:()=>mode,openLogbook,targetOf};
+})();
+</script>
+</body></html>
