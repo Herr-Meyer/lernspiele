@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brüche-Tauziehen</title>
+<meta name="claude:search" content="Ein Klassenspiel zum Brüche-Kürzen: Jungen gegen Mädchen im Tauziehen. Die Lehrkraft zeigt einen Bruch, das schnellere Team mit der richtigen Lösung zieht das Seil einen Schritt zu sich. Gestaltet wie eine grüne Kreidetafel mit großem Bruch in der Mitte, gut für Beamer und Smartboard.">
+<style>
+/* VOICE: lauter, fröhlicher Klassenwettkampf, gut lesbar von der letzten Reihe
+   IDEA: grüne Kreidetafel mit Tauziehen-Seil quer darüber
+   PICTURE: riesiger Kreide-Bruch in der Mitte, darunter das Seil mit Knoten
+   COLOUR and TYPE: Tafelgrün, Kreideweiß, Team-Gold und Team-Koralle; Patrick Hand + Fredoka
+   LAYOUT: Teams links/rechts, Bruch Mitte, Seil unten, Steuerknöpfe darunter */
+:root{color-scheme:light dark;--bg:light-dark(#24563f,#163628);--board:light-dark(#2d6a4e,#1d4432);--chalk:#f4f1e6;--dim:#c9d8cc;--j:#f2b13b;--m:#ff6f7d;--wood:#a8743f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--chalk);font:17px/1.5 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,.hand{font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;font-weight:400}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:14px max(3vw,12px) 24px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(30px,4vw,46px);line-height:1.05}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid #ffffff44;background:#0003;color:var(--chalk);padding:0 10px}
+.opts select option{color:#111}
+</style>
+<div class="wrap">
+<div class="top">
+  <h1><a href="../" style="color:inherit;text-decoration:none" title="Zum Spiele-Menü">Brüche kürzen – Tauziehen</a></h1>
+  <div class="opts">
+    <select id="lvl" aria-label="Schwierigkeit"><option value="1">Leicht</option><option value="2" selected>Mittel</option><option value="3">Schwer</option></select>
+    <select id="mode" aria-label="Aufgabenart"><option value="voll">Vollständig kürzen</option><option value="durch">Kürzen durch Zahl</option><option value="luecke">Lücke füllen</option><option value="mix" selected>Gemischt</option></select>
+    <select id="goal" aria-label="Siegpunkte"><option value="5">Sieg bei 5 (kurz)</option><option value="8">Sieg bei 8</option><option value="10" selected>Sieg bei 10</option><option value="15">Sieg bei 15 (lang)</option></select>
+  </div>
+</div>
+
+<style>
+.arena{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.team{border-radius:22px;padding:16px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:6px;background:#0002;border:3px solid transparent;transition:transform .25s}
+.team.j{border-color:var(--j)}.team.m{border-color:var(--m)}
+.team .n{font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;font-size:clamp(28px,3.4vw,44px);line-height:1}
+.team.j .n{color:var(--j)}.team.m .n{color:var(--m)}
+.team .s{font-size:clamp(44px,6vw,80px);font-weight:700;line-height:1}
+.team .pts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bj{background:var(--j);color:#3a2500;font-weight:700;font-size:20px}
+.bm{background:var(--m);color:#3d0710;font-weight:700;font-size:20px}
+.team.pop{transform:scale(1.06)}
+.board{background:var(--board);border-radius:22px;border:10px solid var(--wood);box-shadow:inset 0 0 60px #0005,0 8px 0 #0003;padding:18px 14px;text-align:center;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.task{font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;font-size:clamp(20px,2.4vw,28px);color:var(--dim)}
+.eq{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,26px);flex-wrap:wrap}
+.fr{display:inline-flex;flex-direction:column;align-items:center;font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;font-size:clamp(64px,10vw,128px);line-height:.95}
+.fr i{font-style:normal}
+.fr b{display:block;width:100%;min-width:1.1em;height:.07em;background:var(--chalk);border-radius:9px;margin:.06em 0}
+.op{font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;font-size:clamp(48px,6vw,80px)}
+.sol{color:#fff6a8}
+.q{font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;font-size:clamp(64px,10vw,128px);opacity:.55}
+.timer{font-size:20px;color:var(--dim);height:28px}
+.timer.hot{color:#ffd0d0}
+.nr{font-size:15px;color:var(--dim);opacity:.8}
+@media(max-width:760px){.arena{grid-template-columns:1fr 1fr}.board{grid-column:1/-1;grid-row:1}}
+</style>
+<div class="arena">
+  <div class="team j" id="tj"><div class="n">Jungen</div><div class="s" id="sj">0</div><div class="pts"><button class="bj" id="pj">Punkt Jungen (J)</button></div></div>
+  <div class="board" aria-live="polite">
+    <div class="task" id="task">Drücke „Start“</div>
+    <div class="eq" id="eq"><span class="q">?</span></div>
+    <div class="timer" id="timer"></div>
+    <div class="nr" id="nr"></div>
+  </div>
+  <div class="team m" id="tm"><div class="n">Mädchen</div><div class="s" id="sm">0</div><div class="pts"><button class="bm" id="pm">Punkt Mädchen (M)</button></div></div>
+</div>
+
+<style>
+.ropebox{margin-top:18px;position:relative;height:90px}
+.track{position:absolute;left:4%;right:4%;top:50%;height:0}
+.rope{position:absolute;left:0;right:0;top:-6px;height:12px;border-radius:8px;background:repeating-linear-gradient(115deg,#d8b57a 0 10px,#b88d4f 10px 20px);box-shadow:0 4px 0 #0003}
+.mark{position:absolute;top:-34px;width:3px;height:68px;background:#ffffff55;transform:translateX(-50%)}
+.mid{background:#fff;width:5px}
+.endj,.endm{position:absolute;top:-30px;font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;font-size:26px}
+.endj{left:-2%;color:var(--j);transform:translateX(-100%)}.endm{right:-2%;color:var(--m);transform:translateX(100%)}
+.knot{position:absolute;top:-22px;width:44px;height:44px;border-radius:50%;background:#c0392b;border:4px solid #fff;transform:translateX(-50%);transition:left .5s cubic-bezier(.3,1.6,.5,1);box-shadow:0 4px 0 #0004}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.bp{background:var(--chalk);color:#163628;font-weight:700;font-size:20px;min-width:170px}
+.bs{background:#0003;color:var(--chalk);border:2px solid #ffffff44}
+.hint{text-align:center;color:var(--dim);font-size:14px;margin-top:8px}
+</style>
+<div class="ropebox"><div class="track" id="track"><div class="rope"></div><span class="endj">J</span><span class="endm">M</span><div class="knot" id="knot"></div></div></div>
+<div class="ctrl">
+  <button class="bp" id="go">Start</button>
+  <button class="bs" id="none">Keiner richtig</button>
+  <button class="bs" id="undo">Rückgängig</button>
+  <button class="bs" id="reset">Neues Spiel</button>
+  <button class="bs" id="teach">Lehrer-Ansicht (Handy)</button>
+</div>
+<p class="hint">Tasten: Leertaste = Lösung zeigen / nächste Aufgabe · J = Punkt Jungen · M = Punkt Mädchen · Z = rückgängig</p>
+</div>
+
+<style>
+.win{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:5;padding:20px}
+.win.on{display:flex}
+.card{background:var(--board);border:10px solid var(--wood);border-radius:24px;padding:30px 40px;text-align:center;max-width:560px}
+.card h2{font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;font-weight:400;font-size:clamp(40px,7vw,72px);margin:0;line-height:1.05}
+.card p{font-size:20px;margin:10px 0 20px}
+</style>
+<style>
+.lv{position:fixed;inset:0;background:var(--bg);z-index:6;display:none;overflow-y:auto;padding:16px max(4vw,14px) 40px}
+.lv.on{display:block}
+.lv .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.lv input,.lv select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid #ffffff44;background:#0003;color:var(--chalk);padding:0 10px}
+.lv input{width:7em}.lv select option{color:#111}
+.lv ol{list-style:none;padding:0;margin:0;max-width:640px}
+.lv li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:9px 0;border-bottom:1px solid #ffffff22;font-size:19px}
+.lv li span{width:2.2em;color:var(--dim)}.lv li small{color:var(--dim);font-size:14px}
+.lv li b{margin-left:auto;color:#fff6a8;white-space:nowrap}
+</style>
+<div class="lv" id="lv">
+  <div class="row"><h1 style="font-size:32px;margin:0">Lösungen</h1><button class="bs" id="lclose" style="margin-left:auto">Schließen</button></div>
+  <p style="margin:0;color:var(--dim)">Code und Einstellungen wie am Beamer wählen. Die Nummer entspricht „Aufgabe X“ auf der Tafel.</p>
+  <div class="row">
+    <label>Code <input id="lc" inputmode="numeric" maxlength="3" placeholder="z. B. 482"></label>
+    <select id="ll" aria-label="Schwierigkeit"><option value="1">Leicht</option><option value="2">Mittel</option><option value="3">Schwer</option></select>
+    <select id="lm" aria-label="Aufgabenart"><option value="voll">Vollständig kürzen</option><option value="durch">Kürzen durch Zahl</option><option value="luecke">Lücke füllen</option><option value="mix">Gemischt</option></select>
+  </div>
+  <ol id="ll2"></ol>
+</div>
+<div class="win" id="win" role="dialog" aria-modal="true"><div class="card"><h2 id="wt"></h2><p id="wp"></p><button class="bp" id="again">Noch eine Runde</button></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+let rnd=Math.random;
+const R=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const mul=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let code=R(100,999),nr=0;
+const LV={1:{b:[2,10],k:[2,5]},2:{b:[3,12],k:[2,9]},3:{b:[4,16],k:[4,15]}};
+let pos=0,sj=0,sm=0,hist=[],cur=null,shown=false,tick=null,t=0,last='';
+const fr=(z,n,cls='')=>`<span class="fr ${cls}"><i>${z}</i><b></b><i>${n}</i></span>`;
+
+function make(i,c,lv,md){
+  const ms={voll:1,durch:2,luecke:3,mix:4}[md];
+  rnd=mul(c*100003+i*7919+lv*131+ms*17);
+  const L=LV[lv];let m=md;if(m==='mix'){const r=rnd();m=r<.45?'voll':r<.75?'durch':'luecke'}
+  let a,b,k,key;
+  do{b=R(...L.b);a=R(1,b-1);k=R(...L.k)}while(gcd(a,b)!==1);
+  if(m==='voll')return{z:a*k,n:b*k,ra:a,rb:b,t:'Kürze vollständig!'};
+  if(m==='luecke'){const g=rnd()<.5?'z':'n';return{z:a*k,n:b*k,ra:a,rb:b,gap:g,t:'Welche Zahl fehlt?'}}
+  // Kürzen durch einen Teiler von k (nicht unbedingt vollständig)
+  const ds=[];for(let d=2;d<=k;d++)if(k%d===0)ds.push(d);
+  const d=ds[R(0,ds.length-1)];
+  return{z:a*k,n:b*k,ra:a*k/d,rb:b*k/d,t:'Kürze durch '+d+'!'};
+}
+function show(){
+  $('task').textContent=cur.t;
+  $('nr').textContent=`Code ${code} · Aufgabe ${nr}`;
+  let right;
+  if(cur.gap){const q='<span style="opacity:.55">?</span>';
+    right=shown?fr(cur.gap==='z'?`<span class="sol">${cur.ra}</span>`:cur.ra,cur.gap==='n'?`<span class="sol">${cur.rb}</span>`:cur.rb)
+               :fr(cur.gap==='z'?q:cur.ra,cur.gap==='n'?q:cur.rb)}
+  else right=shown?fr(cur.ra,cur.rb,'sol'):'<span class="q">?</span>';
+  $('eq').innerHTML=fr(cur.z,cur.n)+'<span class="op">=</span>'+right;
+  $('go').textContent=shown?'Nächste Aufgabe':'Lösung zeigen';
+}
+function startTimer(){clearInterval(tick);t=0;$('timer').textContent='';$('timer').classList.remove('hot');
+  tick=setInterval(()=>{t++;$('timer').textContent=t+' s';$('timer').classList.toggle('hot',t>=20)},1000)}
+function next(){nr++;cur=make(nr,code,+$('lvl').value,$('mode').value);shown=false;show();startTimer()}
+function reveal(){shown=true;clearInterval(tick);show()}
+function draw(){
+  const g=+$('goal').value;
+  $('knot').style.left=(50-pos*50/g)+'%';
+  $('sj').textContent=sj;$('sm').textContent=sm;
+  let h='';for(let i=-g;i<=g;i++)h+=`<div class="mark ${i===0?'mid':''}" style="left:${50+i*50/g}%"></div>`;
+  $('track').querySelectorAll('.mark').forEach(e=>e.remove());
+  $('track').insertAdjacentHTML('afterbegin',h);
+}
+function point(team){
+  if(!cur||$('win').classList.contains('on'))return;
+  hist.push([pos,sj,sm]);
+  if(team==='j'){pos++;sj++}else{pos--;sm++}
+  const el=$(team==='j'?'tj':'tm');el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),300);
+  draw();
+  const g=+$('goal').value;
+  if(Math.abs(pos)>=g){clearInterval(tick);
+    $('wt').textContent=(pos>0?'Die Jungen':'Die Mädchen')+' gewinnen!';
+    $('wt').style.color=pos>0?'var(--j)':'var(--m)';
+    $('wp').textContent=`Endstand: Jungen ${sj} – Mädchen ${sm}`;
+    $('win').classList.add('on');$('again').focus();return}
+  next();
+}
+function undo(){if(!hist.length)return;[pos,sj,sm]=hist.pop();draw()}
+function reset(){pos=sj=sm=0;hist=[];nr=0;code=Math.floor(Math.random()*900)+100;$('win').classList.remove('on');draw();next()}
+function go(){if(!cur||shown)next();else reveal()}
+
+$('go').onclick=go;$('pj').onclick=()=>point('j');$('pm').onclick=()=>point('m');
+$('none').onclick=()=>{if(cur)next()};$('undo').onclick=undo;$('reset').onclick=reset;$('again').onclick=reset;
+$('goal').onchange=()=>{draw()};$('lvl').onchange=()=>{if(cur){nr--;next()}};$('mode').onchange=()=>{if(cur){nr--;next()}};
+// Lehrer-Ansicht
+function sheet(){
+  const c=+$('lc').value,lv=+$('ll').value,md=$('lm').value;let h='';
+  for(let i=1;i<=60;i++){const t=make(i,c,lv,md);
+    const sol=t.gap?(t.gap==='z'?`? = ${t.ra} (${t.ra}/${t.rb})`:`? = ${t.rb} (${t.ra}/${t.rb})`):`${t.ra}/${t.rb}`;
+    h+=`<li><span>${i}.</span> ${t.z}/${t.n} <small>${t.t}</small> <b>${sol}</b></li>`}
+  $('ll2').innerHTML=c>=100&&c<=999?h:'<li>Bitte den dreistelligen Code vom Beamer eingeben.</li>';
+}
+$('teach').onclick=()=>{$('lv').classList.add('on');$('ll').value=$('lvl').value;$('lm').value=$('mode').value;sheet()};
+$('lclose').onclick=()=>$('lv').classList.remove('on');
+['lc','ll','lm'].forEach(id=>$(id).oninput=sheet);
+if(location.hash==='#lehrer')$('teach').onclick();
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||$('lv').classList.contains('on'))return;
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();if($('win').classList.contains('on'))reset();else go()}
+  else if(k==='j')point('j');else if(k==='m')point('m');else if(k==='z')undo();
+});
+draw();$('nr').textContent='Code '+code;
+}
+</script>
+</body>
+</html>
