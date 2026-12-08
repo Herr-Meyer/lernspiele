@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das vergessene Schularchiv</title>
+<style>
+/* =========================================================
+   Das vergessene Schularchiv – Warm-Up-Escape-Room (Deutsch)
+   Eine Datei, offline nutzbar. Aufgaben stehen unten im
+   <script> im Block "RAEUME".
+   ========================================================= */
+:root{
+  --night:#1f1712; --wood:#3a2a1f; --wood2:#4a3627;
+  --paper:#f3e6c8; --paper2:#e8d6ae; --ink:#33261b; --muted:#7a6650;
+  --brass:#c9a24a; --brass2:#e6c875; --rust:#b5543c; --ok:#5f8f5a; --teal:#4f7c82;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Segoe UI",Verdana,Tahoma,sans-serif;
+  color:var(--paper);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(255,210,130,.20), transparent 55%),
+    radial-gradient(ellipse at 0% 100%, rgba(181,84,60,.18), transparent 50%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 2px, transparent 2px 120px),
+    linear-gradient(180deg,var(--wood),var(--night));
+  min-height:100vh; overflow-x:hidden;
+}
+h1,h2,h3,.serif{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif}
+button{font:inherit;cursor:pointer;border:none}
+#app{max-width:1280px;margin:0 auto;padding:18px 22px 40px}
+.top{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.titel{display:flex;align-items:center;gap:14px;user-select:none}
+.titel h1{margin:0;font-size:clamp(26px,3.4vw,44px);color:var(--brass2);letter-spacing:.5px;
+  text-shadow:0 2px 0 #000a}
+.titel .sub{color:#d8c49c;font-size:clamp(14px,1.3vw,18px)}
+.schluessel{font-size:44px;filter:drop-shadow(0 3px 2px #0008)}
+.btn{background:var(--brass);color:#2b1d10;border-radius:14px;padding:14px 26px;font-weight:700;
+  font-size:clamp(18px,1.8vw,24px);box-shadow:0 4px 0 #7d6226,0 8px 18px #0006;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #7d6226}
+.btn.gross{font-size:clamp(22px,2.4vw,32px);padding:18px 38px}
+.btn.leise{background:#5a4434;color:var(--paper);box-shadow:0 4px 0 #2c2018}
+.btn.gruen{background:#79a873;box-shadow:0 4px 0 #3e6a3a;color:#132211}
+.btn:disabled{opacity:.35;cursor:default}
+.mini{background:transparent;color:#d8c49c;font-size:16px;padding:6px 10px;border-radius:10px}
+.mini:hover{background:#ffffff14}
+
+/* Karte */
+.karte{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:22px}
+@media (max-width:900px){.karte{grid-template-columns:repeat(2,1fr)}}
+.raum{position:relative;border-radius:var(--radius);padding:16px 16px 14px;min-height:190px;
+  background:linear-gradient(180deg,#5a4332,#3e2d21);border:2px solid #6d523c;
+  box-shadow:inset 0 0 0 4px #00000022,0 8px 20px #0007;color:var(--paper)}
+.raum .nr{font-size:14px;color:#cdb58a;letter-spacing:1px;text-transform:uppercase}
+.raum h3{margin:4px 0 2px;font-size:clamp(19px,1.7vw,24px);color:var(--brass2)}
+.raum .thema{font-size:15px;color:#e5d3ad}
+.raum .ico{position:absolute;right:12px;top:10px;font-size:40px}
+.raum.zu{filter:saturate(.3) brightness(.55)}
+.raum.zu .ico::after{content:"🔒";position:absolute;right:-6px;bottom:-8px;font-size:22px}
+.raum.offen{background:linear-gradient(180deg,#53704f,#344a33);border-color:#7fa07a}
+.raum.jetzt{border-color:var(--brass2);box-shadow:0 0 0 3px #e6c87555,0 0 34px #e6c87544,0 8px 20px #0007;
+  animation:puls 2.6s ease-in-out infinite}
+@keyframes puls{50%{box-shadow:0 0 0 5px #e6c87533,0 0 50px #e6c87566,0 8px 20px #0007}}
+.raum .buchst{display:inline-block;margin-top:8px;background:var(--paper);color:var(--ink);font-weight:800;
+  font-family:Georgia,serif;font-size:22px;border-radius:8px;padding:2px 12px;box-shadow:0 3px 0 #0005}
+.ausgang{grid-column:span 2}
+@media (max-width:900px){.ausgang{grid-column:span 2}}
+
+/* Schloss */
+.schloss{display:flex;gap:6px;margin-top:12px}
+.rad{width:40px;text-align:center}
+.rad b{display:block;height:50px;line-height:50px;border-radius:10px;font-size:30px;font-family:Georgia,serif;
+  background:linear-gradient(180deg,#1d1510,#3b2c20 45%,#1d1510);color:#5a4a3a;border:2px solid #7d6226;
+  box-shadow:inset 0 2px 6px #000}
+.rad.voll b{color:var(--brass2);text-shadow:0 0 10px #e6c87588}
+.rad small{display:block;font-size:11px;color:#d8c49c;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.schloss.gross .rad{width:84px}
+.schloss.gross .rad b{height:96px;line-height:96px;font-size:58px;border-radius:14px}
+.schloss.gross .rad small{font-size:15px}
+.panel .rad small{color:var(--muted)}
+.rad.neu b{animation:drehen 1.4s cubic-bezier(.2,.8,.2,1)}
+@keyframes drehen{0%{transform:rotateX(0);color:#5a4a3a}60%{transform:rotateX(1080deg)}100%{transform:rotateX(1440deg)}}
+
+.panel{background:var(--paper);color:var(--ink);border-radius:22px;padding:26px 30px;
+  box-shadow:0 12px 30px #0008,inset 0 0 60px #c9a24a33;position:relative}
+.panel h2{margin:0 0 10px;font-size:clamp(26px,2.6vw,38px);color:#5a3a1f}
+.panel p{font-size:clamp(18px,1.7vw,23px);line-height:1.5;margin:8px 0}
+.mitte{text-align:center}
+.reihe{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:18px}
+.kater{display:flex;gap:14px;align-items:flex-start;margin:16px 0}
+.kater .k{font-size:54px;line-height:1}
+.blase{background:#fffaf0;color:var(--ink);border-radius:16px;padding:12px 18px;font-size:clamp(17px,1.6vw,21px);
+  position:relative;box-shadow:0 4px 10px #0003;border:2px solid #e2cfa5}
+.blase::before{content:"";position:absolute;left:-12px;top:18px;border:7px solid transparent;border-right-color:#e2cfa5}
+.dunkel .blase{background:#fff6e4}
+
+/* Startbereich */
+.start{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin-top:22px;align-items:stretch}
+@media (max-width:900px){.start{grid-template-columns:1fr}}
+.start .panel h2 small{display:block;font-size:.55em;color:var(--muted);font-family:"Segoe UI",Verdana,sans-serif;font-weight:400}
+
+/* Spielerwahl */
+.name-gross{font-family:Georgia,serif;font-size:clamp(46px,7vw,96px);color:#5a3a1f;margin:16px 0;min-height:1.2em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{background:#e8d6ae;color:var(--ink);border-radius:999px;padding:8px 16px;font-size:18px}
+.chip.weg{opacity:.45}
+
+/* Frage */
+.leiste{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;margin:16px 0 14px}
+.wer{font-size:clamp(18px,1.8vw,24px);color:#e9d8b2}
+.wer b{color:var(--brass2)}
+.punkte{display:flex;gap:8px}
+.punkte i{width:22px;height:22px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff44}
+.punkte i.r{background:var(--ok);border-color:#a5d39e}
+.punkte i.f{background:var(--rust);border-color:#e59a86}
+.punkte i.j{outline:3px solid var(--brass2);outline-offset:2px}
+.joker{display:flex;gap:10px;flex-wrap:wrap}
+.jk{background:#5a4434;color:var(--paper);border-radius:14px;padding:10px 16px;font-size:clamp(15px,1.4vw,19px);
+  box-shadow:0 3px 0 #2c2018;display:flex;gap:8px;align-items:center}
+.jk span{font-size:24px}
+.jk:disabled{opacity:.3;text-decoration:line-through;cursor:default}
+.aufgabe{font-size:clamp(20px,2vw,26px);color:var(--muted);margin:0 0 6px}
+.satz{font-family:Georgia,serif;font-size:clamp(30px,3.6vw,50px);line-height:1.35;color:var(--ink);margin:8px 0 6px}
+.satz .luecke{display:inline-block;min-width:2.4em;border-bottom:4px solid var(--brass);text-align:center;color:#2e5a7a}
+.optionen{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.optionen.lang{grid-template-columns:1fr}
+.opt{background:#fffaf0;color:var(--ink);border:3px solid #d9c391;border-radius:16px;padding:18px 20px;
+  font-size:clamp(24px,2.6vw,36px);text-align:left;display:flex;gap:16px;align-items:center;min-height:84px;
+  box-shadow:0 4px 0 #c9b07a;transition:transform .08s, opacity .3s}
+.optionen.lang .opt{font-size:clamp(20px,2.1vw,29px)}
+.opt .bu{flex:none;width:46px;height:46px;border-radius:50%;background:var(--brass);color:#2b1d10;font-weight:800;
+  display:flex;align-items:center;justify-content:center;font-size:22px;font-family:Georgia,serif}
+.opt:active{transform:translateY(3px)}
+.opt.richtig{background:#d9efd3;border-color:var(--ok);box-shadow:0 4px 0 #3e6a3a}
+.opt.falsch{background:#f6d6cc;border-color:var(--rust);box-shadow:0 4px 0 #7a3424}
+.opt.weg{opacity:0;pointer-events:none}
+.opt.blass{opacity:.45}
+.erkl{margin-top:18px;border-radius:14px;padding:14px 18px;font-size:clamp(19px,1.8vw,24px);line-height:1.45;
+  background:#efe0bd;border-left:8px solid var(--brass)}
+.erkl.r{border-left-color:var(--ok)} .erkl.f{border-left-color:var(--rust)}
+.erkl b{color:#5a3a1f}
+.banner{background:var(--teal);color:#fff;border-radius:12px;padding:8px 14px;font-size:18px;display:inline-block;margin-bottom:8px}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;background:#120c08dd;display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.uhr{width:min(60vw,340px);aspect-ratio:1;position:relative}
+.uhr svg{width:100%;height:100%;transform:rotate(-90deg)}
+.uhr .zahl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;
+  font-family:Georgia,serif;color:var(--brass2)}
+.wackeln{animation:wackeln .45s}
+@keyframes wackeln{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.einblenden{animation:ein .5s ease-out}
+@keyframes ein{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.konfetti{position:fixed;top:-20px;width:10px;height:16px;z-index:60;animation:fallen linear forwards;pointer-events:none}
+@keyframes fallen{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* Finale */
+.kacheln{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.kachel{width:84px;height:96px;border-radius:14px;background:#fffaf0;border:3px solid #d9c391;color:var(--ink);
+  font-family:Georgia,serif;font-size:54px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #c9b07a}
+.kachel.leer{background:#00000018;border-style:dashed;box-shadow:none}
+.kachel.benutzt{opacity:.25}
+.urkunde{border:10px double #b08a3a;background:#fbf3df}
+
+/* Lehrkraft-Bereich */
+#lk{position:fixed;inset:0;background:#0009;z-index:80;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px}
+#lk.an{display:flex}
+#lk .panel{max-width:820px;width:100%}
+#lk h3{margin:18px 0 6px;color:#5a3a1f}
+#lk textarea{width:100%;min-height:150px;font-size:17px;border-radius:10px;border:2px solid #d9c391;padding:10px;font-family:inherit}
+#lk .klein{font-size:15px;color:var(--muted)}
+#lk .btn{font-size:16px;padding:9px 14px}
+#lk table{width:100%;border-collapse:collapse;font-size:15px}
+#lk td{border-bottom:1px solid #e2cfa5;padding:4px 6px}
+.ton{position:fixed;right:12px;bottom:10px;z-index:40}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="lk"></div>
+<button class="mini ton" id="ton" title="Ton an/aus">🔊</button>
+
+<script>
+/* =====================================================================
+   RAEUME – sechs Räume, je ein Thema.
+   Kurzformen für Aufgaben:
+     F(satz, falschesWort, [3 andere Wörter aus dem Satz], erklärung)
+         → „Welches Wort ist falsch geschrieben?“
+     A([nomen, 3 andere Wörter], "der/die/das Nomen")
+         → „Welches Wort ist ein Nomen?“ (alles klein angezeigt)
+     L(satz mit ___, richtig, [falsche], erklärung)   → Lücke füllen
+     D(satz mit zwei ___, "dass|das")                  → das oder dass
+     S(wort mit _, "ß"|"ss"|"s", erklärung?)           → s, ss oder ß
+     Z(satz, "Präsens"|"Präteritum"|"Perfekt"|"Futur") → Zeitform erkennen
+     E(satz ohne Schlusszeichen, ".", "?" oder "!")    → Satzschlusszeichen
+     K(satz ohne Komma, richtig, [falsche])            → Wo fehlt das Komma?
+     W(richtiger Satz, [falsche Sätze])                → Welcher Satz ist richtig?
+     V(satz mit ___, richtig, [falsche], regel)        → lange/kurze Vokale
+   ===================================================================== */
+var Q = [];
+function F(s,f,andere,e){return {art:"fehler",auf:"Welches Wort ist falsch geschrieben?",satz:s,ok:f,falsch:andere,e:e}}
+function A(w,mitArtikel){return {art:"wahl",auf:"Welches Wort ist ein Nomen? (Nomen schreibt man groß.)",ok:w[0],falsch:w.slice(1),
+  e:"Man kann einen Artikel davorsetzen: <b>"+mitArtikel+"</b>. Also schreibt man es groß."}}
+function L(s,ok,falsch,e){return {art:"luecke",auf:"Was passt in die Lücke?",satz:s,ok:ok,falsch:falsch,e:e}}
+function D(s,loes){var t=loes.split("|");return {art:"dd",auf:"das oder dass? Was passt in die Lücken?",satz:s,teile:t}}
+function S(w,ok,e){return {art:"s",auf:"Was fehlt: s, ss oder ß?",wort:w,ok:ok,e:e}}
+function Z(s,ok){return {art:"zeit",auf:"Welche Zeitform ist das?",satz:s,ok:ok}}
+function E(s,ok){return {art:"ende",auf:"Welches Zeichen gehört ans Ende?",satz:s,ok:ok}}
+function K(s,ok,falsch){return {art:"komma",auf:"Wo gehört das Komma hin?",satz:s,ok:ok,falsch:falsch}}
+function W(ok,falsch,e){return {art:"satz",auf:"Welcher Satz ist richtig?",ok:ok,falsch:falsch,e:e}}
+function V(s,ok,falsch,regel){return {art:"luecke",auf:"Wie schreibt man das Wort richtig?",satz:s,ok:ok,falsch:falsch,e:REGEL[regel]}}
+
+var REGEL = {
+  kurz:"Nach einem <b>kurzen</b> Vokal hört man nur einen Konsonanten. Man schreibt ihn aber <b>doppelt</b>.",
+  ie:"Das <b>lange i</b> schreibt man fast immer <b>ie</b>.",
+  kurzi:"Das i ist <b>kurz</b>. Danach kommen zwei Konsonanten. Darum schreibt man <b>kein ie</b>.",
+  ss:"Nach einem <b>kurzen</b> Vokal schreibt man <b>ss</b>."
+};
+
+var RAEUME = [
+ {name:"Aktenraum", ico:"🗂️", thema:"Groß- und Kleinschreibung", buchst:"E",
+  fund:"Zwischen zwei Aktenordnern klemmt eine Messingplatte mit dem Buchstaben <b>E</b>.",
+  fragen:[
+  F("Im Praktikum lerne ich viele neue dinge.","dinge",["Praktikum","lerne","neue"],"<b>Dinge</b> ist ein Nomen (die Dinge). Also groß."),
+  F("Mein Chef ist sehr Freundlich zu mir.","Freundlich",["Chef","sehr","mir"],"<b>freundlich</b> ist ein Adjektiv (Wie ist er?). Also klein."),
+  F("Am montag beginnt meine Arbeit um acht Uhr.","montag",["beginnt","Arbeit","acht"],"<b>Montag</b> ist ein Nomen (der Montag). Also groß."),
+  F("Ich Arbeite gern mit Holz.","Arbeite",["Ich","gern","Holz"],"<b>arbeite</b> ist ein Verb (Was tue ich?). Also klein."),
+  F("die Bewerbung liegt auf dem Tisch.","die",["Bewerbung","liegt","Tisch"],"Am <b>Satzanfang</b> schreibt man immer groß: <b>Die</b>."),
+  F("Wir brauchen neue schuhe für die Werkstatt.","schuhe",["brauchen","neue","Werkstatt"],"<b>Schuhe</b> ist ein Nomen (die Schuhe). Also groß."),
+  F("Der Kunde war sehr Zufrieden.","Zufrieden",["Kunde","war","sehr"],"<b>zufrieden</b> ist ein Adjektiv (Wie war er?). Also klein."),
+  F("Meine Schwester macht eine ausbildung als Friseurin.","ausbildung",["Schwester","macht","Friseurin"],"<b>Ausbildung</b> ist ein Nomen (die Ausbildung). Also groß."),
+  F("In der Pause esse ich einen apfel.","apfel",["Pause","esse","einen"],"<b>Apfel</b> ist ein Nomen (der Apfel). Also groß."),
+  F("Herr Meyer schreibt die Aufgaben an die tafel.","tafel",["schreibt","Aufgaben","die"],"<b>Tafel</b> ist ein Nomen (die Tafel). Also groß."),
+  F("Das Wetter ist heute sehr Kalt.","Kalt",["Wetter","heute","sehr"],"<b>kalt</b> ist ein Adjektiv (Wie ist das Wetter?). Also klein."),
+  F("Wir Treffen uns vor der Schule.","Treffen",["Wir","uns","Schule"],"<b>treffen</b> ist hier ein Verb (Was tun wir?). Also klein."),
+  F("Mein Vater arbeitet in einer großen firma.","firma",["Vater","arbeitet","großen"],"<b>Firma</b> ist ein Nomen (die Firma). Also groß."),
+  F("Im sommer mache ich ein Praktikum.","sommer",["mache","ein","Praktikum"],"<b>Sommer</b> ist ein Nomen (der Sommer). Also groß."),
+  F("Der Lehrer gibt uns eine Schwere Aufgabe.","Schwere",["Lehrer","gibt","Aufgabe"],"<b>schwere</b> ist ein Adjektiv (Wie ist die Aufgabe?). Also klein."),
+  F("Wir fahren mit dem Bus nach mainz.","mainz",["fahren","Bus","nach"],"<b>Mainz</b> ist ein Name. Namen schreibt man groß."),
+  F("Am Abend gehe ich zum training.","training",["Abend","gehe","zum"],"<b>Training</b> ist ein Nomen (das Training). Also groß."),
+  F("Ich bin Stolz auf meine Arbeit.","Stolz",["bin","meine","Arbeit"],"<b>stolz</b> ist ein Adjektiv (Wie bin ich?). Also klein."),
+  F("Sie Kauft im Laden ein Brot.","Kauft",["Sie","Laden","Brot"],"<b>kauft</b> ist ein Verb (Was tut sie?). Also klein."),
+  F("Ich habe mein zeugnis vergessen.","zeugnis",["habe","mein","vergessen"],"<b>Zeugnis</b> ist ein Nomen (das Zeugnis). Also groß."),
+  A(["werkzeug","schnell","arbeiten","immer"],"das Werkzeug"),
+  A(["ausbildung","pünktlich","helfen","oft"],"die Ausbildung"),
+  A(["kunde","freundlich","verkaufen","dort"],"der Kunde"),
+  A(["zeugnis","gut","lernen","heute"],"das Zeugnis"),
+  A(["pause","lustig","rennen","nie"],"die Pause"),
+  A(["kasse","leise","zählen","hier"],"die Kasse"),
+  L("Das ___ fällt mir schwer.","Rechnen",["rechnen","Rächnen","rächnen"],"<b>das Rechnen</b>: Mit Artikel davor wird das Verb zum Nomen. Also groß."),
+  L("Beim ___ trage ich Handschuhe.","Arbeiten",["arbeiten","Arbeitten","arbeitten"],"<b>beim Arbeiten</b>: Nach <b>beim</b> wird das Verb zum Nomen. Also groß."),
+  L("Ich wünsche dir alles ___!","Gute",["gute","Gutte","gutte"],"<b>alles Gute</b>: Nach <b>alles, viel, nichts</b> schreibt man groß."),
+  L("Ich wünsche dir viel ___ bei der Prüfung.","Glück",["glück","Glük","glük"],"<b>das Glück</b> ist ein Nomen. Also groß, und mit <b>ck</b>.")
+ ]},
+ {name:"Zeitungskeller", ico:"📰", thema:"das oder dass", buchst:"R",
+  fund:"Unter einem Stapel alter Zeitungen liegt eine Messingplatte mit dem Buchstaben <b>R</b>.",
+  fragen:[
+  D("Ich hoffe, ___ ___ Praktikum Spaß macht.","dass|das"),
+  D("___ Auto, ___ dort steht, gehört meinem Chef.","Das|das"),
+  D("Ich weiß, ___ du ___ schaffst.","dass|das"),
+  D("Er sagt, ___ ___ Brot frisch ist.","dass|das"),
+  D("___ Buch, ___ ich gerade lese, ist spannend.","Das|das"),
+  D("Mir gefällt ___ Bild, ___ an der Wand hängt.","das|das"),
+  D("___ du kommst, freut mich sehr.","Dass"),
+  D("Ich glaube, ___ ___ stimmt.","dass|das"),
+  D("___ Mädchen, ___ neben mir sitzt, heißt Mia.","Das|das"),
+  D("Kannst du mir ___ Werkzeug geben, ___ dort liegt?","das|das"),
+  D("Ich bin froh, ___ ich ___ Praktikum bekommen habe.","dass|das"),
+  D("___ Messer, ___ hier liegt, ist scharf.","Das|das"),
+  D("Ich hoffe, ___ du kommst und ___ du pünktlich bist.","dass|dass"),
+  D("Er glaubt, ___ es klappt, und ___ freut mich.","dass|das"),
+  D("Ist ___ dein Rucksack? Ich denke, ___ er dir gehört.","das|dass"),
+  D("___ ist mein Platz. Ich will, ___ du ihn frei lässt.","Das|dass"),
+  D("Ich wünsche mir, ___ es schneit und ___ wir frei haben.","dass|dass"),
+  D("Siehst du ___ Schild, ___ dort hängt?","das|das"),
+  D("Kennst du ___ Spiel? Ich wette, ___ es dir gefällt.","das|dass"),
+  D("___ war knapp! Gut, ___ der Bus gewartet hat.","Das|dass"),
+  D("___ ich ___ Spiel verloren habe, ärgert mich.","Dass|das"),
+  D("Weißt du, ___ ___ Schwimmbad heute zu ist?","dass|das"),
+  D("___ Handy, ___ du gekauft hast, ist teuer.","Das|das"),
+  D("Der Trainer will, ___ wir pünktlich sind.","dass"),
+  D("Ich finde ___ Essen in der Kantine lecker.","das"),
+  D("Es ist wichtig, ___ man im Betrieb höflich ist.","dass"),
+  D("Mama sagt, ___ ___ Essen fertig ist.","dass|das"),
+  D("___ Lied, ___ im Radio läuft, kenne ich.","Das|das"),
+  D("Er merkt, ___ ___ Fenster offen ist.","dass|das"),
+  D("Schade, ___ ___ Wochenende schon vorbei ist.","dass|das")
+ ]},
+ {name:"Kartenzimmer", ico:"🗺️", thema:"s, ss oder ß", buchst:"F",
+  fund:"In einer alten Landkarte ist ein Buchstabe eingenäht: <b>F</b>.",
+  fragen:[
+  S("Stra_e","ß"), S("Wa_er","ss"), S("drau_en","ß"), S("Fu_ball","ß"), S("Schlo_","ss"),
+  S("wi_en","ss"), S("hei_","ß"), S("Ta_se","ss"), S("grü_en","ß"), S("Me_er","ss"),
+  S("Spa_","ß"), S("Fa_","ss"), S("bi_chen","ss"), S("Grü_e","ß"), S("Schlü_el","ss"),
+  S("flie_en","ß"), S("Ku_","ss"), S("bla_","ss"), S("sü_","ß"), S("mü_en","ss"),
+  S("au_en","ß"), S("Nu_","ss"), S("gie_en","ß"), S("Fü_e","ß"), S("vergi_","ss"),
+  S("Ro_e","s"), S("Na_e","s"), S("Rei_e","s"), S("le_en","s"),
+  S("Hau_","s","Verlängere das Wort: die Häu<b>s</b>er. Das s summt. Also <b>Haus</b>."),
+  S("Prei_","s","Verlängere das Wort: die Prei<b>s</b>e. Das s summt. Also <b>Preis</b>."),
+  S("Gla_","s","Verlängere das Wort: die Glä<b>s</b>er. Das s summt. Also <b>Glas</b>.")
+ ]},
+ {name:"Uhrenkammer", ico:"🕰️", thema:"Zeitformen", buchst:"O",
+  fund:"Eine alte Standuhr schlägt zwölf. Im Pendel steckt der Buchstabe <b>O</b>.",
+  fragen:[
+  Z("Ich habe den Laden aufgeräumt.","Perfekt"), Z("Er arbeitet in einer Bäckerei.","Präsens"),
+  Z("Wir gingen nach Hause.","Präteritum"), Z("Ich werde eine Ausbildung machen.","Futur"),
+  Z("Er schrieb eine Bewerbung.","Präteritum"), Z("Ich bin früh aufgestanden.","Perfekt"),
+  Z("Der Bus fährt um 7 Uhr.","Präsens"), Z("Sie hat die Kunden freundlich begrüßt.","Perfekt"),
+  Z("Ich kaufte ein Brötchen.","Präteritum"), Z("Wir werden pünktlich sein.","Futur"),
+  L("Gestern ___ ich bis 16 Uhr im Betrieb.","war",["bin","ist","werde"],"<b>Gestern</b> zeigt: Es ist vorbei. Also Vergangenheit: <b>ich war</b>."),
+  L("Letzte Woche ___ wir einen Ausflug gemacht.","haben",["werden","sind","ist"],"Perfekt: <b>wir haben … gemacht</b>."),
+  L("Sie ist gestern zu spät ___.","gekommen",["kommt","kam","kommen"],"Perfekt: <b>sie ist … gekommen</b>."),
+  L("Wir ___ morgen ins Kino gehen.","werden",["wurden","sind","haben"],"Futur (Zukunft): <b>wir werden … gehen</b>."),
+  L("Präteritum von „ich gehe“: ___","ich ging",["ich gehte","ich gang","ich bin gegangen"],"<b>gehen – ging – gegangen</b>"),
+  L("Perfekt von „ich schreibe“: ___","ich habe geschrieben",["ich bin geschrieben","ich schrieb","ich habe geschreibt"],"<b>schreiben – schrieb – geschrieben</b>"),
+  L("Präteritum von „er bringt“: ___","er brachte",["er bringte","er brang","er hat gebracht"],"<b>bringen – brachte – gebracht</b>"),
+  L("Präteritum von „wir sind“: ___","wir waren",["wir sinden","wir wurden","wir sind gewesen"],"<b>sein – war – gewesen</b>"),
+  L("Perfekt von „du fährst“: ___","du bist gefahren",["du hast gefahren","du fuhrst","du bist gefahrt"],"<b>fahren – fuhr – gefahren</b>. Bei Bewegung oft mit <b>sein</b>."),
+  L("Präteritum von „ich denke“: ___","ich dachte",["ich denkte","ich dank","ich habe gedacht"],"<b>denken – dachte – gedacht</b>"),
+  L("Präteritum von „sie hilft“: ___","sie half",["sie helfte","sie hilfte","sie hat geholfen"],"<b>helfen – half – geholfen</b>"),
+  L("Perfekt von „ich esse“: ___","ich habe gegessen",["ich habe geesst","ich bin gegessen","ich aß"],"<b>essen – aß – gegessen</b>"),
+  L("Präteritum von „ich nehme“: ___","ich nahm",["ich nehmte","ich nimmte","ich habe genommen"],"<b>nehmen – nahm – genommen</b>"),
+  L("Präteritum von „er sieht“: ___","er sah",["er siehte","er sehte","er hat gesehen"],"<b>sehen – sah – gesehen</b>"),
+  L("Perfekt von „wir laufen“: ___","wir sind gelaufen",["wir haben gelaufen","wir liefen","wir sind gelauft"],"<b>laufen – lief – gelaufen</b>. Bei Bewegung mit <b>sein</b>."),
+  L("Präteritum von „ich weiß“: ___","ich wusste",["ich wisste","ich weißte","ich habe gewusst"],"<b>wissen – wusste – gewusst</b>"),
+  L("Präteritum von „du kommst“: ___","du kamst",["du kommtest","du kammst","du bist gekommen"],"<b>kommen – kam – gekommen</b>"),
+  L("Präsens von „ich lief“: ___","ich laufe",["ich lief","ich bin gelaufen","ich werde laufen"],"Präsens ist die <b>Gegenwart</b>: <b>ich laufe</b>."),
+  L("Gestern ___ ich krank.","war",["bin","werde","sei"],"<b>Gestern</b> zeigt: Es ist vorbei. Also <b>ich war</b>."),
+  L("Perfekt von „ich arbeite“: ___","ich habe gearbeitet",["ich bin gearbeitet","ich arbeitete","ich habe arbeitet"],"<b>arbeiten – arbeitete – gearbeitet</b>")
+ ]},
+ {name:"Druckerei", ico:"🖨️", thema:"Satzzeichen und Komma", buchst:"L",
+  fund:"Im Setzkasten der alten Druckerei fehlt nur ein Buchstabe. Ihr findet ihn: <b>L</b>.",
+  fragen:[
+  E("Wann beginnt dein Praktikum","?"), E("Ich arbeite gern im Team","."), E("Pass auf, das ist heiß","!"),
+  E("Hast du deine Bewerbung abgeschickt","?"), E("Mein Praktikum dauert zwei Wochen","."),
+  E("Hör sofort damit auf","!"), E("Wo ist der Pausenraum","?"), E("Hilfe, das Regal fällt um","!"),
+  E("Der Laden öffnet um neun Uhr","."), E("Kannst du mir helfen","?"),
+  K("Ich bin müde weil ich lange wach war.","vor „weil“",["nach „weil“","vor „müde“","vor „wach“"]),
+  K("Er sagt dass er später kommt.","vor „dass“",["nach „dass“","vor „sagt“","vor „später“"]),
+  K("Ich kaufe Äpfel Birnen und Trauben.","nach „Äpfel“",["nach „Birnen“","nach „und“","nach „kaufe“"]),
+  K("Wenn es klingelt gehen wir raus.","nach „klingelt“",["nach „Wenn“","nach „gehen“","nach „es“"]),
+  K("Ich gehe nicht zum Training denn ich bin krank.","vor „denn“",["nach „denn“","vor „Training“","vor „krank“"]),
+  K("Sie hofft dass die Prüfung leicht ist.","vor „dass“",["nach „dass“","vor „Prüfung“","vor „leicht“"]),
+  K("Obwohl es regnet fahre ich mit dem Rad.","nach „regnet“",["nach „Obwohl“","nach „fahre“","nach „ich“"]),
+  K("Er arbeitet schnell aber genau.","vor „aber“",["nach „aber“","vor „schnell“","nach „Er“"]),
+  K("Ich brauche Stift Lineal und Heft.","nach „Stift“",["nach „Lineal“","nach „und“","nach „brauche“"]),
+  K("Er fragt ob ich Zeit habe.","vor „ob“",["nach „ob“","vor „Zeit“","vor „fragt“"]),
+  W("Ich kaufe Brot, Milch und Käse.",["Ich kaufe Brot Milch und Käse.","Ich kaufe Brot, Milch, und Käse.","Ich kaufe, Brot, Milch und Käse."],"Bei einer <b>Aufzählung</b> trennt das Komma. Vor <b>und</b> steht kein Komma."),
+  W("Ich komme nicht, weil ich krank bin.",["Ich komme nicht weil ich krank bin.","Ich komme, nicht weil ich krank bin.","Ich komme nicht weil, ich krank bin."],"Vor <b>weil</b> steht ein Komma."),
+  W("Ich hoffe, dass du kommst.",["Ich hoffe dass du kommst.","Ich hoffe dass, du kommst.","Ich, hoffe dass du kommst."],"Vor <b>dass</b> steht ein Komma."),
+  W("Wenn ich fertig bin, rufe ich dich an.",["Wenn ich fertig bin rufe ich dich an.","Wenn, ich fertig bin rufe ich dich an.","Wenn ich fertig, bin rufe ich dich an."],"Der <b>wenn</b>-Satz endet nach <b>bin</b>. Dort steht das Komma."),
+  W("Ich trage Helm, Handschuhe und Brille.",["Ich trage Helm Handschuhe und Brille.","Ich trage Helm, Handschuhe, und Brille.","Ich trage, Helm, Handschuhe und Brille."],"Bei einer <b>Aufzählung</b> trennt das Komma. Vor <b>und</b> steht kein Komma."),
+  W("Sie lernt viel, damit sie die Prüfung schafft.",["Sie lernt viel damit sie die Prüfung schafft.","Sie lernt, viel damit sie die Prüfung schafft.","Sie lernt viel damit, sie die Prüfung schafft."],"Vor <b>damit</b> steht ein Komma."),
+  W("Wo ist mein Ausweis?",["Wo ist mein Ausweis.","Wo ist mein Ausweis,","Wo, ist mein Ausweis?"],"Eine <b>Frage</b> endet mit einem <b>Fragezeichen</b>."),
+  W("Der Chef sagt, dass wir Pause machen.",["Der Chef sagt dass wir Pause machen.","Der Chef, sagt dass wir Pause machen.","Der Chef sagt dass, wir Pause machen."],"Vor <b>dass</b> steht ein Komma.")
+ ]},
+ {name:"Bibliothek", ico:"📚", thema:"Lange und kurze Vokale", buchst:"G",
+  fund:"Im letzten Regal steht ein Buch ohne Titel. Darin liegt der Buchstabe <b>G</b>.",
+  fragen:[
+  V("Die ___ kommt am Montag.","Lieferung",["Liferung","Lihferung"],"ie"),
+  V("Pack die Sachen in die ___.","Kiste",["Kieste","Kihste"],"kurzi"),
+  V("In der Pause ___ wir Fußball.","spielen",["spilen","spihlen"],"ie"),
+  V("Um zwölf Uhr ist ___.","Mittag",["Mitag","Miettag"],"kurz"),
+  V("Die Kühe stehen auf der ___.","Wiese",["Wise","Wihse"],"ie"),
+  V("Ich brauche einen ___ für die Haare.","Kamm",["Kam","Kahm"],"kurz"),
+  V("Heute scheint die ___.","Sonne",["Sone","Sohne"],"kurz"),
+  V("Stell den ___ auf den Tisch.","Teller",["Teler","Tehler"],"kurz"),
+  V("Ich schreibe einen ___.","Brief",["Brif","Brihf"],"ie"),
+  V("Im Sommer gehen wir ___.","schwimmen",["schwimen","schwiemen"],"kurz"),
+  V("Hol bitte den ___ aus der Werkstatt.","Hammer",["Hamer","Hahmer"],"kurz"),
+  V("Im Drucker ist kein ___ mehr.","Papier",["Papir","Papihr"],"ie"),
+  V("Auf das Brot kommt ___.","Butter",["Buter","Buhter"],"kurz"),
+  V("Mein ___ ist sehr klein.","Zimmer",["Zimer","Ziemer"],"kurz"),
+  V("Wir haben ein gemeinsames ___.","Ziel",["Zil","Zihl"],"ie"),
+  V("Das ___ ist heute schön.","Wetter",["Weter","Wehter"],"kurz"),
+  V("Um zehn Uhr gehe ich ins ___.","Bett",["Bet","Bätt"],"kurz"),
+  V("Die Woche hat ___ Tage.","sieben",["siben","sihben"],"ie"),
+  V("Ich esse die Suppe mit dem ___.","Löffel",["Löfel","Lööfel"],"kurz"),
+  V("Wir gehen die ___ hoch.","Treppe",["Trepe","Trebbe"],"kurz"),
+  V("Schau mal in den ___.","Spiegel",["Spigel","Spiegl"],"ie"),
+  V("Pass auf, das ___ ist scharf.","Messer",["Meser","Mehser"],"ss"),
+  V("Der ___ ist ein neues Fahrrad.","Gewinn",["Gewin","Gewien"],"kurz"),
+  V("Bitte bezahlen Sie an der ___.","Kasse",["Kase","Kaße"],"ss"),
+  V("Sie hat eine schöne ___.","Stimme",["Stime","Stieme"],"kurz"),
+  V("Mein Lieblings___ ist der Hund.","tier",["tir","tihr"],"ie"),
+  V("Leg die Blätter in die ___.","Mappe",["Mape","Mahpe"],"kurz"),
+  V("Sie trägt eine silberne ___.","Kette",["Kete","Kehte"],"kurz"),
+  V("Pizza ist mein ___essen.","Lieblings",["Liblings","Lihblings"],"ie"),
+  L("Der Zug hat zehn Minuten ___.","Verspätung",["Verspäthung","Verspätunk"],"<b>Verspätung</b> kommt von <b>spät</b>. Wörter mit <b>-ung</b> enden immer mit <b>g</b>.")
+ ]}
+];
+
+var CODES = ["47193","20586","93714","61258","38047","75362"];
+var WORT = "ERFOLG";
+var RUNDE = 5, NOETIG = 3, BERATEN = 20;
+var KEY = "schularchiv-8d-v1", NKEY = "schularchiv-8d-namen";
+
+/* ---------- Speicher ---------- */
+function neu(){ return {gestartet:false, raum:0, ziffern:[[],[],[],[],[],[]], benutzt:[[],[],[],[],[],[]],
+  verlauf:[], gezogen:[], fertig:false, finale:null, undo:null}; }
+var st; try{ st = JSON.parse(localStorage.getItem(KEY)) || neu(); }catch(e){ st = neu(); }
+function sichern(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+function namen(){ try{ return JSON.parse(localStorage.getItem(NKEY)) || []; }catch(e){ return []; } }
+function merkeUndo(){ var k = JSON.parse(JSON.stringify(st)); k.undo = null; st.undo = k; }
+
+/* ---------- Hilfen ---------- */
+var app = document.getElementById("app");
+function esc(t){ return String(t).replace(/[&<>"]/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]}); }
+function mischen(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function heute(){ var d=new Date(); return d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}); }
+
+/* ---------- Ton ---------- */
+var tonAn = localStorage.getItem(KEY+"-ton") !== "aus";
+var ac = null;
+function ton(folge){
+  if(!tonAn) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    var t = ac.currentTime;
+    folge.forEach(function(n,i){
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = n[2]||"triangle"; o.frequency.value = n[0];
+      g.gain.setValueAtTime(.0001, t+i*.12); g.gain.exponentialRampToValueAtTime(.18, t+i*.12+.02);
+      g.gain.exponentialRampToValueAtTime(.0001, t+i*.12+(n[1]||.25));
+      o.connect(g); g.connect(ac.destination); o.start(t+i*.12); o.stop(t+i*.12+(n[1]||.25)+.05);
+    });
+  }catch(e){}
+}
+var TON = { ok:[[660],[880]], nein:[[220,.35,"sawtooth"]], ziffer:[[523],[659],[784],[1047,.5]],
+  klick:[[440,.08]], tick:[[900,.05,"square"]], gong:[[392,.6],[523,.6],[659,.6],[784,1]] };
+document.getElementById("ton").onclick = function(){
+  tonAn = !tonAn; localStorage.setItem(KEY+"-ton", tonAn?"an":"aus"); this.textContent = tonAn?"🔊":"🔇";
+};
+document.getElementById("ton").textContent = tonAn?"🔊":"🔇";
+
+/* ---------- Aufgaben vorbereiten ---------- */
+var ZEITEN = ["Präsens","Präteritum","Perfekt","Futur"];
+var ZEIT_E = {"Präsens":"<b>Präsens</b> = Gegenwart (jetzt).","Präteritum":"<b>Präteritum</b> = 1. Vergangenheit, ein Wort: ging, kaufte, schrieb.",
+  "Perfekt":"<b>Perfekt</b> = 2. Vergangenheit: <b>haben/sein</b> + gemacht, gegangen …","Futur":"<b>Futur</b> = Zukunft: <b>werden</b> + Verb."};
+var ZEIT_N = {"Präsens":"Präsens (Gegenwart)","Präteritum":"Präteritum (1. Vergangenheit)","Perfekt":"Perfekt (2. Vergangenheit)","Futur":"Futur (Zukunft)"};
+var S_E = {"ß":"Vor dem s-Laut ist der Vokal <b>lang</b> (oder ei, au, eu). Darum <b>ß</b>.",
+  "ss":"Vor dem s-Laut ist der Vokal <b>kurz</b>. Darum <b>ss</b>.",
+  "s":"Das s <b>summt</b> wie eine Biene. Darum ein einfaches <b>s</b>."};
+var ENDE_E = {"?":"Es ist eine <b>Frage</b>. Darum <b>?</b>","!":"Es ist ein <b>Ausruf</b> oder eine Warnung. Darum <b>!</b>",
+  ".":"Es ist ein normaler <b>Aussagesatz</b>. Darum ein <b>Punkt</b>."};
+var ZEICHEN_N = {".":"Punkt  .","?":"Fragezeichen  ?","!":"Ausrufezeichen  !",",":"Komma  ,"};
+
+function luecken(satz, teile, hervor){
+  var i = 0;
+  return esc(satz).replace(/___/g, function(){ var t = teile ? teile[i++] : ""; return '<span class="luecke">'+(t?esc(t):"&nbsp;")+'</span>'; });
+}
+function tausch(w){ return w.toLowerCase()==="dass" ? (w[0]==="D"?"Das":"das") : (w[0]==="D"?"Dass":"dass"); }
+
+function baue(q){
+  // → {auf, satzHtml, opts:[{t,ok}], lang, erkl, loesungHtml}
+  var r = {auf:q.auf, satzHtml:"", opts:[], lang:false, erkl:q.e||"", loesung:""};
+  if(q.art==="fehler"){
+    r.satzHtml = esc(q.satz);
+    r.opts = [{t:q.ok,ok:true}].concat(q.falsch.map(function(t){return {t:t,ok:false}}));
+  } else if(q.art==="wahl"){
+    r.opts = [{t:q.ok,ok:true}].concat(q.falsch.map(function(t){return {t:t,ok:false}}));
+  } else if(q.art==="luecke"){
+    r.satzHtml = luecken(q.satz);
+    r.opts = [{t:q.ok,ok:true}].concat(q.falsch.map(function(t){return {t:t,ok:false}}));
+    r.loesung = luecken(q.satz,[q.ok]);
+    r.lang = q.ok.length > 14;
+  } else if(q.art==="dd"){
+    r.satzHtml = luecken(q.satz);
+    var t = q.teile, combos = [];
+    if(t.length===1){
+      combos = [[t[0]],[tausch(t[0])]];
+      r.opts = combos.map(function(c,i){return {t:c[0],ok:i===0}});
+    } else {
+      var a=[t[0],tausch(t[0])], b=[t[1],tausch(t[1])];
+      combos = [[a[0],b[0]],[a[0],b[1]],[a[1],b[0]],[a[1],b[1]]];
+      r.opts = combos.map(function(c,i){return {t:c[0]+"  –  "+c[1],ok:i===0}});
+    }
+    r.loesung = luecken(q.satz,t);
+    r.erkl = "Tipp: Kannst du <b>dieses</b> oder <b>welches</b> einsetzen? Dann <b>das</b>. Sonst <b>dass</b>.";
+  } else if(q.art==="s"){
+    var teil = q.wort.split("_");
+    r.satzHtml = esc(teil[0])+'<span class="luecke">&nbsp;</span>'+esc(teil[1]);
+    r.opts = ["ß","ss","s"].map(function(x){return {t:x,ok:x===q.ok}});
+    r.loesung = esc(teil[0])+'<span class="luecke">'+q.ok+'</span>'+esc(teil[1]);
+    r.erkl = q.e || S_E[q.ok];
+  } else if(q.art==="zeit"){
+    r.satzHtml = esc(q.satz);
+    r.opts = ZEITEN.map(function(z){return {t:ZEIT_N[z],ok:z===q.ok}});
+    r.lang = true; r.erkl = ZEIT_E[q.ok]; r.fest = true;
+  } else if(q.art==="ende"){
+    r.satzHtml = esc(q.satz)+'<span class="luecke">&nbsp;</span>';
+    r.opts = [".","?","!",","].map(function(x){return {t:ZEICHEN_N[x],ok:x===q.ok}});
+    r.loesung = esc(q.satz)+'<span class="luecke">'+q.ok+'</span>';
+    r.erkl = ENDE_E[q.ok]; r.fest = true;
+  } else if(q.art==="komma"){
+    r.satzHtml = esc(q.satz);
+    r.opts = [{t:q.ok,ok:true}].concat(q.falsch.map(function(t){return {t:t,ok:false}}));
+    var wort = q.ok.match(/„(.+)“/)[1], vor = q.ok.indexOf("vor")===0;
+    r.loesung = esc(q.satz.replace(" "+wort+" ", vor ? ", "+wort+" " : " "+wort+", "));
+    r.erkl = "Das Komma steht <b>"+esc(q.ok)+"</b>.";
+  } else if(q.art==="satz"){
+    r.opts = [{t:q.ok,ok:true}].concat(q.falsch.map(function(t){return {t:t,ok:false}}));
+    r.lang = true;
+  }
+  if(!r.fest) r.opts = mischen(r.opts);
+  return r;
+}
+
+/* ---------- Ansichten ---------- */
+function kopf(){
+  return '<div class="top"><div class="titel" id="titel"><span class="schluessel">🗝️</span><div><h1>Das vergessene Schularchiv</h1>'+
+    '<div class="sub">Escape-Room der 8d · Warm-Up für Deutsch</div></div></div></div>';
+}
+function schlossHtml(i, gross, neuIdx){
+  var z = st.ziffern[i], h = '<div class="schloss'+(gross?' gross':'')+'">';
+  for(var k=0;k<RUNDE;k++){
+    var e = z[k];
+    h += '<div class="rad'+(e?' voll':'')+(k===neuIdx?' neu':'')+'"><b>'+(e?e.z:"?")+'</b><small>'+(e&&e.name?esc(e.name):"&nbsp;")+'</small></div>';
+  }
+  return h+'</div>';
+}
+function kater(text){ return '<div class="kater"><div class="k">🐈‍⬛</div><div class="blase">'+text+'</div></div>'; }
+
+function zeigeKarte(){
+  if(!st.gestartet) return zeigeIntro();
+  var h = kopf()+'<div class="karte">';
+  RAEUME.forEach(function(r,i){
+    var cls = i<st.raum ? "offen" : (i===st.raum && !st.fertig ? "jetzt" : "zu");
+    if(st.fertig) cls = "offen";
+    h += '<div class="raum '+cls+'"><div class="ico">'+r.ico+'</div><div class="nr">Raum '+(i+1)+'</div><h3>'+r.name+'</h3>'+
+      '<div class="thema">'+r.thema+'</div>'+schlossHtml(i)+
+      (i<st.raum||st.fertig ? '<span class="buchst">'+r.buchst+'</span>' : '')+'</div>';
+  });
+  var alleOffen = st.raum>=RAEUME.length;
+  h += '<div class="raum ausgang '+(alleOffen?(st.fertig?"offen":"jetzt"):"zu")+'"><div class="ico">🚪</div><div class="nr">Ausgang</div>'+
+    '<h3>Die alte Ausgangstür</h3><div class="thema">'+(st.fertig?"Geschafft! Die 8d ist frei.":"Sechs leere Felder warten auf sechs Buchstaben.")+'</div>'+
+    '<div class="kacheln" style="justify-content:flex-start">'+WORT.split("").map(function(b,i){return '<div class="kachel'+(i<st.raum||st.fertig?"":" leer")+'" style="width:52px;height:60px;font-size:32px">'+(i<st.raum||st.fertig?RAEUME[i].buchst:"")+'</div>'}).join("")+'</div></div>';
+  h += '</div>';
+  // Aktion
+  h += '<div class="reihe" style="margin-top:26px">';
+  if(st.fertig) h += '<button class="btn gross" id="urk">🏆 Urkunde zeigen</button>';
+  else if(alleOffen) h += '<button class="btn gross" id="fin">🚪 Zur Ausgangstür</button>';
+  else h += '<button class="btn gross" id="los">▶ Warm-Up starten</button>';
+  h += '<button class="btn leise" id="story">📜 Die Geschichte</button></div>';
+  app.innerHTML = h; bindeTitel();
+  var b;
+  if(b=document.getElementById("los")) b.onclick = zeigeWahl;
+  if(b=document.getElementById("fin")) b.onclick = zeigeFinale;
+  if(b=document.getElementById("urk")) b.onclick = zeigeUrkunde;
+  document.getElementById("story").onclick = function(){ zeigeIntro(true); };
+}
+
+function zeigeIntro(nochmal){
+  app.innerHTML = kopf()+'<div class="panel einblenden" style="margin-top:24px;max-width:960px;margin-left:auto;margin-right:auto">'+
+    '<h2>Klack! Die Tür ist zu.</h2>'+
+    '<p>Im Keller der Schule entdeckt die 8d eine alte Tür. Dahinter liegt das <b>vergessene Schularchiv</b>: Akten, Zeitungen, Karten, Uhren und Bücher, alles voller Staub.</p>'+
+    '<p>Kaum seid ihr drin, fällt die Tür ins Schloss. Ein schwarzer Kater springt vom Regal.</p>'+
+    kater("Miau. Ich bin <b>Kater Komma</b>. Ich wohne hier seit vielen Jahren. Der Weg nach draußen führt durch <b>sechs Räume</b>. Jeder Raum hat ein <b>Zahlenschloss mit 5 Ziffern</b>.")+
+    kater("Jede Stunde kommt <b>eine Person nach vorne</b> und löst 5 Aufgaben. Schafft sie <b>3 von 5</b>, bekommt die Klasse eine Ziffer. Und keine Sorge: Ihr habt <b>drei Joker</b>.")+
+    kater("In jedem Raum liegt ein <b>Buchstabe</b>. Mit allen sechs Buchstaben öffnet ihr am Ende die <b>Ausgangstür</b>.")+
+    '<div class="reihe"><button class="btn gross" id="weiter">'+(nochmal?"Zurück zur Karte":"🔦 Los geht's")+'</button></div></div>';
+  bindeTitel();
+  document.getElementById("weiter").onclick = function(){ st.gestartet = true; sichern(); ton(TON.klick); zeigeKarte(); };
+}
+
+/* ---------- Spieler wählen ---------- */
+function zeigeWahl(){
+  var n = namen();
+  var r = RAEUME[st.raum];
+  var h = kopf()+'<div class="panel mitte einblenden" style="margin-top:24px;max-width:900px;margin-left:auto;margin-right:auto">'+
+    '<div class="nr" style="color:var(--muted);font-size:18px">Raum '+(st.raum+1)+': '+r.name+' · '+r.thema+'</div>'+
+    '<h2>Wer kommt heute nach vorne?</h2>';
+  if(n.length){
+    var offen = n.filter(function(x){return st.gezogen.indexOf(x)<0});
+    if(!offen.length){ st.gezogen = []; sichern(); offen = n.slice(); }
+    h += '<div class="name-gross serif" id="name">?</div>'+
+      '<div class="reihe"><button class="btn gross" id="ziehen">🎲 Ziehen</button><button class="btn gruen gross" id="start" disabled>▶ Start</button></div>'+
+      '<div class="chips">'+n.map(function(x){return '<button class="chip'+(st.gezogen.indexOf(x)>=0?" weg":"")+'" data-n="'+esc(x)+'">'+esc(x)+'</button>'}).join("")+'</div>'+
+      '<p class="klein" style="font-size:15px;color:var(--muted)">Blasse Namen waren in dieser Runde schon dran. Ihr könnt auch direkt auf einen Namen tippen.</p>';
+  } else {
+    h += kater("Wer sich traut, kommt nach vorne. Die Klasse hilft mit den Jokern.")+
+      '<div class="reihe"><button class="btn gruen gross" id="start">▶ Start</button></div>';
+  }
+  h += '<div class="reihe"><button class="btn leise" id="zur">Zurück</button></div></div>';
+  app.innerHTML = h; bindeTitel();
+  var gewaehlt = null;
+  document.getElementById("zur").onclick = zeigeKarte;
+  var startBtn = document.getElementById("start");
+  startBtn.onclick = function(){ starteRunde(gewaehlt); };
+  function setze(x){ gewaehlt = x; document.getElementById("name").textContent = x; startBtn.disabled = false; }
+  if(n.length){
+    document.getElementById("ziehen").onclick = function(){
+      var pool = n.filter(function(x){return st.gezogen.indexOf(x)<0}); if(!pool.length) pool = n.slice();
+      var el = document.getElementById("name"), k = 0, max = 18 + Math.floor(Math.random()*6);
+      startBtn.disabled = true; this.disabled = true; var self = this;
+      (function dreh(){
+        el.textContent = pool[k % pool.length]; ton(TON.tick); k++;
+        if(k < max) setTimeout(dreh, 60 + k*k*0.9);
+        else { setze(pool[Math.floor(Math.random()*pool.length)]); ton(TON.ok); self.disabled = false; }
+      })();
+    };
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
+      c.onclick = function(){ setze(c.getAttribute("data-n")); ton(TON.klick); };
+    });
+  }
+}
+
+/* ---------- Runde ---------- */
+var R = null;
+function waehleFragen(raum){
+  var alle = RAEUME[raum].fragen, b = st.benutzt[raum];
+  var frei = []; for(var i=0;i<alle.length;i++) if(b.indexOf(i)<0) frei.push(i);
+  if(frei.length < RUNDE){ st.benutzt[raum] = b = []; frei = alle.map(function(_,i){return i}); }
+  var wahl = mischen(frei).slice(0,RUNDE);
+  return wahl;
+}
+function starteRunde(name){
+  merkeUndo();
+  if(name && st.gezogen.indexOf(name)<0) st.gezogen.push(name);
+  var ids = waehleFragen(st.raum);
+  R = {name:name||"", ids:ids, nr:0, erg:[], joker:{klasse:true,halb:true,partner:true}, jokerBei:[], partner:false, q:null, fertig:false};
+  sichern(); zeigeFrage();
+}
+function zeigeFrage(){
+  var raum = RAEUME[st.raum], q = raum.fragen[R.ids[R.nr]];
+  R.q = baue(q); R.beantwortet = false; R.partner = false;
+  var p = '';
+  for(var i=0;i<RUNDE;i++){
+    var c = i<R.erg.length ? (R.erg[i]?"r":"f") : ""; if(R.jokerBei.indexOf(i)>=0) c += " j";
+    p += '<i class="'+c+'"></i>';
+  }
+  var h = kopf()+'<div class="leiste"><div class="wer">'+raum.ico+' Raum '+(st.raum+1)+' · '+(R.name?'<b>'+esc(R.name)+'</b> ist dran':'Aufgabe')+
+    ' · '+(R.nr+1)+' von '+RUNDE+'</div><div class="punkte">'+p+'</div>'+
+    '<div class="joker">'+
+    '<button class="jk" id="j-klasse" '+(R.joker.klasse?"":"disabled")+'><span>🙋</span>Klasse fragen</button>'+
+    '<button class="jk" id="j-halb" '+(R.joker.halb&&R.q.opts.length>2?"":"disabled")+'><span>✂️</span>50 : 50</button>'+
+    '<button class="jk" id="j-partner" '+(R.joker.partner?"":"disabled")+'><span>🤝</span>Partner holen</button>'+
+    '</div></div>'+
+    '<div class="panel einblenden" id="karte"><div id="ban"></div><p class="aufgabe">'+R.q.auf+'</p>'+
+    (R.q.satzHtml?'<div class="satz" id="satz">'+R.q.satzHtml+'</div>':'')+
+    '<div class="optionen'+(R.q.lang?' lang':'')+'">'+
+    R.q.opts.map(function(o,i){return '<button class="opt" data-i="'+i+'"><span class="bu">'+"ABCD"[i]+'</span><span>'+esc(o.t)+'</span></button>'}).join("")+
+    '</div><div id="erkl"></div></div>';
+  app.innerHTML = h; bindeTitel();
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"), function(b){ b.onclick = function(){ antwort(+b.getAttribute("data-i")); }; });
+  document.getElementById("j-klasse").onclick = jokerKlasse;
+  document.getElementById("j-halb").onclick = jokerHalb;
+  document.getElementById("j-partner").onclick = jokerPartner;
+}
+function jokerGenutzt(art){
+  R.joker[art] = false; if(R.jokerBei.indexOf(R.nr)<0) R.jokerBei.push(R.nr);
+  document.getElementById("j-"+art).disabled = true; ton(TON.klick);
+}
+function jokerHalb(){
+  if(R.beantwortet || !R.joker.halb) return;
+  var falsche = []; R.q.opts.forEach(function(o,i){ if(!o.ok) falsche.push(i); });
+  var weg = mischen(falsche).slice(0, Math.max(0, R.q.opts.length-2));
+  if(!weg.length) return;
+  jokerGenutzt("halb");
+  weg.forEach(function(i){ document.querySelector('.opt[data-i="'+i+'"]').classList.add("weg"); });
+}
+function jokerPartner(){
+  if(R.beantwortet || !R.joker.partner) return;
+  jokerGenutzt("partner");
+  document.getElementById("ban").innerHTML = '<span class="banner">🤝 Eine Person aus der Klasse darf nach vorne kommen und mithelfen.</span>';
+}
+function jokerKlasse(){
+  if(R.beantwortet || !R.joker.klasse) return;
+  jokerGenutzt("klasse");
+  var ov = document.createElement("div"); ov.className = "overlay";
+  var U = 2*Math.PI*90;
+  ov.innerHTML = '<div class="mitte"><div class="serif" style="font-size:clamp(28px,3.4vw,46px);color:var(--brass2);margin-bottom:14px">🙋 Die Klasse berät!</div>'+
+    '<div class="uhr"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="#ffffff22" stroke-width="14"/>'+
+    '<circle id="ring" cx="100" cy="100" r="90" fill="none" stroke="#e6c875" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+U+'" stroke-dashoffset="0"/></svg>'+
+    '<div class="zahl" id="zahl">'+BERATEN+'</div></div>'+
+    '<p style="font-size:22px;color:#e9d8b2">Flüstert eure Tipps nach vorne. Entscheiden muss die Person vorne.</p>'+
+    '<button class="btn leise" id="fertig">Fertig beraten</button></div>';
+  document.body.appendChild(ov);
+  var rest = BERATEN, ring = ov.querySelector("#ring"), zahl = ov.querySelector("#zahl");
+  var iv = setInterval(function(){
+    rest--; zahl.textContent = rest; ring.style.strokeDashoffset = U*(1-rest/BERATEN); ton(TON.tick);
+    if(rest<=0) zu();
+  }, 1000);
+  ring.style.transition = "stroke-dashoffset 1s linear";
+  function zu(){ clearInterval(iv); ov.remove(); }
+  ov.querySelector("#fertig").onclick = zu;
+}
+function antwort(i){
+  if(R.beantwortet) return; R.beantwortet = true;
+  var opts = R.q.opts, ok = opts[i].ok;
+  R.erg.push(ok);
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"), function(b){
+    var k = +b.getAttribute("data-i");
+    if(opts[k].ok) b.classList.add("richtig"); else if(k===i) b.classList.add("falsch"); else b.classList.add("blass");
+  });
+  ["klasse","halb","partner"].forEach(function(a){ document.getElementById("j-"+a).disabled = true; });
+  if(R.q.loesung && document.getElementById("satz")) document.getElementById("satz").innerHTML = R.q.loesung;
+  var richtigText = opts.filter(function(o){return o.ok})[0].t;
+  var lob = ["Richtig!","Stark!","Genau!","Super!","Treffer!"][Math.floor(Math.random()*5)];
+  document.getElementById("erkl").innerHTML = '<div class="erkl '+(ok?"r":"f")+' einblenden">'+
+    (ok ? '✅ <b>'+lob+'</b> ' : '❌ <b>Leider nicht.</b> Richtig ist: <b>'+esc(richtigText)+'</b>. ')+(R.q.erkl||"")+
+    '</div><div class="reihe"><button class="btn gross" id="weiter">'+(R.nr+1<RUNDE?"Weiter ➜":"Zum Schloss 🔐")+'</button></div>';
+  ton(ok?TON.ok:TON.nein);
+  if(!ok) document.getElementById("karte").classList.add("wackeln");
+  document.getElementById("weiter").onclick = function(){
+    R.nr++;
+    if(R.nr>=RUNDE) return ende();
+    zeigeFrage();
+  };
+}
+function ende(){
+  var richtige = R.erg.filter(Boolean).length, geschafft = richtige >= NOETIG;
+  var raumIdx = st.raum, raum = RAEUME[raumIdx];
+  st.benutzt[raumIdx] = st.benutzt[raumIdx].concat(R.ids);
+  st.verlauf.push({d:heute(), name:R.name, raum:raumIdx+1, p:richtige, ok:geschafft});
+  var neuIdx = -1, raumOffen = false;
+  if(geschafft){
+    var z = st.ziffern[raumIdx]; neuIdx = z.length;
+    z.push({z:CODES[raumIdx][neuIdx], name:R.name, d:heute()});
+    if(z.length>=RUNDE){ raumOffen = true; st.raum++; }
+  }
+  sichern();
+  var h = kopf()+'<div class="panel mitte einblenden" style="margin-top:24px;max-width:980px;margin-left:auto;margin-right:auto">';
+  if(geschafft){
+    h += '<h2>'+(R.name?esc(R.name)+' hat es geschafft!':'Geschafft!')+'</h2><p style="font-size:26px"><b>'+richtige+' von '+RUNDE+'</b> richtig. Das Schloss bekommt eine neue Ziffer.</p>'+
+      '<div style="display:flex;justify-content:center">'+schlossHtml(raumIdx,true,neuIdx)+'</div>';
+    h += raumOffen ? kater("<b>KLICK!</b> Das Schloss vom "+raum.name+" springt auf! "+raum.fund+(st.raum<RAEUME.length?" Weiter geht's in den nächsten Raum: <b>"+RAEUME[st.raum].name+"</b>.":" Das war der letzte Raum. Jetzt fehlt nur noch die Ausgangstür!"))
+      : kater("Noch <b>"+(RUNDE-st.ziffern[raumIdx].length)+"</b> Ziffer"+(RUNDE-st.ziffern[raumIdx].length===1?"":"n")+", dann ist dieser Raum offen.");
+  } else {
+    h += '<h2>Die Tür klemmt noch …</h2><p style="font-size:26px"><b>'+richtige+' von '+RUNDE+'</b> richtig. Für eine Ziffer braucht ihr 3.</p>'+
+      '<div style="display:flex;justify-content:center">'+schlossHtml(raumIdx,true)+'</div>'+
+      kater(["Kein Problem. Auch ich bin schon oft gegen eine Tür gelaufen. Nächste Stunde klappt es!","Fast! Nächste Stunde gibt es einen neuen Versuch.","Die Tür ist stur. Aber ihr seid sturer. Nächstes Mal!"][Math.floor(Math.random()*3)]);
+  }
+  h += '<div class="reihe"><button class="btn gross" id="karte">🗺️ Zur Karte</button></div></div>';
+  app.innerHTML = h; bindeTitel();
+  if(geschafft){ setTimeout(function(){ ton(raumOffen?TON.gong:TON.ziffer); }, 300); if(raumOffen) konfetti(120); else konfetti(40); }
+  else ton(TON.nein);
+  document.getElementById("karte").onclick = zeigeKarte;
+  R = null;
+}
+
+/* ---------- Finale ---------- */
+function zeigeFinale(){
+  var gelegt = [], buchst;
+  do { buchst = mischen(WORT.split("").map(function(b,i){return {b:b,i:i}})); } while(buchst.map(function(x){return x.b}).join("")===WORT);
+  function male(){
+    var h = kopf()+'<div class="panel mitte einblenden" style="margin-top:24px;max-width:980px;margin-left:auto;margin-right:auto">'+
+      '<h2>Die alte Ausgangstür</h2>'+
+      kater("Auf der Tür sind sechs leere Felder. Legt eure Buchstaben in die richtige Reihenfolge. Das Wort beschreibt, was ihr gemeinsam geschafft habt.")+
+      '<div class="kacheln" id="ziel">'+WORT.split("").map(function(_,k){return '<div class="kachel'+(gelegt[k]?"":" leer")+'">'+(gelegt[k]?gelegt[k].b:"")+'</div>'}).join("")+'</div>'+
+      '<div class="kacheln">'+buchst.map(function(x,k){var weg = gelegt.indexOf(x)>=0; return '<button class="kachel'+(weg?" benutzt":"")+'" data-k="'+k+'" '+(weg?"disabled":"")+'>'+x.b+'</button>'}).join("")+'</div>'+
+      '<div class="reihe"><button class="btn leise" id="neu">↺ Neu legen</button><button class="btn leise" id="tipp">💡 Tipp</button><button class="btn leise" id="zur">Zur Karte</button></div><div id="tippText"></div></div>';
+    app.innerHTML = h; bindeTitel();
+    Array.prototype.forEach.call(document.querySelectorAll("button.kachel"), function(b){
+      b.onclick = function(){
+        gelegt.push(buchst[+b.getAttribute("data-k")]); ton(TON.klick);
+        if(gelegt.length===WORT.length){
+          if(gelegt.map(function(x){return x.b}).join("")===WORT){
+            st.fertig = true; st.finale = heute(); sichern(); ton(TON.gong); konfetti(200);
+            setTimeout(zeigeUrkunde, 1600); male();
+          } else { male(); ton(TON.nein); document.getElementById("ziel").classList.add("wackeln");
+            setTimeout(function(){ gelegt = []; male(); }, 900); return; }
+        } else male();
+      };
+    });
+    document.getElementById("neu").onclick = function(){ gelegt = []; male(); };
+    document.getElementById("zur").onclick = zeigeKarte;
+    document.getElementById("tipp").onclick = function(){
+      document.getElementById("tippText").innerHTML = kater("Das Wort fängt mit <b>E</b> an und hört mit <b>G</b> auf. Man hat es, wenn etwas gut klappt.");
+    };
+  }
+  male();
+}
+function zeigeUrkunde(){
+  var namenListe = [];
+  st.ziffern.forEach(function(z){ z.forEach(function(e){ if(e.name && namenListe.indexOf(e.name)<0) namenListe.push(e.name); }); });
+  var runden = st.verlauf.length;
+  app.innerHTML = kopf()+'<div class="panel mitte urkunde einblenden" style="margin-top:24px;max-width:900px;margin-left:auto;margin-right:auto">'+
+    '<div style="font-size:60px">🏆</div><h2 class="serif">Urkunde</h2>'+
+    '<p style="font-size:28px">Die Klasse <b>8d</b> hat sich aus dem<br><b>vergessenen Schularchiv</b> befreit!</p>'+
+    '<p>6 Räume · 30 Ziffern · '+runden+' Warm-Up-Runde'+(runden===1?'':'n')+(st.finale?' · '+st.finale:'')+'</p>'+
+    (namenListe.length?'<p style="font-size:19px">Schlüsselträgerinnen und Schlüsselträger:<br><b>'+namenListe.map(esc).join(" · ")+'</b></p>':'')+
+    kater("Miau! Danke, dass ihr mich mit nach draußen genommen habt. Ihr wart großartig.")+
+    '<div class="reihe"><button class="btn" id="zur">Zur Karte</button></div></div>';
+  bindeTitel();
+  document.getElementById("zur").onclick = zeigeKarte;
+}
+function konfetti(n){
+  var farben = ["#e6c875","#b5543c","#7f9a7a","#4f7c82","#f3e6c8"];
+  for(var i=0;i<n;i++){
+    var c = document.createElement("div"); c.className = "konfetti";
+    c.style.left = Math.random()*100+"vw"; c.style.background = farben[i%farben.length];
+    c.style.animationDuration = (2+Math.random()*2.5)+"s"; c.style.animationDelay = Math.random()*0.8+"s";
+    document.body.appendChild(c); setTimeout(function(x){return function(){x.remove()}}(c), 5500);
+  }
+}
+
+/* ---------- Bereich für die Lehrkraft (Umschalt+L oder Titel 3 s drücken) ---------- */
+var lk = document.getElementById("lk");
+function bindeTitel(){
+  var t = document.getElementById("titel"); if(!t) return; var tm = null;
+  t.addEventListener("pointerdown", function(){ tm = setTimeout(oeffneLk, 3000); });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){ t.addEventListener(ev, function(){ clearTimeout(tm); }); });
+}
+document.addEventListener("keydown", function(e){
+  if(e.shiftKey && (e.key==="L"||e.key==="l") && !/TEXTAREA|INPUT/.test(document.activeElement.tagName)){ lk.classList.contains("an") ? lk.classList.remove("an") : oeffneLk(); }
+});
+function oeffneLk(){
+  var n = namen();
+  var verl = st.verlauf.slice().reverse().slice(0,40).map(function(v){
+    return '<tr><td>'+v.d+'</td><td>'+esc(v.name||"–")+'</td><td>Raum '+v.raum+'</td><td>'+v.p+'/5</td><td>'+(v.ok?"🔓 Ziffer":"–")+'</td></tr>'; }).join("");
+  lk.innerHTML = '<div class="panel"><h2>Einstellungen</h2>'+
+    '<h3>Namen der Klasse</h3><p class="klein">Ein Name pro Zeile. Die Namen bleiben nur in diesem Browser auf diesem Gerät gespeichert.</p>'+
+    '<textarea id="lkNamen">'+esc(n.join("\n"))+'</textarea>'+
+    '<div class="reihe" style="justify-content:flex-start"><button class="btn" id="lkSpeichern">Namen speichern</button>'+
+    '<button class="btn leise" id="lkZiehen">Ziehliste neu starten</button></div>'+
+    '<h3>Fortschritt</h3><p class="klein">Aktuell: Raum '+Math.min(st.raum+1,6)+(st.raum>=6?" (alle Räume offen)":"")+', '+(st.ziffern[Math.min(st.raum,5)]||[]).length+' von 5 Ziffern. '+st.verlauf.length+' Runden gespielt.</p>'+
+    '<div class="reihe" style="justify-content:flex-start">'+
+    '<button class="btn leise" id="lkZiffer">+1 Ziffer freischalten</button>'+
+    '<button class="btn leise" id="lkUndo" '+(st.undo?"":"disabled")+'>Letzte Runde rückgängig</button>'+
+    '<button class="btn leise" id="lkReset">Alles zurücksetzen</button></div>'+
+    '<h3>Fortschritt mitnehmen (anderes Gerät)</h3><p class="klein">Code kopieren und auf dem anderen Gerät hier einfügen.</p>'+
+    '<textarea id="lkCode" style="min-height:70px;font-size:12px">'+btoa(unescape(encodeURIComponent(JSON.stringify({s:Object.assign({},st,{undo:null}),n:n}))))+'</textarea>'+
+    '<div class="reihe" style="justify-content:flex-start"><button class="btn leise" id="lkLaden">Eingefügten Code laden</button></div>'+
+    '<h3>Verlauf</h3>'+(verl?'<table>'+verl+'</table>':'<p class="klein">Noch keine Runden.</p>')+
+    '<div class="reihe"><button class="btn" id="lkZu">Schließen</button></div></div>';
+  lk.classList.add("an");
+  function zu(){ lk.classList.remove("an"); if(!R) zeigeKarte(); }
+  document.getElementById("lkZu").onclick = zu;
+  document.getElementById("lkSpeichern").onclick = function(){
+    var liste = document.getElementById("lkNamen").value.split("\n").map(function(x){return x.trim()}).filter(Boolean);
+    localStorage.setItem(NKEY, JSON.stringify(liste)); st.gezogen = st.gezogen.filter(function(x){return liste.indexOf(x)>=0}); sichern();
+    this.textContent = "✔ Gespeichert";
+  };
+  document.getElementById("lkZiehen").onclick = function(){ st.gezogen = []; sichern(); this.textContent = "✔ Neu gestartet"; };
+  document.getElementById("lkZiffer").onclick = function(){
+    if(st.raum>=RAEUME.length) return;
+    merkeUndo(); var z = st.ziffern[st.raum]; z.push({z:CODES[st.raum][z.length], name:"", d:heute()});
+    if(z.length>=RUNDE) st.raum++; sichern(); oeffneLk();
+  };
+  document.getElementById("lkUndo").onclick = function(){ if(st.undo){ st = st.undo; sichern(); R = null; oeffneLk(); } };
+  document.getElementById("lkReset").onclick = function(){
+    if(this.dataset.sicher){ st = neu(); sichern(); R = null; oeffneLk(); }
+    else { this.dataset.sicher = "1"; this.textContent = "Wirklich? Nochmal tippen"; }
+  };
+  document.getElementById("lkLaden").onclick = function(){
+    try{
+      var d = JSON.parse(decodeURIComponent(escape(atob(document.getElementById("lkCode").value.trim()))));
+      if(!d.s || !d.s.ziffern) throw 0;
+      st = d.s; sichern(); if(d.n) localStorage.setItem(NKEY, JSON.stringify(d.n)); R = null; oeffneLk();
+    }catch(e){ this.textContent = "Code ungültig"; }
+  };
+}
+
+zeigeKarte();
+</script>
+</body>
+</html>
