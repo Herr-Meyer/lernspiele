@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Byte Brawl – Medien-Arena</title>
+<meta name="description" content="Arena-Lernspiel zur Reihe Mediennutzung: Smartphone und KI, TuN Klasse 6.">
+<meta name="theme-color" content="#2a1f5c">
+<style>
+/* Byte Brawl – Lernspiel von Herrn Meyer (TuN Klasse 6, Reihe Mediennutzung)
+   Eine Datei, nur Canvas und reines JavaScript, keine externen Anfragen. */
+:root{--ink:#1a1033;--y1:#ffe14d;--y2:#ffb81c;--p1:#3b2a8a;--p2:#2a1f5c;--card:#fffaf0;--ok:#3fbf5f;--bad:#e94b5a;--blue:#2e9bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--p2);color:#fff;
+  font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#cv{position:fixed;inset:0;display:block;touch-action:none}
+.tx{font-weight:900;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink)}
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:5}
+.screen.show{display:flex}
+.dim{background:rgba(20,10,50,.72)}
+.btn{font:inherit;font-weight:900;font-size:20px;letter-spacing:.02em;color:#fff;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:0 2px 0 var(--ink);
+  background:linear-gradient(#ffe86b,#ffbe1c);border:3px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink);padding:10px 22px;cursor:pointer;min-height:48px;text-transform:uppercase}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.btn.blue{background:linear-gradient(#6cc4ff,#2e8ff0)}
+.btn.grey{background:linear-gradient(#c8c4d8,#8f8aa8)}
+.btn:disabled{filter:grayscale(1) brightness(.8);cursor:default}
+.btn:focus-visible,.mini:focus-visible,.opt:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.mini{font:inherit;font-weight:800;font-size:15px;color:#fff;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:6px 12px;cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.card{background:var(--card);color:var(--ink);border:4px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink);max-width:640px;width:100%;max-height:100%;overflow:auto;padding:18px 20px}
+.card h2{margin:0 0 6px;font-size:26px}
+.card .sub{font-weight:800;color:#6a55c9;font-size:15px;margin-bottom:8px}
+.card ul{margin:6px 0 10px;padding-left:22px}
+.card li{margin:4px 0}
+.card .goal{background:#fff1c7;border:2px solid #e4b83a;border-radius:12px;padding:8px 12px;font-weight:700;margin:6px 0 10px}
+.card .ctrl{font-size:14px;color:#4d4470;background:#efeaff;border-radius:10px;padding:6px 10px;margin:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:10px}
+
+/* Lobby */
+#lobby{flex-direction:column;justify-content:flex-start;gap:8px;overflow:auto;
+  background:radial-gradient(ellipse at 50% 30%,#5a3fd1 0%,#3b2a8a 45%,#22184f 100%)}
+#lobby::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 22px,transparent 22px 44px);pointer-events:none}
+.lTop{position:relative;width:100%;max-width:1100px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.logo{font-weight:900;font-size:clamp(28px,5vw,46px);font-style:italic;letter-spacing:.02em;line-height:1}
+.logo span{color:var(--y1)}
+.trophy{font-weight:900;font-size:20px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 14px}
+.lMain{position:relative;width:100%;max-width:1100px;display:flex;gap:14px;align-items:stretch;justify-content:center;flex:1;min-height:0}
+.bBox{flex:1 1 40%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.22);border:3px solid rgba(255,255,255,.18);border-radius:22px;padding:10px;min-width:0}
+.bStage{display:flex;align-items:center;gap:6px}
+.arrow{font:inherit;font-size:26px;font-weight:900;color:#fff;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.35);border-radius:50%;width:48px;height:48px;cursor:pointer}
+#pv{width:min(220px,32vh);height:min(220px,32vh)}
+.bName{font-size:26px;margin-top:2px}
+.bRole{font-weight:800;color:var(--y1);font-size:15px}
+.bDesc{font-size:14px;text-align:center;max-width:380px;opacity:.95;margin-top:4px}
+.bLock{margin-top:6px;font-weight:900;color:#ffd3d8}
+.mBox{flex:1 1 55%;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sect{font-weight:900;font-size:16px;opacity:.9}
+#modes{display:flex;flex-direction:column;gap:7px}
+.mode{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);background:#fffaf0;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:6px 12px;cursor:pointer;min-height:48px}
+.mode .ic{font-size:24px;width:34px;text-align:center}
+.mode .nm{font-weight:900;font-size:17px}
+.mode .ab{font-size:13px;color:#6a55c9;font-weight:800}
+.mode .ck{margin-left:auto;font-weight:900;color:var(--ok);font-size:18px}
+.mode[aria-pressed="true"]{background:linear-gradient(#fff4b8,#ffd94a);transform:translateY(-1px)}
+.seg{display:inline-flex;border:3px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;font-weight:900;border:0;padding:8px 14px;background:#d8d2ee;color:var(--ink);cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--y1)}
+#btnPlay{font-size:28px;padding:12px 30px;width:100%}
+.lFoot{position:relative;font-size:13px;opacity:.8;text-align:center}
+@media (max-height:460px){
+  .lTop .logo{font-size:26px}
+  #pv{width:min(150px,36vh);height:min(150px,36vh)}
+  .bName{font-size:20px}.bDesc{font-size:12.5px}
+  .mode{min-height:40px;padding:3px 10px}.mode .nm{font-size:15px}.mode .ic{font-size:20px}
+  #modes{gap:5px}#btnPlay{font-size:22px;padding:6px 20px;min-height:44px}
+  .card{padding:12px 16px}.card h2{font-size:21px}
+}
+@media (max-height:400px){
+  .lFoot,.bDesc{display:none}
+  .lTop .logo{font-size:22px}.trophy{font-size:16px;padding:2px 10px}
+  #pv{width:min(130px,34vh);height:min(130px,34vh)}
+  .bName{font-size:18px}.bRole{font-size:13px}
+  .mode{min-height:36px;padding:2px 10px;box-shadow:0 3px 0 var(--ink)}.mode .ab{font-size:11px}
+  .sect{font-size:13px}.seg button{min-height:34px;padding:4px 12px}.mini{min-height:34px;padding:4px 10px;font-size:13px}
+  #lobby{gap:4px}
+  #modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #btnPlay{font-size:22px;min-height:44px;padding:4px 16px}
+  .bBox{padding:4px}
+}
+@media (max-width:700px) and (orientation:portrait){
+  .lMain{flex-direction:column}
+}
+
+/* Quiz und Overlays */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.chip{font-size:13px;font-weight:900;background:#efeaff;color:#5a45c0;border-radius:999px;padding:3px 10px}
+#qPrompt{font-size:15px;background:#f3f0ff;border-left:5px solid #8a66d9;border-radius:8px;padding:8px 10px;margin:6px 0;display:none}
+#qText{font-size:20px;font-weight:800;margin:6px 0 10px}
+#qOpts{display:flex;flex-direction:column;gap:8px}
+.opt{font:inherit;font-size:17px;font-weight:700;text-align:left;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;box-shadow:0 3px 0 var(--ink);min-height:48px}
+.opt.ok{background:#c9f2cf;border-color:#1d7a32}
+.opt.bad{background:#ffd0d4;border-color:#a3202d}
+#qFeed{margin-top:10px;font-size:16px;font-weight:700;display:none;border-radius:12px;padding:8px 12px}
+#qFeed.ok{display:block;background:#e3f8e6}
+#qFeed.bad{display:block;background:#ffe6e8}
+#pTiles,#pAns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0;min-height:70px}
+.tile{font:inherit;width:64px;height:70px;border:3px solid var(--ink);border-radius:12px;background:linear-gradient(#ffb26b,#ff8a2b);box-shadow:0 4px 0 var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}
+.tile b{font-size:26px;line-height:1}.tile small{font-size:13px;font-weight:900}
+.tile.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.res{text-align:center}
+.res .big{font-size:42px;margin:0}
+.res table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px;text-align:left}
+.res td,.res th{padding:5px 6px;border-bottom:1px solid #e2dcf3}
+.plus{font-size:24px;font-weight:900;color:#c98a00}
+#hud{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:3;display:none}
+#portrait{z-index:9;background:var(--p2);flex-direction:column;text-align:center;gap:10px;font-size:22px}
+body.playing.touch #portrait.need{display:flex}
+input.code{font:inherit;font-size:16px;padding:8px 10px;border:3px solid var(--ink);border-radius:10px;width:150px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Spielfeld"></canvas>
+<div id="hud"><button class="mini" id="btnPause" aria-label="Pause">⏸ Pause</button></div>
+
+<!-- Lobby -->
+<div id="lobby" class="screen show">
+  <div class="lTop">
+    <a class="mini" href="../">← Spiele-Menü</a>
+    <div class="logo tx">BYTE <span>BRAWL</span></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="trophy tx">🏆 <span id="troph">0</span></div>
+      <button class="mini" id="btnSound" aria-label="Ton an oder aus">🔊</button>
+    </div>
+  </div>
+  <div class="lMain">
+    <div class="bBox">
+      <div class="bStage">
+        <button class="arrow" id="prevB" aria-label="Vorheriger Kämpfer">◀</button>
+        <canvas id="pv" width="440" height="440" aria-hidden="true"></canvas>
+        <button class="arrow" id="nextB" aria-label="Nächster Kämpfer">▶</button>
+      </div>
+      <div class="bName tx" id="bName"></div>
+      <div class="bRole" id="bRole"></div>
+      <div class="bDesc" id="bDesc"></div>
+      <div class="bLock" id="bLock"></div>
+    </div>
+    <div class="mBox">
+      <div class="sect tx">Spielmodus wählen</div>
+      <div id="modes"></div>
+      <div class="row" style="justify-content:space-between;margin-top:2px">
+        <div class="seg" id="diff" role="group" aria-label="Schwierigkeit">
+          <button data-d="leicht">Leicht</button><button data-d="normal">Normal</button>
+        </div>
+        <button class="mini" id="btnHelp">❓ Anleitung</button>
+      </div>
+      <button class="btn" id="btnPlay">Spielen</button>
+    </div>
+  </div>
+  <div class="lFoot">TuN Klasse 6 · Mediennutzung: Smartphone und KI · Spielstand bleibt nur auf diesem Gerät</div>
+</div>
+
+<!-- Briefing -->
+<div id="brief" class="screen dim"><div class="card">
+  <h2 id="brTitle"></h2><div class="sub" id="brSub"></div>
+  <div class="goal" id="brGoal"></div>
+  <b>Das musst du wissen:</b><ul id="brKnow"></ul>
+  <div class="ctrl" id="brCtrl"></div>
+  <div class="row"><button class="btn grey" id="brBack">Zurück</button><button class="btn" id="brGo">Los!</button></div>
+</div></div>
+
+<!-- Fragekiste -->
+<div id="quiz" class="screen dim"><div class="card">
+  <div class="qhead"><b id="qTitle" style="font-size:20px">📦 Fragekiste</b><span class="chip" id="qTopic"></span></div>
+  <div id="qPrompt"></div>
+  <div id="qText"></div>
+  <div id="qOpts"></div>
+  <div id="qFeed"></div>
+  <div class="row"><button class="btn" id="qNext" style="display:none">Weiter</button></div>
+</div></div>
+
+<!-- Paket-Puzzle -->
+<div id="puzzle" class="screen dim"><div class="card" style="text-align:center">
+  <h2>📱 Der Empfänger setzt zusammen</h2>
+  <p>Die Pakete sind durcheinander angekommen. Tippe sie in der richtigen Reihenfolge an: <b>1, 2, 3 …</b></p>
+  <div id="pAns"></div><div id="pTiles"></div>
+  <div id="pMsg" style="font-weight:800;min-height:24px"></div>
+</div></div>
+
+<!-- Faktencheck-Finale -->
+<div id="finale" class="screen dim"><div class="card">
+  <div class="qhead"><b style="font-size:20px">🔎 Faktencheck-Finale</b><span class="chip" id="fCount"></span></div>
+  <p style="margin:4px 0">Die KI behauptet etwas. Stimmt das – oder hat sie es sich ausgedacht?</p>
+  <div id="fText" style="font-size:21px;font-weight:800;margin:10px 0;background:#f3f0ff;border-radius:12px;padding:12px">…</div>
+  <div class="row" id="fBtns"><button class="btn blue" id="fTrue">✔ Stimmt</button><button class="btn" id="fFalse">✗ Ausgedacht</button></div>
+  <div id="fFeed" style="font-weight:700;margin-top:10px;min-height:24px"></div>
+  <div class="row"><button class="btn" id="fNext" style="display:none">Weiter</button></div>
+</div></div>
+
+<!-- Pause -->
+<div id="pause" class="screen dim"><div class="card" style="text-align:center;max-width:380px">
+  <h2>Pause</h2>
+  <div class="row" style="flex-direction:column">
+    <button class="btn" id="pResume">Weiter</button>
+    <button class="btn blue" id="pRestart">Neu starten</button>
+    <button class="btn grey" id="pQuit">Zur Lobby</button>
+  </div>
+</div></div>
+
+<!-- Ergebnis -->
+<div id="result" class="screen dim"><div class="card res">
+  <p class="big tx" id="rTitle"></p>
+  <div id="rMsg" style="font-weight:800;margin-bottom:6px"></div>
+  <div class="plus" id="rPlus"></div>
+  <div id="rUnlock" style="font-weight:900;color:#6a3fd0"></div>
+  <table id="rTable"></table>
+  <div id="rTip" style="font-size:15px"></div>
+  <div class="row"><button class="btn blue" id="rAgain">Nochmal</button><button class="btn" id="rLobby">Zur Lobby</button></div>
+</div></div>
+
+<!-- Anleitung -->
+<div id="help" class="screen dim"><div class="card">
+  <h2>❓ So spielst du Byte Brawl</h2>
+  <ul>
+    <li><b>Ziel:</b> Erfülle die Aufgabe des Spielmodus, bevor die Zeit abläuft. Spam-Bots versuchen dich aufzuhalten.</li>
+    <li><b>Laufen:</b> linker Daumen (Handy) oder WASD/Pfeiltasten (PC).</li>
+    <li><b>Schießen:</b> rechter Daumen ziehen und loslassen. Kurz tippen = automatisch zielen. Am PC: mit der Maus zielen und klicken.</li>
+    <li><b>Munition:</b> Die drei orangen Balken unter dir laden sich von selbst nach.</li>
+    <li><b>Büsche:</b> Im Busch bist du versteckt – bis du schießt.</li>
+    <li><b>📦 Fragekisten:</b> Lauf hinein und beantworte die Frage. Richtig = Super sofort voll!</li>
+    <li><b>★ Super:</b> Lädt sich auch durch Treffer auf. Handy: Super-Knopf ziehen und loslassen. PC: Leertaste, E oder Rechtsklick.</li>
+    <li><b>🏆 Trophäen:</b> Sieg +8, sonst +2, dazu +1 für jede richtige Antwort. Mit Trophäen schaltest du neue Kämpfer frei.</li>
+  </ul>
+  <div class="ctrl">Lehrer-Code (schaltet alle Kämpfer frei): <input class="code" id="codeIn" autocomplete="off" aria-label="Lehrer-Code"> <button class="mini" style="color:var(--ink);background:#e7e1fb;border-color:#b9acea" id="codeBtn">OK</button> <span id="codeMsg"></span></div>
+  <div class="row"><button class="btn" id="helpClose">Verstanden</button></div>
+</div></div>
+
+<div id="portrait" class="screen"><div style="font-size:64px">🔄</div><div class="tx">Bitte das Handy quer halten</div></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   INHALTE – Lerninhalte der Reihe „Mediennutzung“ (Klasse 6)
+   ===================================================================== */
+const TOPICS = {
+  medien:   { name: "Mein Medientag",            ab: "AB 1" },
+  bauteile: { name: "Bauteile des Smartphones",  ab: "AB 2" },
+  sensoren: { name: "Sensoren",                  ab: "AB 2" },
+  daten:    { name: "Datenpakete",               ab: "AB 3" },
+  schutz:   { name: "Gefahren und Selbstschutz", ab: "AB 4" },
+  apps:     { name: "Tricks der Apps",           ab: "AB 5" },
+  ki:       { name: "Wie lernt eine KI?",        ab: "AB 6" },
+  prompts:  { name: "Gute Prompts (RAKFE)",      ab: "AB 7" },
+  kritisch: { name: "KI kritisch nutzen",        ab: "AB 8" }
+};
+// a[0] ist immer richtig; die Reihenfolge wird beim Anzeigen gemischt.
+const QUESTIONS = [
+  {t:"medien",q:"Was zeigt dir „Bildschirmzeit“ oder „Digitales Wohlbefinden“?",a:["Wie lange du welche Apps nutzt","Wie viel Akku noch übrig ist","Wie schnell dein Internet ist"],e:"Diese Funktion zeigt, wie lange du welche Apps nutzt."},
+  {t:"medien",q:"Was liest du bei einem Diagramm zuerst?",a:["Titel, Quelle und Achsen","Nur die größte Zahl","Nur die Farben"],e:"Erst Überblick: Titel, Quelle und Achsen. Dann beschreiben, vergleichen, erklären."},
+  {t:"medien",q:"Die höchste Säule in einem Säulendiagramm zeigt …",a:["den größten Wert","den kleinsten Wert","immer einen Fehler"],e:"Je höher die Säule, desto größer der Wert."},
+  {t:"medien",q:"Messenger 62 Minuten + Videos 58 Minuten. Wie viel ist das zusammen?",a:["120 Minuten","100 Minuten","112 Minuten"],e:"62 + 58 = 120 Minuten – das sind 2 Stunden."},
+  {t:"medien",q:"120 Minuten sind …",a:["2 Stunden","1,2 Stunden","12 Stunden"],e:"Eine Stunde hat 60 Minuten: 120 : 60 = 2."},
+  {t:"medien",q:"Wofür nutzte die Klasse 8b ihr Handy am wenigsten?",a:["Schule und Lernen","Messenger","Videos"],e:"Schule und Lernen hatte mit 12 Minuten die kleinste Säule."},
+
+  {t:"bauteile",q:"Welches Bauteil ist das „Gehirn“ des Smartphones?",a:["Der Prozessor","Der Akku","Das Schutzglas"],e:"Der Prozessor sitzt auf der Hauptplatine und verarbeitet alle Daten."},
+  {t:"bauteile",q:"Was macht der Akku?",a:["Er speichert elektrische Energie","Er erkennt deinen Finger","Er zeigt das Bild an"],e:"Der Akku speichert die Energie und versorgt das Handy."},
+  {t:"bauteile",q:"Was erkennt der Touchscreen?",a:["Wo dein Finger tippt","Wie hell es ist","Wo du gerade bist"],e:"Ein Gitter aus Leiterbahnen merkt, wo sich die elektrische Ladung verändert."},
+  {t:"bauteile",q:"Welches Teil liegt ganz oben?",a:["Das Schutzglas","Der Akku","Die Hauptplatine"],e:"Ganz oben schützt das kratzfeste Schutzglas alles darunter."},
+  {t:"bauteile",q:"Wozu sind die Antennen im Rahmen da?",a:["Für Funk, WLAN und Bluetooth","Zum Aufladen","Für die Kamera"],e:"Über die Antennen verbindet sich das Handy mit Funkmast, WLAN und Bluetooth."},
+  {t:"bauteile",q:"Woraus besteht ein Display?",a:["Aus Millionen kleiner Bildpunkte (Pixel)","Aus Glasfaserkabeln","Aus kleinen Batterien"],e:"Die Pixel leuchten rot, grün und blau und erzeugen so jedes Bild."},
+  {t:"bauteile",q:"Warum geht der Touchscreen mit dicken Handschuhen nicht?",a:["Der Stoff leitet die Ladung des Fingers nicht weiter","Der Handschuh ist zu schwer","Das Display ist zu kalt"],e:"Der Touchscreen braucht die elektrische Ladung deines Fingers."},
+  {t:"bauteile",q:"Wohin gehört ein altes Handy?",a:["In eine Sammelbox zum Recycling","In den Hausmüll","In die Biotonne"],e:"Darin stecken wertvolle Rohstoffe. Akkus können im Hausmüll sogar brennen."},
+  {t:"bauteile",q:"Welche Rohstoffe braucht man für den Akku?",a:["Lithium und Kobalt","Holz und Papier","Sand und Wasser"],e:"Kobalt wird oft unter gefährlichen Bedingungen abgebaut – Recycling hilft."},
+  {t:"bauteile",q:"Was ist eine Explosionszeichnung?",a:["Ein Gerät, dessen Teile auseinandergezogen gezeichnet sind","Ein Foto von einem kaputten Handy","Eine Zeichnung von einem Feuerwerk"],e:"So sieht man, in welcher Reihenfolge die Teile übereinanderliegen."},
+
+  {t:"sensoren",q:"Du drehst das Handy quer und das Video wird groß. Welcher Sensor merkt das?",a:["Beschleunigungssensor","Lichtsensor","Fingerabdrucksensor"],e:"Der Beschleunigungssensor merkt, ob das Handy hochkant oder quer ist."},
+  {t:"sensoren",q:"Beim Telefonieren wird der Bildschirm am Ohr dunkel. Welcher Sensor?",a:["Näherungssensor","GPS-Empfänger","Magnetometer"],e:"Der Näherungssensor merkt, dass etwas direkt vor dem Display ist."},
+  {t:"sensoren",q:"In der Sonne wird das Display heller. Welcher Sensor?",a:["Lichtsensor","Gyroskop","Näherungssensor"],e:"Der Lichtsensor misst, wie hell die Umgebung ist."},
+  {t:"sensoren",q:"Wie findet die Karten-App heraus, wo du bist?",a:["Mit dem GPS-Empfänger","Mit dem Lichtsensor","Mit dem Mikrofon"],e:"Der GPS-Empfänger nutzt Signale von Satelliten."},
+  {t:"sensoren",q:"Welcher Sensor hilft dem Schrittzähler?",a:["Beschleunigungssensor","Lichtsensor","Fingerabdrucksensor"],e:"Bei jedem Schritt bewegt sich das Handy – der Beschleunigungssensor merkt das."},
+  {t:"sensoren",q:"Was misst das Magnetometer?",a:["Das Magnetfeld der Erde – wie ein Kompass","Die Temperatur","Die Lautstärke"],e:"So weiß die Karten-App, in welche Richtung du schaust."},
+
+  {t:"daten",q:"Wie viele Bits ergeben ein Byte?",a:["8","10","2"],e:"Acht Bits (Nullen oder Einsen) ergeben ein Byte."},
+  {t:"daten",q:"Was passiert mit einem großen Foto beim Verschicken?",a:["Es wird in viele Datenpakete zerlegt","Es wird kleiner gemalt","Es wird ausgedruckt"],e:"Große Dateien reisen in vielen kleinen, nummerierten Paketen."},
+  {t:"daten",q:"Wohin funkt dein Handy eine Nachricht zuerst?",a:["Zum nächsten Funkmast","Direkt zum Empfänger","Zum Mond"],e:"Weg: Handy → Funkmast → Server → Empfänger."},
+  {t:"daten",q:"Wer leitet die Nachricht beim Messenger weiter?",a:["Der Server des Messenger-Dienstes","Der Akku","Die Handyhülle"],e:"Der Server schickt die Pakete weiter, sobald der Empfänger erreichbar ist."},
+  {t:"daten",q:"Die Pakete kommen durcheinander an. Was macht das Empfänger-Handy?",a:["Es setzt sie nach ihren Nummern zusammen","Es löscht sie","Es schickt sie zurück"],e:"Jedes Paket hat eine Nummer – so entsteht die richtige Reihenfolge."},
+  {t:"daten",q:"Was ist am größten?",a:["1 MB","1 KB","1 Byte"],e:"1 MB = 1.000 KB, 1 KB = 1.000 Byte."},
+  {t:"daten",q:"Was braucht meist am meisten Datenvolumen?",a:["Videos schauen","Eine Textnachricht schreiben","Auf die Uhr schauen"],e:"1 Minute Video in HD braucht etwa 50 MB, eine Textnachricht nur etwa 1 KB."},
+  {t:"daten",q:"Was bedeutet „gedrosselt“?",a:["Das Internet wird sehr langsam","Das Handy wird lauter","Der Akku lädt schneller"],e:"Ist das Datenvolumen aufgebraucht, wird das Internet stark verlangsamt."},
+  {t:"daten",q:"Wodurch reisen Daten vom Funkmast zum Server meist?",a:["Durch Glasfaserkabel","Durch Wasserleitungen","Mit der Post"],e:"Glasfaserkabel übertragen Daten sehr schnell durch das Internet."},
+
+  {t:"schutz",q:"Eine Taschenlampen-App will deine Kontakte. Was tust du?",a:["Nicht erlauben – sie braucht das nicht","Erlauben, ist doch egal","Allen Freunden Bescheid sagen"],e:"Faustregel: Eine App bekommt nur, was sie für ihre Aufgabe braucht."},
+  {t:"schutz",q:"Welches Passwort ist am sichersten?",a:["Tor-Fenster-Kakao-Blitz-17","123456","lisa2011"],e:"Lang, ohne Namen und Geburtsjahr – das ist schwer zu erraten."},
+  {t:"schutz",q:"Darfst du deinem besten Freund dein Passwort sagen?",a:["Nein, Passwörter gibt man nie weiter","Ja, Freunden schon","Nur, wenn er lieb fragt"],e:"Passwörter bleiben geheim – auch vor Freunden."},
+  {t:"schutz",q:"„Dein Account wird in 24 Stunden gesperrt! Klick sofort hier!“ Das ist …",a:["wahrscheinlich Betrug","eine echte Warnung","ein Gewinnspiel"],e:"Zeitdruck und ein Link zum Anmelden sind typische Warnzeichen."},
+  {t:"schutz",q:"Woran erkennst du Betrug oft?",a:["Zeitdruck, Gewinne und seltsame Links","An einer freundlichen Begrüßung","An Bildern von Tieren"],e:"Betrüger drängeln, locken mit Gewinnen und wollen Geld oder Daten."},
+  {t:"schutz",q:"„Hallo, hier ist Mama, neue Nummer. Schick mir 50 €!“ Was tust du?",a:["Mama über die alte Nummer anrufen","Sofort Geld schicken","Die neue Nummer speichern"],e:"Immer über den bekannten Weg nachfragen – nie über die neue Nummer."},
+  {t:"schutz",q:"Darf Tom ein Klassenfoto posten, ohne zu fragen?",a:["Nein, alle müssen einverstanden sein","Ja, Fotos sind immer erlaubt","Ja, wenn das Foto schön ist"],e:"Recht am eigenen Bild: Jeder entscheidet selbst über Fotos von sich."},
+  {t:"schutz",q:"Was ist Cybermobbing?",a:["Jemanden im Internet immer wieder fertigmachen","Ein Computerspiel","Ein neues Handy kaufen"],e:"Cybermobbing verletzt – Betroffene brauchen Hilfe."},
+  {t:"schutz",q:"Du wirst im Chat gemobbt. Was hilft?",a:["Screenshots sichern und Erwachsenen Bescheid sagen","Zurückbeleidigen","Alles löschen und schweigen"],e:"Beweise sichern, blockieren, melden und Vertrauenspersonen einweihen."},
+  {t:"schutz",q:"Du liest mit, wie jemand gemobbt wird. Was ist richtig?",a:["Nicht mitmachen und Hilfe holen","Mitlachen","Weiterleiten"],e:"Wer schweigt, lässt die Täter gewähren. Steh der Person bei!"},
+  {t:"schutz",q:"Was ist die Zwei-Faktor-Anmeldung?",a:["Zum Passwort kommt noch ein Code dazu","Zwei Passwörter auf einem Zettel","Zwei Handys gleichzeitig"],e:"Ein gestohlenes Passwort allein reicht dann nicht mehr."},
+  {t:"schutz",q:"Wie lautet die „Nummer gegen Kummer“?",a:["116 111","110","112"],e:"Kostenlos und anonym. 110 ist die Polizei, 112 die Feuerwehr."},
+
+  {t:"apps",q:"Viele Apps sind kostenlos. Womit verdienen die Firmen Geld?",a:["Vor allem mit Werbung","Mit Spenden von Lehrern","Gar nicht"],e:"Je länger du bleibst, desto mehr Werbung siehst du."},
+  {t:"apps",q:"Was ist „Endlos-Scrollen“?",a:["Die Seite hat kein Ende – man hört schwer auf","Man scrollt mit beiden Händen","Eine Sportart"],e:"Ohne Seitenende fehlt das Signal zum Aufhören."},
+  {t:"apps",q:"Wozu gibt es Streaks (Serien)?",a:["Damit du jeden Tag wiederkommst","Damit der Akku länger hält","Damit Fotos schöner werden"],e:"Wer einen Tag auslässt, verliert die Serie – das macht Druck."},
+  {t:"apps",q:"Was macht Autoplay?",a:["Das nächste Video startet von allein","Das Handy spielt nachts Musik","Das Spiel spielt sich selbst"],e:"So entscheidest du gar nicht mehr selbst, ob du weiterschaust."},
+  {t:"apps",q:"Was ist ein Algorithmus?",a:["Ein Rechenverfahren, das z. B. Videos für dich auswählt","Ein Tier im Internet","Ein Handy-Modell"],e:"Der Algorithmus wertet deine Daten aus und zeigt, was dich festhält."},
+  {t:"apps",q:"Welcher Tipp hilft gegen zu viel Handyzeit?",a:["Benachrichtigungen ausschalten","Noch mehr Apps installieren","Das Handy mit ins Bett nehmen"],e:"Ohne Push-Nachrichten wirst du seltener zurückgelockt."},
+  {t:"apps",q:"Warum sammelt eine App Daten über dich?",a:["Um dir passende Inhalte und Werbung zu zeigen","Um dein Handy zu reparieren","Um deine Hausaufgaben zu machen"],e:"Mehr Daten = passendere Inhalte = du bleibst länger = mehr Werbung."},
+
+  {t:"ki",q:"Wie lernt eine KI?",a:["Aus vielen Beispielen mit der richtigen Antwort","Durch Lesen in der Nacht","Gar nicht, sie weiß alles"],e:"Sie sucht in den Beispielen nach Mustern."},
+  {t:"ki",q:"Wie nennt man die Beispiele, mit denen eine KI lernt?",a:["Trainingsdaten","Turnschuhe","Pixel"],e:"Trainingsdaten = Beispiele mit der richtigen Antwort."},
+  {t:"ki",q:"Eine KI kennt nur rote Äpfel. Was sagt sie zu einem grünen Apfel?",a:["Wahrscheinlich „Birne“","Ganz sicher „Apfel“","Gar nichts"],e:"Sie hat gelernt: rot = Apfel. Das ist ein falsches Muster."},
+  {t:"ki",q:"Was ist Bias?",a:["Eine Verzerrung durch einseitige Trainingsdaten","Ein Sensor im Handy","Ein Passwort"],e:"Einseitige Daten führen zu falschen Mustern – das heißt Bias."},
+  {t:"ki",q:"Wie wird die Obst-KI besser?",a:["Mit Äpfeln und Birnen in allen Farben","Mit noch mehr roten Äpfeln","Mit weniger Beispielen"],e:"Vielfältige Trainingsdaten = bessere KI."},
+  {t:"ki",q:"Wie schreibt ein Chatbot seine Antworten?",a:["Er rechnet aus, welches Wort am wahrscheinlichsten folgt","Er fragt heimlich einen Menschen","Er kopiert immer aus dem Schulbuch"],e:"Wort für Wort das wahrscheinlichste nächste Wort."},
+  {t:"ki",q:"Ein Chatbot klingt sehr sicher. Stimmt die Antwort dann immer?",a:["Nein, er kann sich trotzdem irren","Ja, immer","Nur am Montag"],e:"Überzeugend klingen heißt nicht richtig sein."},
+  {t:"ki",q:"Was ist der Unterschied zwischen KI und einem normalen Programm?",a:["Die KI findet Regeln selbst in Daten","Die KI hat einen eigenen Akku","Es gibt keinen Unterschied"],e:"Ein normales Programm folgt Regeln, die ein Mensch aufgeschrieben hat."},
+
+  {t:"prompts",q:"Was ist ein Prompt?",a:["Die Anweisung, die du der KI gibst","Ein Teil des Akkus","Ein Computervirus"],e:"Je genauer der Prompt, desto besser die Antwort."},
+  {t:"prompts",q:"Wofür steht das R in RAKFE?",a:["Rolle","Rechnen","Regel"],e:"R = Rolle, A = Aufgabe, K = Kontext, F = Format, E = Einschränkung."},
+  {t:"prompts",q:"„Antworte in 5 Sätzen.“ Welcher Baustein ist das?",a:["Format","Rolle","Kontext"],e:"Format: Wie lang? Welche Form?"},
+  {t:"prompts",q:"„Ich bin in Klasse 6.“ Welcher Baustein ist das?",a:["Kontext","Format","Aufgabe"],e:"Kontext: Für wen? Wozu?"},
+  {t:"prompts",q:"Welcher Prompt ist am besten?",a:["„Erkläre einem Sechstklässler in 5 Sätzen, wie ein Akku funktioniert.“","„Akku.“","„Schreib was.“"],e:"Er hat Aufgabe, Kontext und Format."},
+  {t:"prompts",q:"Die Antwort ist zu schwer. Was tust du?",a:["Nachsteuern: „Erkläre das einfacher.“","Den Computer ausschalten","Die Antwort abschreiben"],e:"Nachsteuern statt neu anfangen!"},
+  {t:"prompts",q:"Wie hilft dir KI am besten beim Lernen?",a:["Sie fragt dich ab: „Stell mir 5 Quizfragen.“","Sie schreibt deine Hausaufgaben","Gar nicht lesen, nur kopieren"],e:"Wer sich abfragen lässt, lernt mehr als beim Abschreiben."},
+  {t:"prompts",q:"„Benutze keine Fachwörter.“ Welcher Baustein ist das?",a:["Einschränkung","Rolle","Aufgabe"],e:"Einschränkung: Was soll die KI nicht tun?"},
+
+  {t:"kritisch",q:"Was ist eine Halluzination bei KI?",a:["Die KI erfindet etwas, das nicht stimmt","Die KI schläft","Ein Sensor geht kaputt"],e:"Deshalb wichtige Fakten immer prüfen."},
+  {t:"kritisch",q:"Wie prüfst du eine KI-Antwort?",a:["Mit verlässlichen Quellen wie dem Schulbuch","Ich frage dieselbe KI nochmal","Gar nicht"],e:"Am besten mit zwei verlässlichen Quellen."},
+  {t:"kritisch",q:"Was gehört NICHT in eine KI?",a:["Deine Adresse und Passwörter","Eine Frage zu Sensoren","„Erkläre mir das Wort Pixel.“"],e:"Persönliche Daten, Passwörter und Fotos von anderen bleiben draußen."},
+  {t:"kritisch",q:"Was ist ein Deepfake?",a:["Ein mit KI gefälschtes Bild, Video oder eine Stimme","Ein tiefer See","Ein Handy-Spiel"],e:"Frag immer: Woher stammt das Bild, wer hat es verbreitet?"},
+  {t:"kritisch",q:"Du hast für ein Plakat die Schul-KI genutzt. Was ist ehrlich?",a:["Dazuschreiben, dass ich KI genutzt habe","Es verschweigen","Sagen, ich habe alles allein gemacht"],e:"KI-Nutzung wird gekennzeichnet."},
+  {t:"kritisch",q:"Warum sollte man KI nicht für jede Kleinigkeit nutzen?",a:["Rechenzentren brauchen viel Strom","Die KI wird müde","Das Handy wird nass"],e:"Eine KI-Anfrage braucht meist viel mehr Energie als eine Websuche."},
+  {t:"kritisch",q:"Woran erkennt man ein Deepfake manchmal?",a:["Komische Hände, Schrift oder Schatten","An der Bildgröße","Gar nicht nötig – Bilder sind immer echt"],e:"Gute Deepfakes erkennt man aber oft nicht – Herkunft prüfen!"}
+];
+
+const PARTS = [
+  { name: "Rückseite",           col: "#c9d3de", edge: "#8d9aa8" },
+  { name: "Akku",                col: "#7fb77e", edge: "#4e8a4e" },
+  { name: "Hauptplatine",        col: "#3e8e6a", edge: "#22553f" },
+  { name: "Rahmen mit Antennen", col: "#b8c2cc", edge: "#e8833a" },
+  { name: "Display",             col: "#2f6fa8", edge: "#163a5c" },
+  { name: "Touchscreen",         col: "#e9f1f9", edge: "#2e75b6" },
+  { name: "Schutzglas",          col: "#ddebf7", edge: "#8fb4d6" }
+];
+
+const SCAM_MSGS = [
+  { m: "Du hast ein Handy gewonnen! Schnell Adresse eingeben!", w: "Gewinnversprechen" },
+  { m: "Dein Konto wird in 24 h gesperrt! Sofort anmelden!", w: "Zeitdruck" },
+  { m: "Hallo, hier ist Mama. Neue Nummer. Schick 50 €!", w: "falsche Bekannte, will Geld" },
+  { m: "Paket nicht zugestellt: paket-info.xyz", w: "seltsamer Link" },
+  { m: "Gratis Coins! Verrate nur dein Passwort!", w: "will dein Passwort" },
+  { m: "Letzte Chance! Nur heute 1000 Diamanten!", w: "Zeitdruck" },
+  { m: "Du bist der 1.000.000. Besucher! Preis abholen!", w: "Gewinnversprechen" },
+  { m: "Schick mir ein Foto von deinem Ausweis!", w: "will deine Daten" },
+  { m: "Klick schnell: suesse-katzen.xyz/gewinn", w: "seltsamer Link" },
+  { m: "Ich bin's, dein Freund. Neues Handy. Sag mir deinen Code!", w: "falscher Bekannter" }
+];
+const REAL_MSGS = [
+  { m: "Klassenleitung: Morgen fällt die 1. Stunde aus." },
+  { m: "Oma: Danke für das schöne Bild!" },
+  { m: "Trainer: Training heute erst um 17 Uhr." },
+  { m: "Lena: Kommst du nachher mit zum Spielplatz?" },
+  { m: "Bücherei: Dein Buch muss bis Freitag zurück." },
+  { m: "Papa: Bin um 18 Uhr zu Hause." },
+  { m: "Schule: Elternabend am Dienstag um 19 Uhr." }
+];
+
+const FRUITS = [
+  { k: "ar", name: "roter Apfel",   type: "apfel", col: "#e0443a" },
+  { k: "ag", name: "grüner Apfel",  type: "apfel", col: "#8cc152" },
+  { k: "ay", name: "gelber Apfel",  type: "apfel", col: "#f2c94c" },
+  { k: "bg", name: "grüne Birne",   type: "birne", col: "#8cc152" },
+  { k: "by", name: "gelbe Birne",   type: "birne", col: "#f2c94c" },
+  { k: "br", name: "rote Birne",    type: "birne", col: "#e0443a" }
+];
+
+const PROMPTS = [
+  { R: "Du bist ein Tierforscher.", A: "Erkläre, wie Fledermäuse im Dunkeln fliegen.", K: "Ich bin in Klasse 6.", F: "Antworte in 4 kurzen Sätzen.", E: "Benutze keine Fachwörter." },
+  { R: "Du bist eine geduldige Mathelehrerin.", A: "Erkläre mir, wie man Brüche kürzt.", K: "Ich schreibe morgen einen Test.", F: "Gib mir 3 Beispiele als Liste.", E: "Verrate nicht die Lösungen meiner Hausaufgaben." },
+  { R: "Du bist ein Technik-Experte.", A: "Erkläre, wie ein Handy-Akku funktioniert.", K: "Es ist für ein Plakat in Klasse 6.", F: "Schreibe höchstens 5 Sätze.", E: "Verwende keine Formeln." }
+];
+const LETTERS = { R: "Rolle", A: "Aufgabe", K: "Kontext", F: "Format", E: "Einschränkung" };
+
+const FACTS = [
+  { s: "Ein Byte besteht aus 8 Bits.", ok: true, e: "Stimmt: 8 Bits = 1 Byte." },
+  { s: "Der Akku ist das Gehirn des Handys.", ok: false, e: "Ausgedacht: Das Gehirn ist der Prozessor." },
+  { s: "Der Lichtsensor misst, wie hell die Umgebung ist.", ok: true, e: "Stimmt." },
+  { s: "Eine KI weiß immer, ob ihre Antwort stimmt.", ok: false, e: "Ausgedacht: KI kann sich irren und klingt trotzdem sicher." },
+  { s: "In einem Smartphone stecken mehr als 30 verschiedene Metalle.", ok: true, e: "Stimmt." },
+  { s: "Chatbots prüfen jede Antwort in zwei Büchern nach.", ok: false, e: "Ausgedacht: Chatbots berechnen wahrscheinliche Wörter – prüfen musst du." },
+  { s: "Glasfaserkabel verbinden Funkmasten mit dem Internet.", ok: true, e: "Stimmt." },
+  { s: "Der Touchscreen funktioniert mit jedem dicken Handschuh.", ok: false, e: "Ausgedacht: Der Stoff leitet die Ladung des Fingers nicht." },
+  { s: "Die Nummer gegen Kummer ist 116 111.", ok: true, e: "Stimmt – kostenlos und anonym." },
+  { s: "Das Gyroskop misst die Temperatur.", ok: false, e: "Ausgedacht: Das Gyroskop misst Drehungen." }
+];
+
+/* =====================================================================
+   KÄMPFER
+   ===================================================================== */
+const BRAWLERS = {
+  akku: { name: "Akku-Ace", role: "Allrounder", col: "#7ed957", dark: "#3f8f2a", hp: 3600, spd: 205, reload: 1.3, need: 0, charge: .12,
+    desc: "Schießt Energiebälle. Super „Powerbank“: heilt dich, macht dich schnell und schockt Gegner in der Nähe." },
+  sam:  { name: "Sensor-Sam", role: "Fernkämpfer", col: "#4fb3ff", dark: "#1f6fb5", hp: 2800, spd: 195, reload: 1.6, need: 15, charge: .16,
+    desc: "Trifft aus großer Entfernung. Super „Radar“: ein Puls trifft Gegner rundum und zeigt alle Verstecke." },
+  finn: { name: "Firewall-Finn", role: "Beschützer", col: "#ff7a3d", dark: "#c2481a", hp: 5000, spd: 185, reload: 1.1, need: 40, charge: .07,
+    desc: "Kurze Reichweite, viel Ausdauer. Super „Firewall“: baut eine Schutzmauer und schickt eine Hitzewelle los." },
+  pia:  { name: "Prompt-Pia", role: "Streuschuss", col: "#b86bff", dark: "#7130b8", hp: 3200, spd: 210, reload: 1.4, need: 80, charge: .035,
+    desc: "Feuert fünf Buchstaben auf einmal. Super „RAKFE-Combo“: fünf Buchstaben, die ihr Ziel selbst suchen." }
+};
+const BRAWLER_IDS = ["akku", "sam", "finn", "pia"];
+
+/* =====================================================================
+   KARTEN  (# Wand, ~ Wasser, b Busch, P Start, X Bot, Q Fragekiste,
+            I Gegenstand, W Werkbank, S Sender, M Funkmast, R Server,
+            E Empfänger, K Korb, B Boss)
+   ===================================================================== */
+const TILE = 64, COLS = 25, ROWS = 16, WW = COLS * TILE, WH = ROWS * TILE;
+const MAPS = {
+  bauteile: [
+    "#########################",
+    "#..I...bbb.....I...bbb.X#",
+    "#......bbb.........bbb..#",
+    "#..Q...###...~~~...###..#",
+    "#.............I.....I...#",
+    "#bb..I...#.........#....#",
+    "#bb......#..bbbbb..#..Q.#",
+    "#...P.W..#..bb.bb..#..I.#",
+    "#........#..bbbbb..#....#",
+    "#bb......#.........#..X.#",
+    "#bb..I.......I..........#",
+    "#..Q...###...~~~...###..#",
+    "#......bbb.........bbb.I#",
+    "#..I...bbb..Q..I...bbbX.#",
+    "#...............Q.....X.#",
+    "#########################"],
+  daten: [
+    "#########################",
+    "#.I....bbb......bbb...I.#",
+    "#......bbb..Q...bbb.....#",
+    "#..S...###.....###......#",
+    "#.........I..........X..#",
+    "#bb...#.....###.....#..b#",
+    "#bb.M.#.....#R#.....#.Eb#",
+    "#bb...#.....#.#.....#..b#",
+    "#..P..#.....I.......#...#",
+    "#.....###.........###...#",
+    "#.I.......~~~~~.......I.#",
+    "#..Q...bbb.......bbb..Q.#",
+    "#......bbb...I...bbb..X.#",
+    "#..X......Q......I......#",
+    "#.........I...........X.#",
+    "#########################"],
+  scam: [
+    "#########################",
+    "#X....bbb.......bbb....X#",
+    "#.....bbb...Q...bbb.....#",
+    "#..##.......bbb.....##..#",
+    "#..##...##..bbb..##.##..#",
+    "#.......##.......##.....#",
+    "#bbb..Q.....###.....Q.bb#",
+    "#bbb........#P#........b#",
+    "#bbb...................b#",
+    "#.......##.......##.....#",
+    "#..##...##..bbb..##.##..#",
+    "#..##.......bbb.....##..#",
+    "#.....bbb...Q...bbb.....#",
+    "#X....bbb.......bbb....X#",
+    "#..........X............#",
+    "#########################"],
+  bias: [
+    "#########################",
+    "#I..I..bbb..I...#.......#",
+    "#......bbb...Q..#...X...#",
+    "#..I.......I....#.......#",
+    "#.....##........b.......#",
+    "#.I...##...I....b...B...#",
+    "#..I.......~~...........#",
+    "#.P..K.....~~..I........#",
+    "#..I.......~~...........#",
+    "#.I...##...I....b.......#",
+    "#.....##........b.......#",
+    "#..I.......I....#.......#",
+    "#......bbb......#...X...#",
+    "#I..I..bbb..I...#....Q..#",
+    "#...Q.....Q.....#..Q....#",
+    "#########################"],
+  prompt: [
+    "#########################",
+    "#I.....bbb.......bbb...I#",
+    "#......bbb...X...bbb....#",
+    "#..##.........Q.....##..#",
+    "#..##..##.........##.##.#",
+    "#.....I##..bbbbb..##....#",
+    "#X.........bb.bb.......X#",
+    "#.Q...........I.......Q.#",
+    "#..........bb.bb........#",
+    "#.....##...bbbbb..##.I..#",
+    "#..##..##.........##.##.#",
+    "#..##.........P.....##..#",
+    "#......bbb.......bbb....#",
+    "#I.....bbb...Q...bbb...I#",
+    "#...X...................#",
+    "#########################"]
+};
+
+/* =====================================================================
+   SPEICHER
+   ===================================================================== */
+const SAVE_KEY = "byte-brawl-v1", MENU_KEY = "byte-brawl-fortschritt-v1";
+function defSave() { return { trophies: 0, brawler: "akku", mode: "bauteile", diff: "leicht", sound: true, won: {}, stats: {}, unlockAll: false }; }
+function loadSave() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s === "object") return Object.assign(defSave(), s); } catch (e) {}
+  return defSave();
+}
+let save = loadSave();
+function store() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    const all = MODES.every(m => save.won[m.id]);
+    localStorage.setItem(MENU_KEY, JSON.stringify({ arena: { done: all } }));
+  } catch (e) {}
+}
+function unlocked(id) { return save.unlockAll || save.trophies >= BRAWLERS[id].need; }
+
+/* =====================================================================
+   TON (wird im Browser erzeugt)
+   ===================================================================== */
+let AC = null;
+function snd(kind) {
+  if (!save.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const now = AC.currentTime;
+    const tone = (f1, f2, dur, type, vol, delay) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type; o.frequency.setValueAtTime(f1, now + delay); o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), now + delay + dur);
+      g.gain.setValueAtTime(vol, now + delay); g.gain.exponentialRampToValueAtTime(0.0008, now + delay + dur);
+      o.connect(g); g.connect(AC.destination); o.start(now + delay); o.stop(now + delay + dur + .02);
+    };
+    if (kind === "shoot") tone(520, 260, .08, "square", .05, 0);
+    else if (kind === "hit") tone(180, 90, .07, "sawtooth", .06, 0);
+    else if (kind === "pick") { tone(660, 990, .1, "sine", .12, 0); }
+    else if (kind === "ok") { tone(523, 523, .1, "triangle", .14, 0); tone(659, 659, .1, "triangle", .14, .09); tone(784, 784, .16, "triangle", .14, .18); }
+    else if (kind === "bad") tone(220, 110, .3, "sawtooth", .09, 0);
+    else if (kind === "super") { tone(300, 1200, .35, "sawtooth", .08, 0); tone(600, 1800, .35, "sine", .08, .05); }
+    else if (kind === "boom") tone(140, 40, .3, "square", .1, 0);
+    else if (kind === "win") { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .18, "triangle", .15, i * .12)); }
+    else if (kind === "down") tone(400, 80, .5, "triangle", .12, 0);
+  } catch (e) {}
+}
+
+/* =====================================================================
+   HILFSFUNKTIONEN
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const OUT = "#1a1033";
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function stext(c, txt, x, y, size, fill, align, base) {
+  c.font = "900 " + size + "px 'Trebuchet MS', system-ui, sans-serif";
+  c.textAlign = align || "center"; c.textBaseline = base || "middle";
+  c.lineJoin = "round"; c.lineWidth = Math.max(2, size * .2); c.strokeStyle = OUT; c.strokeText(txt, x, y);
+  c.fillStyle = fill || "#fff"; c.fillText(txt, x, y);
+}
+function wrap(c, txt, maxW) {
+  const words = txt.split(" "), lines = []; let line = "";
+  for (const w of words) { const t = line ? line + " " + w : w; if (c.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line); return lines;
+}
+
+/* =====================================================================
+   ZEICHNEN: Kämpfer, Bots, Gegenstände
+   ===================================================================== */
+function drawBrawler(c, type, x, y, r, ang, flash, t) {
+  const B = BRAWLERS[type];
+  c.save(); c.translate(x, y);
+  c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, r * .9, r * .95, r * .32, 0, 0, 7); c.fill();
+  c.translate(0, Math.sin(t * 7) * r * .04);
+  const dx = Math.cos(ang), dy = Math.sin(ang);
+  c.lineJoin = "round"; c.lineWidth = r * .16; c.strokeStyle = OUT;
+  const weapon = () => {
+    c.save(); c.rotate(ang);
+    rr(c, r * .3, -r * .2, r * 1.0, r * .4, r * .14); c.fillStyle = "#3d3a52"; c.fill(); c.stroke();
+    c.fillStyle = type === "akku" ? "#ffe14d" : type === "sam" ? "#8ff0ff" : type === "finn" ? "#ffb02e" : "#ffd1ff";
+    rr(c, r * 1.05, -r * .16, r * .28, r * .32, r * .1); c.fill(); c.stroke();
+    c.restore();
+  };
+  if (dy < 0) weapon();
+  if (type === "pia") { c.fillStyle = B.dark; c.beginPath(); c.arc(-dx * r * .7, -r * .55, r * .38, 0, 7); c.fill(); c.stroke(); }
+  if (type === "akku") {
+    rr(c, -r * .3, -r * 1.22, r * .6, r * .34, r * .1); c.fillStyle = "#d9d9d9"; c.fill(); c.stroke();
+    rr(c, -r * .82, -r * .98, r * 1.64, r * 1.9, r * .38); c.fillStyle = B.col; c.fill(); c.stroke();
+    c.save(); rr(c, -r * .82, r * .25, r * 1.64, r * .67, r * .38); c.clip(); c.fillStyle = B.dark; c.fillRect(-r, r * .25, r * 2, r); c.restore();
+    rr(c, -r * .82, -r * .98, r * 1.64, r * 1.9, r * .38); c.stroke();
+    c.fillStyle = "#ffe14d"; c.beginPath(); c.moveTo(r * .1, r * .3); c.lineTo(-r * .22, r * .62); c.lineTo(0, r * .62); c.lineTo(-r * .1, r * .9); c.lineTo(r * .24, r * .52); c.lineTo(r * .02, r * .52); c.closePath(); c.fill(); c.lineWidth = r * .07; c.stroke(); c.lineWidth = r * .16;
+  } else {
+    if (type === "sam") {
+      c.beginPath(); c.moveTo(r * .2, -r * .8); c.lineTo(r * .55, -r * 1.45); c.stroke();
+      c.fillStyle = "#ff4d6d"; c.beginPath(); c.arc(r * .55, -r * 1.45, r * .17 + Math.sin(t * 8) * r * .03, 0, 7); c.fill(); c.lineWidth = r * .08; c.stroke(); c.lineWidth = r * .16;
+    }
+    if (type === "finn") {
+      const fl = ["#ffd23f", "#ff9a2e", "#ff5a2e"];
+      for (let i = -1; i <= 1; i++) { c.fillStyle = fl[i + 1]; c.beginPath(); c.moveTo(i * r * .45 - r * .25, -r * .7); c.quadraticCurveTo(i * r * .5, -r * (1.55 + Math.sin(t * 9 + i) * .12), i * r * .45 + r * .25, -r * .7); c.closePath(); c.fill(); c.lineWidth = r * .08; c.stroke(); }
+      c.lineWidth = r * .16;
+    }
+    c.fillStyle = B.col; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+    c.save(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.clip(); c.fillStyle = B.dark; c.fillRect(-r, r * .35, r * 2, r); c.restore();
+    c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke();
+    if (type === "sam") { c.fillStyle = "#24304d"; rr(c, -r * .82, -r * .42, r * 1.64, r * .36, r * .15); c.fill(); }
+    if (type === "pia") { c.lineWidth = r * .14; c.beginPath(); c.arc(0, -r * .05, r * 1.02, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); c.fillStyle = "#ffd1ff"; rr(c, -r * 1.12, -r * .32, r * .3, r * .5, r * .1); c.fill(); c.stroke(); rr(c, r * .82, -r * .32, r * .3, r * .5, r * .1); c.fill(); c.stroke(); c.lineWidth = r * .16; }
+  }
+  // Gesicht
+  const ex = dx * r * .14, ey = dy * r * .1;
+  for (const s of [-1, 1]) {
+    c.fillStyle = "#fff"; c.beginPath(); c.ellipse(s * r * .33 + ex, -r * .22 + ey, r * .2, r * .25, 0, 0, 7); c.fill(); c.lineWidth = r * .07; c.stroke();
+    c.fillStyle = OUT; c.beginPath(); c.arc(s * r * .33 + ex * 1.6, -r * .2 + ey * 1.6, r * .1, 0, 7); c.fill();
+  }
+  c.lineWidth = r * .08; c.beginPath(); c.arc(ex, r * .1 + ey, r * .26, .2, Math.PI - .2); c.stroke(); c.lineWidth = r * .16;
+  if (type === "finn") { c.save(); c.rotate(ang); rr(c, r * .55, -r * .7, r * .35, r * 1.4, r * .15); c.fillStyle = "#c8ccd8"; c.fill(); c.stroke(); c.fillStyle = "#ff7a3d"; c.fillRect(r * .65, -r * .1, r * .15, r * .2); c.restore(); }
+  if (type === "pia") { stext(c, "P", r * .02, r * .6, r * .5, "#ffe14d"); }
+  if (dy >= 0) weapon();
+  if (flash > 0) { c.globalAlpha = Math.min(.7, flash * 6); c.fillStyle = "#fff"; c.beginPath(); c.arc(0, 0, r * 1.05, 0, 7); c.fill(); c.globalAlpha = 1; }
+  c.restore();
+}
+
+function drawBot(c, b, t) {
+  const r = b.r;
+  c.save(); c.translate(b.x, b.y);
+  c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, r * .95, r, r * .3, 0, 0, 7); c.fill();
+  c.translate(0, Math.sin(t * 6 + b.seed) * r * .04);
+  c.lineJoin = "round"; c.lineWidth = Math.max(4, r * .14); c.strokeStyle = OUT;
+  c.save(); c.rotate(b.ang); rr(c, r * .4, -r * .16, r * .9, r * .32, r * .1); c.fillStyle = "#2b2b3d"; c.fill(); c.stroke(); c.restore();
+  c.beginPath(); c.moveTo(0, -r * .85); c.lineTo(0, -r * 1.3); c.stroke();
+  c.fillStyle = (Math.sin(t * 6 + b.seed) > 0) ? "#ff4d6d" : "#ffd23f"; c.beginPath(); c.arc(0, -r * 1.32, r * .13, 0, 7); c.fill(); c.lineWidth = r * .06; c.stroke(); c.lineWidth = Math.max(4, r * .14);
+  rr(c, -r, -r * .88, r * 2, r * 1.76, r * .4); c.fillStyle = b.boss ? "#7a3fb0" : "#5f6f8f"; c.fill(); c.stroke();
+  c.fillStyle = "#1b2540"; rr(c, -r * .72, -r * .6, r * 1.44, r * .88, r * .2); c.fill();
+  const eye = b.boss ? "#ff4d6d" : (b.angry ? "#ff6b6b" : "#5cf2ff");
+  const ex = Math.cos(b.ang) * r * .12;
+  c.fillStyle = eye; rr(c, -r * .45 + ex, -r * .38, r * .3, r * .3, r * .08); c.fill(); rr(c, r * .15 + ex, -r * .38, r * .3, r * .3, r * .08); c.fill();
+  if (b.angry || b.boss) { c.strokeStyle = eye; c.lineWidth = r * .08; c.beginPath(); c.moveTo(-r * .5 + ex, -r * .52); c.lineTo(-r * .15 + ex, -r * .42); c.moveTo(r * .5 + ex, -r * .52); c.lineTo(r * .15 + ex, -r * .42); c.stroke(); c.strokeStyle = OUT; }
+  if (b.boss) { stext(c, "BIAS", 0, r * .5, r * .32, "#ffe14d"); }
+  else { c.fillStyle = "#2b2b3d"; rr(c, -r * .8, r * .55, r * 1.6, r * .4, r * .15); c.fill(); }
+  if (b.flash > 0) { c.globalAlpha = Math.min(.7, b.flash * 6); c.fillStyle = "#fff"; rr(c, -r, -r * .88, r * 2, r * 1.76, r * .4); c.fill(); c.globalAlpha = 1; }
+  c.restore();
+}
+
+function drawFruit(c, f, x, y, s) {
+  const F = FRUITS.find(q => q.k === f) || FRUITS[0];
+  c.save(); c.translate(x, y); c.lineWidth = 3; c.strokeStyle = OUT;
+  if (F.type === "apfel") { c.fillStyle = F.col; c.beginPath(); c.arc(0, 0, s, 0, 7); c.fill(); c.stroke(); }
+  else { c.fillStyle = F.col; c.beginPath(); c.arc(0, s * .25, s * .9, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.arc(0, -s * .55, s * .58, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.arc(0, s * .25, s * .86, 0, 7); c.fill(); }
+  c.strokeStyle = "#6b4a2b"; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -s * (F.type === "apfel" ? .8 : 1.05)); c.lineTo(s * .15, -s * (F.type === "apfel" ? 1.3 : 1.5)); c.stroke();
+  c.fillStyle = "#3a8f5c"; c.beginPath(); c.ellipse(s * .38, -s * (F.type === "apfel" ? 1.1 : 1.3), s * .32, s * .14, -.4, 0, 7); c.fill();
+  c.fillStyle = "rgba(255,255,255,.45)"; c.beginPath(); c.arc(-s * .35, -s * .15, s * .2, 0, 7); c.fill();
+  c.restore();
+}
+
+function drawPart(c, i, x, y, w) {
+  const P = PARTS[i], h = w * .5;
+  c.save(); c.translate(x, y); c.lineWidth = 3; c.strokeStyle = OUT;
+  rr(c, -w / 2, -h / 2, w, h, 6); c.fillStyle = P.col; c.fill(); c.stroke();
+  if (i === 1) { stext(c, "+ –", 0, 0, w * .26, "#fff"); }
+  if (i === 2) { c.fillStyle = "#222"; c.fillRect(-w * .12, -h * .25, w * .24, h * .5); c.fillStyle = "#c8a951"; c.fillRect(-w * .4, -h * .25, w * .12, h * .2); }
+  if (i === 3) { c.fillStyle = P.edge; c.fillRect(-w / 2 + 3, -h / 2 + 3, w * .12, h - 6); c.fillRect(w / 2 - 3 - w * .12, -h / 2 + 3, w * .12, h - 6); c.fillStyle = "#f2f4f7"; c.fillRect(-w * .3, -h * .28, w * .6, h * .56); }
+  if (i === 4) { c.fillStyle = "#9cc6ec"; for (let a = 0; a < 4; a++) c.fillRect(-w * .36 + a * w * .19, -h * .18, w * .12, h * .36); }
+  if (i === 5) { c.strokeStyle = "#e8833a"; c.lineWidth = 1.5; for (let a = 1; a < 6; a++) { c.beginPath(); c.moveTo(-w / 2 + a * w / 6, -h / 2 + 3); c.lineTo(-w / 2 + a * w / 6, h / 2 - 3); c.stroke(); } c.strokeStyle = "#2e75b6"; for (let a = 1; a < 3; a++) { c.beginPath(); c.moveTo(-w / 2 + 3, -h / 2 + a * h / 3); c.lineTo(w / 2 - 3, -h / 2 + a * h / 3); c.stroke(); } }
+  if (i === 6) { c.fillStyle = "rgba(255,255,255,.85)"; c.beginPath(); c.moveTo(-w * .3, h * .3); c.lineTo(-w * .1, h * .3); c.lineTo(w * .15, -h * .3); c.lineTo(-w * .05, -h * .3); c.fill(); }
+  c.restore();
+}
+
+function drawPacket(c, p, x, y, s) {
+  c.save(); c.translate(x, y); c.lineWidth = 3; c.strokeStyle = OUT;
+  rr(c, -s, -s, s * 2, s * 2, 6); c.fillStyle = "#ff9a3d"; c.fill(); c.stroke();
+  c.fillStyle = "#ffc58a"; c.fillRect(-s + 3, -s * .2, s * 2 - 6, s * .4);
+  stext(c, String(p.n), 0, -s * .45, s * .8, "#fff"); stext(c, p.l, 0, s * .45, s * .7, "#ffe14d");
+  c.restore();
+}
+
+function drawLetter(c, L, x, y, t) {
+  c.save(); c.translate(x, y + Math.sin(t * 4 + L.charCodeAt(0)) * 4);
+  c.globalAlpha = .35 + Math.sin(t * 5) * .1; c.fillStyle = "#ffe14d"; c.beginPath(); c.arc(0, 0, 42, 0, 7); c.fill(); c.globalAlpha = 1;
+  c.lineWidth = 4; c.strokeStyle = OUT; c.fillStyle = "#b86bff"; c.beginPath(); c.arc(0, 0, 28, 0, 7); c.fill(); c.stroke();
+  stext(c, L, 0, 2, 30, "#ffe14d");
+  c.restore();
+}
+
+function drawBox(c, b, t) {
+  c.save(); c.translate(b.x, b.y + Math.sin(t * 3 + b.x) * 3);
+  c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, 26, 26, 8, 0, 0, 7); c.fill();
+  c.lineWidth = 4; c.strokeStyle = OUT; rr(c, -24, -24, 48, 48, 8); c.fillStyle = "#c98a4b"; c.fill(); c.stroke();
+  c.strokeStyle = "#8a5a2b"; c.lineWidth = 3; c.beginPath(); c.moveTo(-20, -8); c.lineTo(20, -8); c.moveTo(-20, 8); c.lineTo(20, 8); c.stroke();
+  stext(c, "?", 0, 1, 34 + Math.sin(t * 6) * 2, "#ffe14d");
+  c.restore();
+}
+
+function drawStation(c, kind, x, y, label, t, extra) {
+  c.save(); c.translate(x, y);
+  c.setLineDash([10, 8]); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,.75)"; c.beginPath(); c.arc(0, 0, 70, t, t + 6.3); c.stroke(); c.setLineDash([]);
+  c.fillStyle = "rgba(255,255,255,.18)"; c.beginPath(); c.arc(0, 0, 70, 0, 7); c.fill();
+  c.lineWidth = 4; c.strokeStyle = OUT; c.lineJoin = "round";
+  if (kind === "W") {
+    rr(c, -48, -10, 96, 34, 6); c.fillStyle = "#a8743f"; c.fill(); c.stroke();
+    c.fillStyle = "#7a5230"; c.fillRect(-42, 24, 10, 18); c.fillRect(32, 24, 10, 18);
+    const n = extra || 0;
+    for (let i = 0; i < n; i++) { const P = PARTS[i]; c.fillStyle = P.col; c.strokeStyle = OUT; c.lineWidth = 2; rr(c, -30, -18 - i * 8, 60, 9, 3); c.fill(); c.stroke(); }
+  } else if (kind === "M") {
+    c.beginPath(); c.moveTo(-24, 40); c.lineTo(0, -40); c.lineTo(24, 40); c.stroke();
+    c.beginPath(); c.moveTo(-14, 10); c.lineTo(14, 10); c.moveTo(-8, -12); c.lineTo(8, -12); c.stroke();
+    c.strokeStyle = "#e8833a"; for (const rad of [16, 28]) { c.beginPath(); c.arc(0, -40, rad, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
+  } else if (kind === "R") {
+    for (let i = 0; i < 3; i++) { rr(c, -30, -36 + i * 24, 60, 20, 4); c.fillStyle = "#5b6b7c"; c.fill(); c.stroke(); c.fillStyle = (Math.sin(t * 8 + i) > 0) ? "#7fd27f" : "#2e6b3e"; c.beginPath(); c.arc(20, -26 + i * 24, 4, 0, 7); c.fill(); }
+  } else if (kind === "E" || kind === "S") {
+    rr(c, -22, -40, 44, 80, 10); c.fillStyle = "#1f3b57"; c.fill(); c.stroke(); c.fillStyle = kind === "E" ? "#9cc6ec" : "#c9e8c3"; rr(c, -16, -32, 32, 62, 5); c.fill();
+    if (kind === "E" && extra) stext(c, extra, 0, 0, 13, "#1f3b57");
+  } else if (kind === "K") {
+    c.fillStyle = "#c98a4b"; c.beginPath(); c.moveTo(-44, -10); c.lineTo(44, -10); c.lineTo(34, 36); c.lineTo(-34, 36); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = "#8a5a2b"; c.lineWidth = 3; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * 15, -8); c.lineTo(i * 12, 34); c.stroke(); }
+    c.strokeStyle = OUT; c.lineWidth = 4; c.beginPath(); c.arc(0, -10, 34, Math.PI, 0); c.stroke();
+  }
+  stext(c, label, 0, -84, 20, "#fff");
+  c.restore();
+}
+
+/* =====================================================================
+   SPIELMODI
+   ===================================================================== */
+function near(G, s, r) { return s && G.player.alive && dist(G.player, s) < (r || 80); }
+function freeSpot(G, list) {
+  const used = G.items.map(i => i.x + "," + i.y);
+  const cand = shuffle(list).filter(s => used.indexOf(s.x + "," + s.y) < 0 && dist(s, G.player) > 220);
+  return cand[0] || list[Math.floor(Math.random() * list.length)];
+}
+function toast(G, txt, col, dur) { G.toasts.push({ txt, col: col || "#fff", t: dur || 2.6 }); if (G.toasts.length > 3) G.toasts.shift(); }
+
+const MODES = [
+  {
+    id: "bauteile", name: "Bauteil-Jagd", icon: "🔧", ab: "AB 2", col: "#ffb81c", topics: ["bauteile", "sensoren", "medien"], bots: 3, cap: 1,
+    goal: "Baue das Smartphone von unten nach oben zusammen. Bring die 7 Bauteile einzeln zur Werkbank – in der richtigen Reihenfolge!",
+    know: ["Unten liegt die Rückseite. Darauf kommt der Akku – er speichert die Energie.", "Dann die Hauptplatine mit dem Prozessor, dem „Gehirn“.", "Darüber der Rahmen mit den Antennen für Funk und WLAN.", "Dann das Display mit Millionen Pixeln, darauf der Touchscreen.", "Ganz oben: das Schutzglas."],
+    init(G) {
+      G.next = 0; G.wrong = 0; G.W = G.spots.W[0];
+      const sp = shuffle(G.spots.I);
+      PARTS.forEach((p, i) => G.items.push({ kind: "part", i, x: sp[i].x, y: sp[i].y }));
+    },
+    update(G) {
+      const p = G.player;
+      if (p.carry.length && near(G, G.W, 80) && G.t > G.lockT) {
+        const it = p.carry[0]; p.carry = [];
+        if (it.i === G.next) {
+          G.next++; G.wrong = 0; snd("ok"); burst(G, G.W.x, G.W.y, PARTS[it.i].col, 26);
+          toast(G, "✓ " + PARTS[it.i].name + " eingebaut! (" + G.next + "/7)", "#9dff9d");
+          if (G.next >= 7) endMatch(true, "Das Smartphone ist komplett!");
+        } else {
+          G.wrong++; snd("bad");
+          const hint = G.wrong >= 2 ? "Tipp: Als Nächstes kommt " + PARTS[G.next].name + "." :
+            (G.next === 0 ? "Fang ganz unten an!" : "Was liegt direkt über „" + PARTS[G.next - 1].name + "“?");
+          toast(G, "✗ Falsche Reihenfolge! " + hint, "#ffb3b3", 3.6);
+          const s = freeSpot(G, G.spots.I); it.x = s.x; it.y = s.y; G.items.push(it); G.lockT = G.t + 1;
+        }
+      }
+    },
+    drawWorld(c, G) { drawStation(c, "W", G.W.x, G.W.y, "Werkbank", G.t, G.next); },
+    hud(G) {
+      const p = G.player, lines = ["Eingebaut: " + G.next + " / 7"];
+      lines.push(p.carry.length ? "Du trägst: " + PARTS[p.carry[0].i].name : "Hol ein Bauteil!");
+      for (let i = G.next; i >= 0; i--) if (i < 7) lines.push((i === G.next ? "  ? ? ?" : "  " + (i + 1) + ". " + PARTS[i].name));
+      return lines;
+    },
+    targets(G) { const p = G.player; if (p.carry.length) return [{ x: G.W.x, y: G.W.y, ic: "🔧" }]; return G.items.slice(0, 3).map(i => ({ x: i.x, y: i.y, ic: "📦" })); }
+  },
+  {
+    id: "daten", name: "Datenpaket-Express", icon: "📡", ab: "AB 3", col: "#ff9a3d", topics: ["daten", "bauteile"], bots: 3, cap: 1,
+    goal: "Ein Sturm hat 6 Datenpakete verstreut. Bring jedes Paket über den Funkmast 📡 und den Server 🖥 zum Empfänger 📱.",
+    know: ["Nachrichten werden in kleine Datenpakete zerlegt. Jedes Paket hat eine Nummer.", "Der Weg: Handy → Funkmast → Server → Empfänger.", "Geht ein Paket verloren, muss es neu gesendet werden.", "Das Empfänger-Handy setzt die Pakete nach ihren Nummern zusammen."],
+    init(G) {
+      G.word = "SCHULE"; G.done = 0; G.M = G.spots.M[0]; G.R = G.spots.R[0]; G.E = G.spots.E[0]; G.S = G.spots.S[0];
+      const sp = shuffle(G.spots.I);
+      for (let i = 0; i < 6; i++) G.items.push({ kind: "packet", n: i + 1, l: G.word[i], x: sp[i].x, y: sp[i].y, m: false, r: false });
+    },
+    update(G) {
+      const p = G.player; if (!p.carry.length) return; const pk = p.carry[0];
+      if (near(G, G.M, 80) && !pk.m) { pk.m = true; snd("pick"); toast(G, "📡 Funkmast: Paket " + pk.n + " gefunkt!", "#bfe6ff"); }
+      if (near(G, G.R, 80) && !pk.r) {
+        if (pk.m) { pk.r = true; snd("pick"); toast(G, "🖥 Server: Paket " + pk.n + " weitergeleitet!", "#bfe6ff"); }
+        else if (G.t > G.lockT) { toast(G, "Erst zum Funkmast!", "#ffb3b3"); G.lockT = G.t + 2; }
+      }
+      if (near(G, G.E, 80)) {
+        if (pk.m && pk.r) {
+          p.carry = []; G.done++; snd("ok"); burst(G, G.E.x, G.E.y, "#ff9a3d", 22);
+          toast(G, "📱 Paket " + pk.n + " angekommen! (" + G.done + "/6)", "#9dff9d");
+          if (G.done >= 6) openPuzzle(G);
+        } else if (G.t > G.lockT) { toast(G, "Fehlt noch: " + (!pk.m ? "Funkmast" : "Server") + "!", "#ffb3b3"); G.lockT = G.t + 2; }
+      }
+    },
+    onDrop(G, it) { if (it.m || it.r) { it.m = false; it.r = false; toast(G, "Paket " + it.n + " verloren – es muss neu gesendet werden!", "#ffb3b3", 3); } },
+    drawWorld(c, G) {
+      drawStation(c, "S", G.S.x, G.S.y, "Sender", G.t);
+      drawStation(c, "M", G.M.x, G.M.y, "Funkmast", G.t);
+      drawStation(c, "R", G.R.x, G.R.y, "Server", G.t);
+      drawStation(c, "E", G.E.x, G.E.y, "Empfänger", G.t, G.done + "/6");
+    },
+    hud(G) {
+      const p = G.player, l = ["Angekommen: " + G.done + " / 6"];
+      if (p.carry.length) { const k = p.carry[0]; l.push("Paket " + k.n + ":  📡" + (k.m ? "✓" : "–") + "  🖥" + (k.r ? "✓" : "–") + "  📱"); }
+      else l.push("Sammle ein Paket ein!");
+      return l;
+    },
+    targets(G) {
+      const p = G.player;
+      if (p.carry.length) { const k = p.carry[0]; const s = !k.m ? G.M : !k.r ? G.R : G.E; return [{ x: s.x, y: s.y, ic: !k.m ? "📡" : !k.r ? "🖥" : "📱" }]; }
+      return G.items.slice(0, 3).map(i => ({ x: i.x, y: i.y, ic: "📦" }));
+    }
+  },
+  {
+    id: "scam", name: "Scam-Showdown", icon: "🎣", ab: "AB 4–5", col: "#ff6b6b", topics: ["schutz", "apps"], bots: 5, cap: 1,
+    goal: "Lies die Nachrichten der Bots! Entlarve Betrugs-Bots. Wer einen Bot mit echter Nachricht trifft, verliert einen Punkt.",
+    know: ["Betrüger machen Zeitdruck („sofort!“, „nur heute!“).", "Sie versprechen Gewinne oder wollen Geld, Passwörter oder Daten.", "Sie geben sich als Bekannte mit „neuer Nummer“ aus oder schicken seltsame Links.", "Echte Nachrichten kommen von bekannten Absendern und wollen nichts von dir.", "Deine Super-Fähigkeit erkennt Betrüger automatisch."],
+    init(G) { G.points = 0; G.goal = G.diff === "leicht" ? 7 : 9; },
+    setupBot(G, b) {
+      const onField = G.bots.filter(x => x !== b && x.alive && x.msg).map(x => x.msg.m);
+      const realCount = G.bots.filter(x => x !== b && x.alive && !x.scam).length;
+      b.scam = realCount >= 2 ? true : Math.random() < .6;
+      const pool = (b.scam ? SCAM_MSGS : REAL_MSGS).filter(m => onField.indexOf(m.m) < 0);
+      b.msg = pool[Math.floor(Math.random() * pool.length)]; b.passive = !b.scam;
+    },
+    onBotKilled(G, b) {
+      if (b.scam) { G.points++; snd("ok"); toast(G, "✓ Betrug entlarvt! Warnzeichen: " + b.msg.w, "#9dff9d", 3.2); if (G.points >= G.goal) endMatch(true, "Alle Betrüger entlarvt!"); }
+      else { G.points = Math.max(0, G.points - 1); snd("bad"); toast(G, "✗ Das war echt! Bekannter Absender, keine Forderung. (−1)", "#ffb3b3", 3.6); }
+    },
+    hud(G) { return ["Betrug entlarvt: " + G.points + " / " + G.goal, "Erst lesen, dann treffen!"]; },
+    targets() { return []; }
+  },
+  {
+    id: "bias", name: "Bias-Boss", icon: "🍎", ab: "AB 6", col: "#e0443a", topics: ["ki"], bots: 2, cap: 3,
+    goal: "Der Bias-Boss hat nur mit roten Äpfeln und grünen Birnen gelernt. Bring ausgewogene Trainingsdaten in den Korb: von jeder Sorte 2 Stück. Dann fällt sein Schild – besiege ihn!",
+    know: ["Eine KI lernt aus Beispielen – den Trainingsdaten.", "Sind die Daten einseitig, lernt sie falsche Muster. Das heißt Bias.", "Es gibt rote, grüne und gelbe Äpfel – und Birnen in denselben Farben.", "Du kannst bis zu 3 Früchte auf einmal tragen."],
+    init(G) {
+      G.K = G.spots.K[0]; G.cnt = {}; FRUITS.forEach(f => G.cnt[f.k] = 0); G.balanced = false;
+      const plan = ["ar", "ar", "ar", "ar", "bg", "bg", "bg", "bg", "ag", "ag", "ay", "ay", "by", "by", "br", "br"];
+      const sp = shuffle(G.spots.I);
+      plan.forEach((k, i) => G.items.push({ kind: "fruit", f: k, x: sp[i].x, y: sp[i].y }));
+      const B = G.spots.B[0];
+      const boss = makeBot(G, B.x, B.y); boss.boss = true; boss.r = 54; boss.max = boss.hp = G.diff === "leicht" ? 9000 : 14000;
+      boss.home = { x: B.x, y: B.y }; boss.say = 0; G.boss = boss; G.bots.push(boss);
+    },
+    update(G) {
+      const p = G.player;
+      if (p.carry.length && near(G, G.K, 85)) {
+        const names = []; p.carry.forEach(it => { G.cnt[it.f]++; names.push(FRUITS.find(f => f.k === it.f).name); });
+        p.carry = []; snd("pick"); burst(G, G.K.x, G.K.y, "#ffe14d", 16);
+        toast(G, "🧺 In den Korb: " + names.join(", "), "#fff3b0");
+        const fieldCount = G.items.filter(i => i.kind === "fruit").length;
+        for (let n = fieldCount; n < 7; n++) {
+          const need = FRUITS.filter(f => G.cnt[f.k] + G.items.filter(i => i.f === f.k).length + 0 < 2);
+          const k = need.length ? need[Math.floor(Math.random() * need.length)].k : FRUITS[Math.floor(Math.random() * 6)].k;
+          const s = freeSpot(G, G.spots.I); G.items.push({ kind: "fruit", f: k, x: s.x, y: s.y });
+        }
+        const bal = FRUITS.every(f => G.cnt[f.k] >= 2);
+        if (bal && !G.balanced) { G.balanced = true; snd("super"); toast(G, "⚖️ Trainingsdaten ausgewogen! Der Bias-Schild ist weg – greif an!", "#9dff9d", 4); }
+        else if (!bal && G.cnt.ar + G.cnt.bg > 0 && G.cnt.ag + G.cnt.ay + G.cnt.by + G.cnt.br === 0) toast(G, "Boss: „Haha! Rot = Apfel, grün = Birne!“ – Das ist Bias!", "#ffb3b3", 3.4);
+      }
+      const b = G.boss;
+      if (b && b.alive) {
+        b.say -= 1 / 60;
+        if (b.say <= 0) { b.say = 6; b.bubble = G.balanced ? "Oh nein, so viele Farben!" : ["Alle Äpfel sind rot!", "Grün? Das ist eine Birne!", "Meine Daten sind perfekt!"][Math.floor(Math.random() * 3)]; }
+      }
+    },
+    onBotKilled(G, b) { if (b.boss) endMatch(true, "Der Bias-Boss ist besiegt – dank ausgewogener Daten!"); },
+    shield(G, b) { return b.boss && !G.balanced; },
+    drawWorld(c, G) { drawStation(c, "K", G.K.x, G.K.y, "Trainingsdaten", G.t); },
+    hud(G) {
+      const l = []; FRUITS.forEach(f => l.push({ fruit: f.k, txt: Math.min(G.cnt[f.k], 2) + "/2", ok: G.cnt[f.k] >= 2 }));
+      return [G.balanced ? "Schild weg – besiege den Boss!" : "Schild aktiv: Daten einseitig", { fruits: l }, "Du trägst: " + G.player.carry.length + " / 3"];
+    },
+    targets(G) {
+      const p = G.player;
+      if (p.carry.length >= 3 || (p.carry.length && G.items.length === 0)) return [{ x: G.K.x, y: G.K.y, ic: "🧺" }];
+      if (G.balanced && G.boss.alive) return [{ x: G.boss.x, y: G.boss.y, ic: "👾" }].concat(p.carry.length ? [{ x: G.K.x, y: G.K.y, ic: "🧺" }] : []);
+      const need = G.items.filter(i => G.cnt[i.f] < 2).slice(0, 2).map(i => ({ x: i.x, y: i.y, ic: "🍏" }));
+      return p.carry.length ? need.concat([{ x: G.K.x, y: G.K.y, ic: "🧺" }]) : need;
+    }
+  },
+  {
+    id: "prompt", name: "Prompt-Arena", icon: "💬", ab: "AB 7–8", col: "#b86bff", topics: ["prompts", "kritisch", "ki"], bots: 4, cap: 1,
+    goal: "Sammle die 5 Prompt-Bausteine R – A – K – F – E und bestehe danach den Faktencheck der KI.",
+    know: ["R = Rolle: Wer soll die KI sein?", "A = Aufgabe: Was soll sie tun?", "K = Kontext: Für wen? Wozu?", "F = Format: Wie lang? Welche Form?", "E = Einschränkung: Was soll sie nicht tun?", "KI kann sich Dinge ausdenken (Halluzination) – Fakten prüfen!"],
+    init(G) {
+      G.got = {}; G.prm = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+      const sp = shuffle(G.spots.I);
+      "RAKFE".split("").forEach((L, i) => G.items.push({ kind: "letter", L, x: sp[i].x, y: sp[i].y }));
+    },
+    pickup(G, it) {
+      const L = it.L, correct = G.prm[L];
+      const others = shuffle(Object.keys(G.prm).filter(k => k !== L)).slice(0, 2).map(k => G.prm[k]);
+      openQuiz(G, {
+        title: "Baustein „" + L + "“ gefunden", topic: "prompts",
+        prompt: "Prompt: „" + ["R", "A", "K", "F", "E"].map(k => G.prm[k]).join(" ") + "“",
+        q: "Welcher Satz ist die " + LETTERS[L].toUpperCase() + "?",
+        opts: shuffle([{ t: correct, ok: true }].concat(others.map(o => ({ t: o, ok: false })))),
+        expl: L + " = " + LETTERS[L] + ": „" + correct + "“",
+        done(ok) {
+          if (ok) { G.got[L] = true; toast(G, "✓ " + L + " = " + LETTERS[L], "#9dff9d"); if ("RAKFE".split("").every(k => G.got[k])) openFinale(G); }
+          else { const s = freeSpot(G, G.spots.I); G.items.push({ kind: "letter", L, x: s.x, y: s.y }); toast(G, "Der Baustein ist weggesprungen – such ihn nochmal!", "#ffb3b3", 3); }
+        }
+      });
+      return true;
+    },
+    hud(G) { return [{ letters: "RAKFE".split("").map(L => ({ L, ok: !!G.got[L] })) }, "Dann: Faktencheck-Finale"]; },
+    targets(G) { return G.items.filter(i => i.kind === "letter").slice(0, 2).map(i => ({ x: i.x, y: i.y, ic: i.L })); }
+  }
+];
+
+/* =====================================================================
+   SPIEL-ZUSTAND
+   ===================================================================== */
+const cv = $("cv"), ctx = cv.getContext("2d");
+let DPR = 1, VW = 0, VH = 0, ZOOM = 1;
+let G = null, lastT = 0, isTouch = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+if (isTouch) document.body.classList.add("touch");
+
+function parseMap(rows) {
+  const g = [], spots = {};
+  for (let y = 0; y < ROWS; y++) {
+    let r = (rows[y] || "").padEnd(COLS, ".").slice(0, COLS).split("");
+    if (y === 0 || y === ROWS - 1) r = r.map(() => "#");
+    r[0] = "#"; r[COLS - 1] = "#";
+    for (let x = 0; x < COLS; x++) {
+      const ch = r[x];
+      if (".#b~".indexOf(ch) < 0) { (spots[ch] = spots[ch] || []).push({ x: x * TILE + TILE / 2, y: y * TILE + TILE / 2 }); r[x] = "."; }
+    }
+    g.push(r);
+  }
+  return { g, spots };
+}
+function tileAt(tx, ty) { if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return "#"; return G.g[ty][tx]; }
+function solidMove(tx, ty) { const c = tileAt(tx, ty); return c === "#" || c === "~"; }
+function solidShot(x, y) {
+  if (tileAt(Math.floor(x / TILE), Math.floor(y / TILE)) === "#") return true;
+  for (const w of G.tw) if (x > w.x && x < w.x + w.w && y > w.y && y < w.y + w.h) return true;
+  return false;
+}
+function collides(x, y, r) {
+  const x0 = Math.floor((x - r) / TILE), x1 = Math.floor((x + r) / TILE), y0 = Math.floor((y - r) / TILE), y1 = Math.floor((y + r) / TILE);
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (solidMove(tx, ty)) return true;
+  for (const w of G.tw) if (x + r > w.x && x - r < w.x + w.w && y + r > w.y && y - r < w.y + w.h) return true;
+  return false;
+}
+function moveEnt(e, dx, dy) {
+  const r = e.r * .78; let blocked = false;
+  if (dx) { if (!collides(e.x + dx, e.y, r)) e.x += dx; else blocked = true; }
+  if (dy) { if (!collides(e.x, e.y + dy, r)) e.y += dy; else blocked = true; }
+  return blocked;
+}
+function inBush(e) { return tileAt(Math.floor(e.x / TILE), Math.floor(e.y / TILE)) === "b"; }
+function los(a, b) {
+  const d = dist(a, b), n = Math.ceil(d / 24);
+  for (let i = 1; i < n; i++) { const x = a.x + (b.x - a.x) * i / n, y = a.y + (b.y - a.y) * i / n; if (solidShot(x, y)) return false; }
+  return true;
+}
+
+function makePlayer(type, x, y) {
+  const B = BRAWLERS[type];
+  return { type, x, y, r: 28, hp: B.hp, max: B.hp, ang: 0, ammo: 3, superC: 0, alive: true, respawn: 0, carry: [], lastHit: -9, lastShot: -9, boost: 0, flash: 0, spawn: { x, y } };
+}
+function botStats() { return G.diff === "leicht" ? { hp: 1800, dmg: 260, reload: 2.0, spd: 130, spread: .2 } : { hp: 2400, dmg: 380, reload: 1.5, spd: 150, spread: .11 }; }
+function makeBot(G, x, y) {
+  const S = botStats();
+  return { x, y, r: 28, hp: S.hp, max: S.hp, alive: true, ang: Math.PI, cool: rnd(1, 2), target: null, stuck: 0, strafe: 1, strafeT: 0, flash: 0, seed: Math.random() * 9, respawn: 0, angry: false };
+}
+function spawnBot(G, b) {
+  const X = G.spots.X || [];
+  const far = X.filter(s => dist(s, G.player) > 450);
+  const s = (far.length ? far : X)[Math.floor(Math.random() * (far.length || X.length))];
+  if (!b) { b = makeBot(G, s.x, s.y); G.bots.push(b); }
+  else { const S = botStats(); b.x = s.x; b.y = s.y; b.hp = b.max = S.hp; b.alive = true; b.target = null; b.angry = false; }
+  if (G.mode.setupBot) G.mode.setupBot(G, b);
+  return b;
+}
+
+function startMatch(id) {
+  const mode = MODES.find(m => m.id === id);
+  const { g, spots } = parseMap(MAPS[id]);
+  G = { mode, g, spots, t: 0, time: save.diff === "leicht" ? 180 : 150, diff: save.diff, bots: [], bullets: [], items: [], boxes: [], fx: [], nums: [], toasts: [], tw: [],
+    radar: 0, paused: true, over: false, count: 0, qs: {}, correct: 0, asked: 0, askedIds: {}, lockT: 0, rings: [] };
+  const P = spots.P[0]; G.player = makePlayer(save.brawler, P.x, P.y);
+  G.bushes = []; for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (g[y][x] === "b") G.bushes.push({ x: x * TILE + TILE / 2, y: y * TILE + TILE / 2, s: (x * 7 + y * 13) % 5 });
+  G.mapCv = buildMapCanvas(g);
+  const Q = shuffle(spots.Q || []); G.qSpots = spots.Q || [];
+  for (let i = 0; i < Math.min(3, Q.length); i++) G.boxes.push({ x: Q[i].x, y: Q[i].y, on: true, t: 0 });
+  mode.init(G);
+  const n = Math.max(2, mode.bots - (G.diff === "leicht" && mode.id !== "scam" ? 1 : 0));
+  for (let i = 0; i < n; i++) spawnBot(G);
+  showBrief(mode);
+}
+
+/* Karte vorzeichnen */
+function buildMapCanvas(g) {
+  const sc = Math.min(2, Math.max(1, Math.ceil(DPR * ZOOM * 2) / 2));
+  const c = document.createElement("canvas"); c.width = WW * sc; c.height = WH * sc;
+  const x = c.getContext("2d"); x.scale(sc, sc);
+  for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) {
+    x.fillStyle = (tx + ty) % 2 ? "#8bd16b" : "#82c862"; x.fillRect(tx * TILE, ty * TILE, TILE, TILE);
+    if ((tx * 31 + ty * 17) % 7 === 0) { x.fillStyle = "#76bb57"; x.beginPath(); x.arc(tx * TILE + 20, ty * TILE + 40, 4, 0, 7); x.arc(tx * TILE + 44, ty * TILE + 22, 3, 0, 7); x.fill(); }
+  }
+  for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) {
+    const ch = g[ty][tx], px = tx * TILE, py = ty * TILE;
+    if (ch === "~") {
+      x.fillStyle = "#3fa7e0"; x.fillRect(px, py, TILE, TILE);
+      x.strokeStyle = "#8fd3ff"; x.lineWidth = 3; x.beginPath(); x.moveTo(px + 10, py + 22); x.quadraticCurveTo(px + 22, py + 14, px + 34, py + 22); x.moveTo(px + 30, py + 44); x.quadraticCurveTo(px + 42, py + 36, px + 54, py + 44); x.stroke();
+      x.strokeStyle = "rgba(26,16,51,.5)"; x.lineWidth = 2; x.strokeRect(px + 1, py + 1, TILE - 2, TILE - 2);
+    }
+  }
+  for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) {
+    if (g[ty][tx] !== "#") continue;
+    const px = tx * TILE, py = ty * TILE, border = tx === 0 || ty === 0 || tx === COLS - 1 || ty === ROWS - 1;
+    x.fillStyle = border ? "#2f2566" : "#4a3c99"; x.fillRect(px, py + 10, TILE, TILE - 10);
+    x.fillStyle = border ? "#4b3d96" : "#7d6bd6"; x.fillRect(px, py - 4, TILE, TILE - 8);
+    x.strokeStyle = OUT; x.lineWidth = 3; x.strokeRect(px + 1.5, py - 2.5, TILE - 3, TILE + 1);
+    if (!border) { x.fillStyle = "#b3a6ff"; [[12, 8], [TILE - 12, 8], [12, TILE - 22], [TILE - 12, TILE - 22]].forEach(([a, b]) => { x.beginPath(); x.arc(px + a, py + b, 3.5, 0, 7); x.fill(); }); }
+  }
+  return c;
+}
+
+/* =====================================================================
+   SCHIESSEN, SUPER, SCHADEN
+   ===================================================================== */
+function enemies() { return G.bots.filter(b => b.alive); }
+function visibleBot(b) { const p = G.player; return !inBush(b) || dist(b, p) < 150 || G.radar > 0; }
+function autoAim(range) {
+  const p = G.player; let best = null, bd = 1e9;
+  for (const b of enemies()) { const d = dist(b, p); if (d < range * 1.15 && d < bd && visibleBot(b) && los(p, b)) { bd = d; best = b; } }
+  return best ? Math.atan2(best.y - p.y, best.x - p.x) : p.ang;
+}
+function bullet(o) { G.bullets.push(Object.assign({ d: 0, r: 9, homing: false }, o)); }
+function fire(ang) {
+  const p = G.player; if (!p.alive || p.ammo < 1) return;
+  p.ammo -= 1; p.lastShot = G.t; p.ang = ang; snd("shoot");
+  const ox = p.x + Math.cos(ang) * 34, oy = p.y + Math.sin(ang) * 34;
+  if (p.type === "akku") bullet({ x: ox, y: oy, vx: Math.cos(ang) * 700, vy: Math.sin(ang) * 700, range: 560, dmg: 900, own: "p", col: "#ffe14d", r: 12 });
+  else if (p.type === "sam") bullet({ x: ox, y: oy, vx: Math.cos(ang) * 1000, vy: Math.sin(ang) * 1000, range: 820, dmg: 1100, own: "p", col: "#8ff0ff", r: 9 });
+  else if (p.type === "finn") for (let i = -1; i <= 1; i++) { const a = ang + i * .16; bullet({ x: ox, y: oy, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620, range: 330, dmg: 560, own: "p", col: "#ff9a2e", r: 13 }); }
+  else if (p.type === "pia") { const L = "RAKFE"; for (let i = -2; i <= 2; i++) { const a = ang + i * .13; bullet({ x: ox, y: oy, vx: Math.cos(a) * 720, vy: Math.sin(a) * 720, range: 460, dmg: 340, own: "p", col: "#ffd1ff", r: 10, txt: L[i + 2] }); } }
+}
+function areaHit(x, y, rad, dmg) {
+  for (const b of enemies()) {
+    if (dist(b, { x, y }) > rad + b.r) continue;
+    if (G.mode.id === "scam" && !b.scam) continue;
+    damage(b, dmg, true);
+  }
+}
+function useSuper(ang) {
+  const p = G.player; if (!p.alive || p.superC < 1) return;
+  p.superC = 0; p.lastShot = G.t; p.ang = ang; snd("super");
+  if (p.type === "akku") {
+    p.hp = Math.min(p.max, p.hp + p.max * .6); p.boost = 4;
+    G.rings.push({ x: p.x, y: p.y, r: 20, max: 190, col: "#7ed957", t: 0 }); areaHit(p.x, p.y, 190, 700); num(p.x, p.y - 50, "+HEILUNG", "#9dff9d");
+  } else if (p.type === "sam") {
+    G.radar = 8; G.rings.push({ x: p.x, y: p.y, r: 20, max: 420, col: "#4fb3ff", t: 0 }); areaHit(p.x, p.y, 420, 800);
+  } else if (p.type === "finn") {
+    const cx = p.x + Math.cos(ang) * 120, cy = p.y + Math.sin(ang) * 120;
+    const horiz = Math.abs(Math.cos(ang)) < Math.abs(Math.sin(ang));
+    G.tw.push(horiz ? { x: cx - 100, y: cy - 20, w: 200, h: 40, t: 7 } : { x: cx - 20, y: cy - 100, w: 40, h: 200, t: 7 });
+    for (let i = -3; i <= 3; i++) { const a = ang + i * .14; bullet({ x: p.x, y: p.y, vx: Math.cos(a) * 640, vy: Math.sin(a) * 640, range: 420, dmg: 650, own: "p", col: "#ff5a2e", r: 15, ignoreTW: true }); }
+  } else if (p.type === "pia") {
+    "RAKFE".split("").forEach((L, i) => { const a = ang + (i - 2) * .25; bullet({ x: p.x, y: p.y, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620, range: 1000, dmg: 850, own: "p", col: "#ffe14d", r: 14, txt: L, homing: true, aim: ang }); });
+  }
+}
+function num(x, y, txt, col) { G.nums.push({ x, y, txt, col: col || "#fff", t: 0 }); }
+function burst(G, x, y, col, n) { for (let i = 0; i < n; i++) { const a = rnd(0, 6.3), s = rnd(60, 260); G.fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: rnd(.3, .7), col, r: rnd(3, 7) }); } }
+function damage(e, amt, fromPlayer) {
+  if (!e.alive) return;
+  if (fromPlayer && G.mode.shield && G.mode.shield(G, e)) { num(e.x, e.y - e.r - 10, "BIAS-SCHILD!", "#d6b3ff"); return; }
+  e.hp -= amt; e.flash = .12; num(e.x + rnd(-10, 10), e.y - e.r - 6, String(Math.round(amt)), fromPlayer ? "#fff" : "#ff8a8a");
+  if (fromPlayer) { const p = G.player; p.superC = Math.min(1, p.superC + BRAWLERS[p.type].charge * (e.boss ? .6 : 1)); snd("hit"); }
+  if (e === G.player) { e.lastHit = G.t; snd("hit"); }
+  if (e.hp <= 0) {
+    e.hp = 0; e.alive = false; burst(G, e.x, e.y, e === G.player ? BRAWLERS[e.type].col : "#5cf2ff", 22); snd(e === G.player ? "down" : "boom");
+    if (e === G.player) {
+      e.respawn = 3;
+      e.carry.forEach((it, i) => { it.x = e.x + (i - 1) * 30; it.y = e.y + 10; if (collides(it.x, it.y, 8)) { it.x = e.x; it.y = e.y; } if (G.mode.onDrop) G.mode.onDrop(G, it); G.items.push(it); });
+      e.carry = []; toast(G, "Du wurdest entladen! Neustart in 3 Sekunden …", "#ffb3b3");
+    } else {
+      if (G.mode.onBotKilled) G.mode.onBotKilled(G, e);
+      if (!e.boss) e.respawn = G.mode.id === "scam" ? 2.5 : 6;
+    }
+  }
+}
+
+/* =====================================================================
+   UPDATE
+   ===================================================================== */
+const keys = {};
+let mouse = { x: 0, y: 0, on: false }, moveStick = null, atkStick = null, supStick = null;
+
+function update(dt) {
+  G.t += dt; G.time -= dt;
+  const p = G.player, B = BRAWLERS[p.type];
+  if (G.time <= 0) { G.time = 0; endMatch(false, "Die Zeit ist abgelaufen."); return; }
+  // Spieler
+  if (p.alive) {
+    let mx = 0, my = 0;
+    if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
+    if (keys.KeyW || keys.ArrowUp) my -= 1; if (keys.KeyS || keys.ArrowDown) my += 1;
+    if (moveStick) { const dx = moveStick.x - moveStick.ox, dy = moveStick.y - moveStick.oy, l = Math.hypot(dx, dy); if (l > 8) { mx = dx / Math.max(l, 50); my = dy / Math.max(l, 50); } }
+    const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
+    const sp = B.spd * (p.boost > 0 ? 1.45 : 1);
+    if (l > .05) { moveEnt(p, mx * sp * dt, my * sp * dt); if (!atkStick && !supStick && !mouse.on) p.ang = Math.atan2(my, mx); }
+    if (mouse.on && !isTouch) p.ang = Math.atan2(mouse.wy - p.y, mouse.wx - p.x);
+    if (atkStick && atkStick.drag) p.ang = atkStick.ang;
+    if (supStick && supStick.drag) p.ang = supStick.ang;
+    p.ammo = Math.min(3, p.ammo + dt / B.reload);
+    if (G.t - p.lastHit > 3 && G.t - p.lastShot > 2 && p.hp < p.max) p.hp = Math.min(p.max, p.hp + p.max * .13 * dt);
+    p.boost = Math.max(0, p.boost - dt); p.flash = Math.max(0, p.flash - dt);
+    // Gegenstände
+    for (let i = G.items.length - 1; i >= 0; i--) {
+      const it = G.items[i];
+      if (dist(it, p) < 46 && p.carry.length < (G.mode.cap || 1)) {
+        if (G.mode.pickup) { G.items.splice(i, 1); snd("pick"); G.mode.pickup(G, it); break; }
+        G.items.splice(i, 1); p.carry.push(it); snd("pick");
+        const nm = it.kind === "part" ? PARTS[it.i].name : it.kind === "packet" ? "Paket " + it.n : it.kind === "fruit" ? FRUITS.find(f => f.k === it.f).name : "";
+        if (nm) toast(G, "Eingesammelt: " + nm, "#fff3b0", 1.6);
+      }
+    }
+    // Fragekisten
+    for (const b of G.boxes) if (b.on && dist(b, p) < 50) { b.on = false; b.t = 12; askQuestion(); break; }
+  } else {
+    p.respawn -= dt;
+    if (p.respawn <= 0) { p.alive = true; p.hp = p.max; p.ammo = 3; p.x = p.spawn.x; p.y = p.spawn.y; p.lastHit = G.t; }
+  }
+  for (const b of G.boxes) if (!b.on) { b.t -= dt; if (b.t <= 0) { const s = shuffle(G.qSpots).find(q => !G.boxes.some(o => o !== b && o.x === q.x && o.y === q.y) && dist(q, p) > 200) || b; b.x = s.x; b.y = s.y; b.on = true; } }
+  // Bots
+  const S = botStats();
+  for (const b of G.bots) updateBot(b, dt, S);
+  // Geschosse
+  for (let i = G.bullets.length - 1; i >= 0; i--) {
+    const u = G.bullets[i];
+    if (u.homing) {
+      let tgt = null, bd = 1e9;
+      for (const b of enemies()) { const a = Math.atan2(b.y - u.y, b.x - u.x); let da = Math.abs(((a - u.aim) + Math.PI * 3) % (Math.PI * 2) - Math.PI); const d = dist(b, u); if (da < 1.0 && d < bd) { bd = d; tgt = b; } }
+      if (tgt) { const cur = Math.atan2(u.vy, u.vx), want = Math.atan2(tgt.y - u.y, tgt.x - u.x); let da = ((want - cur) + Math.PI * 3) % (Math.PI * 2) - Math.PI; const na = cur + clamp(da, -4 * dt, 4 * dt), s = Math.hypot(u.vx, u.vy); u.vx = Math.cos(na) * s; u.vy = Math.sin(na) * s; }
+    }
+    const sx = u.vx * dt, sy = u.vy * dt; u.x += sx; u.y += sy; u.d += Math.hypot(sx, sy);
+    let dead = u.d > u.range;
+    if (!dead && (u.ignoreTW ? tileAt(Math.floor(u.x / TILE), Math.floor(u.y / TILE)) === "#" : solidShot(u.x, u.y))) { dead = true; burst(G, u.x, u.y, u.col, 5); }
+    if (!dead) {
+      if (u.own === "p") { for (const b of enemies()) if (dist(b, u) < b.r + u.r) { damage(b, u.dmg, true); dead = true; break; } }
+      else if (p.alive && dist(p, u) < p.r + u.r) { damage(p, u.dmg, false); p.flash = .12; dead = true; }
+    }
+    if (dead) G.bullets.splice(i, 1);
+  }
+  for (let i = G.tw.length - 1; i >= 0; i--) { G.tw[i].t -= dt; if (G.tw[i].t <= 0) G.tw.splice(i, 1); }
+  G.radar = Math.max(0, G.radar - dt);
+  for (const f of G.fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .9; f.vy *= .9; } G.fx = G.fx.filter(f => f.t < f.life);
+  for (const n of G.nums) { n.t += dt; n.y -= 40 * dt; } G.nums = G.nums.filter(n => n.t < .8);
+  for (const r of G.rings) { r.t += dt; r.r = 20 + (r.max - 20) * Math.min(1, r.t / .35); } G.rings = G.rings.filter(r => r.t < .55);
+  for (const t of G.toasts) t.t -= dt; G.toasts = G.toasts.filter(t => t.t > 0);
+  if (G.mode.update && !G.over) G.mode.update(G, dt);
+}
+
+function updateBot(b, dt, S) {
+  b.flash = Math.max(0, b.flash - dt);
+  if (!b.alive) { if (!b.boss) { b.respawn -= dt; if (b.respawn <= 0) spawnBot(G, b); } return; }
+  const p = G.player, d = dist(b, p);
+  const hidden = inBush(p) && G.t - p.lastShot > 1 && d > 110;
+  const sees = p.alive && !hidden && d < (b.boss ? 560 : 430);
+  b.angry = sees && !b.passive && (G.mode.id !== "scam" || d < 330);
+  let mx = 0, my = 0, spd = S.spd;
+  if (b.boss) {
+    spd = 90;
+    if (b.angry) {
+      b.ang = Math.atan2(p.y - b.y, p.x - b.x);
+      b.cool -= dt;
+      if (b.cool <= 0 && los(b, p)) {
+        for (let i = -1; i <= 1; i++) { const a = b.ang + i * .2 + rnd(-.05, .05); bullet({ x: b.x, y: b.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, range: 620, dmg: G.diff === "leicht" ? 300 : 420, own: "b", col: "#ff4d6d", r: 12 }); }
+        b.cool = G.diff === "leicht" ? 1.8 : 1.3;
+      }
+      b.ring = (b.ring || 5) - dt;
+      if (b.ring <= 0) { b.ring = G.diff === "leicht" ? 6 : 4.5; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; bullet({ x: b.x, y: b.y, vx: Math.cos(a) * 360, vy: Math.sin(a) * 360, range: 520, dmg: 250, own: "b", col: "#d6b3ff", r: 11 }); } }
+    }
+    if (!b.target || dist(b, b.target) < 20 || (b.stuck > .6)) { b.target = { x: b.home.x + rnd(-200, 200), y: b.home.y + rnd(-220, 220) }; b.stuck = 0; }
+    const a = Math.atan2(b.target.y - b.y, b.target.x - b.x); mx = Math.cos(a); my = Math.sin(a);
+  } else if (b.angry) {
+    const a = Math.atan2(p.y - b.y, p.x - b.x); b.ang = a;
+    b.strafeT -= dt; if (b.strafeT <= 0) { b.strafe = Math.random() < .5 ? -1 : 1; b.strafeT = rnd(1, 2.4); }
+    if (d > 260) { mx = Math.cos(a); my = Math.sin(a); } else if (d < 170) { mx = -Math.cos(a); my = -Math.sin(a); }
+    mx += Math.cos(a + 1.57) * b.strafe * .7; my += Math.sin(a + 1.57) * b.strafe * .7;
+    b.cool -= dt;
+    if (b.cool <= 0 && los(b, p)) {
+      const aa = a + rnd(-S.spread, S.spread);
+      bullet({ x: b.x + Math.cos(aa) * 30, y: b.y + Math.sin(aa) * 30, vx: Math.cos(aa) * 520, vy: Math.sin(aa) * 520, range: 520, dmg: S.dmg, own: "b", col: "#ff6b6b", r: 10 });
+      b.cool = S.reload * rnd(.8, 1.2);
+    }
+  } else {
+    if (!b.target || dist(b, b.target) < 24 || b.stuck > .6) {
+      let t = null;
+      for (let k = 0; k < 12; k++) { const tx = Math.floor(rnd(1, COLS - 1)), ty = Math.floor(rnd(1, ROWS - 1)); if (!solidMove(tx, ty)) { t = { x: tx * TILE + 32, y: ty * TILE + 32 }; break; } }
+      b.target = t || { x: b.x, y: b.y }; b.stuck = 0;
+    }
+    const a = Math.atan2(b.target.y - b.y, b.target.x - b.x); mx = Math.cos(a) * .7; my = Math.sin(a) * .7; b.ang = a;
+  }
+  const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
+  const bx = b.x, by = b.y;
+  moveEnt(b, mx * spd * dt, my * spd * dt);
+  if (Math.hypot(b.x - bx, b.y - by) < spd * dt * .2 && l > .1) b.stuck += dt; else b.stuck = Math.max(0, b.stuck - dt);
+  if (b.stuck > .6 && b.angry) { b.strafe *= -1; b.stuck = 0; }
+}
+
+/* =====================================================================
+   ZEICHNEN
+   ===================================================================== */
+let camX = 0, camY = 0;
+function render() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#22184f"; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!G) return;
+  const p = G.player, hw = VW / 2 / ZOOM, hh = VH / 2 / ZOOM;
+  camX = WW > hw * 2 ? clamp(p.x, hw, WW - hw) : WW / 2;
+  camY = WH > hh * 2 ? clamp(p.y, hh, WH - hh) : WH / 2;
+  const k = DPR * ZOOM;
+  ctx.setTransform(k, 0, 0, k, DPR * (VW / 2 - camX * ZOOM), DPR * (VH / 2 - camY * ZOOM));
+  ctx.drawImage(G.mapCv, 0, 0, WW, WH);
+  const t = G.t;
+  for (const w of G.tw) { ctx.globalAlpha = Math.min(1, w.t); ctx.lineWidth = 4; ctx.strokeStyle = OUT; rr(ctx, w.x, w.y, w.w, w.h, 8); ctx.fillStyle = "#ff7a3d"; ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffd23f"; for (let i = 0; i < 4; i++) { ctx.fillRect(w.x + (w.w > w.h ? 12 + i * 48 : 8), w.y + (w.w > w.h ? 8 : 12 + i * 48), w.w > w.h ? 30 : 24, w.w > w.h ? 24 : 30); } ctx.globalAlpha = 1; }
+  if (G.mode.drawWorld) G.mode.drawWorld(ctx, G);
+  for (const b of G.boxes) if (b.on) drawBox(ctx, b, t);
+  for (const it of G.items) {
+    if (it.kind === "part") { drawPart(ctx, it.i, it.x, it.y, 58); stext(ctx, PARTS[it.i].name, it.x, it.y + 30, 14, "#fff"); }
+    else if (it.kind === "packet") drawPacket(ctx, it, it.x, it.y + Math.sin(t * 4 + it.n) * 3, 20);
+    else if (it.kind === "fruit") drawFruit(ctx, it.f, it.x, it.y + Math.sin(t * 3 + it.x) * 2, 15);
+    else if (it.kind === "letter") drawLetter(ctx, it.L, it.x, it.y, t);
+  }
+  const ents = [];
+  for (const b of G.bots) if (b.alive && visibleBot(b)) ents.push(b);
+  if (p.alive) ents.push(p);
+  ents.sort((a, b) => a.y - b.y);
+  for (const e of ents) {
+    if (e === p) {
+      const hid = inBush(p) && G.t - p.lastShot > 1;
+      ctx.globalAlpha = hid ? .6 : 1; drawBrawler(ctx, p.type, p.x, p.y, p.r, p.ang, p.flash, t); ctx.globalAlpha = 1;
+      p.carry.forEach((it, i) => { const cx = p.x + (i - (p.carry.length - 1) / 2) * 30, cy = p.y - 70;
+        if (it.kind === "part") drawPart(ctx, it.i, cx, cy, 44); else if (it.kind === "packet") drawPacket(ctx, it, cx, cy, 15); else if (it.kind === "fruit") drawFruit(ctx, it.f, cx, cy, 12); });
+    } else drawBot(ctx, e, t);
+  }
+  for (const u of G.bullets) {
+    ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.fillStyle = u.col; ctx.beginPath(); ctx.arc(u.x, u.y, u.r, 0, 7); ctx.fill(); ctx.stroke();
+    if (u.txt) stext(ctx, u.txt, u.x, u.y + 1, u.r * 1.3, "#7130b8");
+  }
+  for (const bu of G.bushes) {
+    const dp = Math.hypot(bu.x - p.x, bu.y - p.y);
+    ctx.globalAlpha = dp < 95 ? .45 : 1;
+    ctx.fillStyle = "#2f8f46"; ctx.strokeStyle = "#1d5c2c"; ctx.lineWidth = 3;
+    const o = bu.s * 3;
+    ctx.beginPath(); ctx.arc(bu.x - 14, bu.y + 6 - o * .3, 24, 0, 7); ctx.arc(bu.x + 14, bu.y + 8, 24, 0, 7); ctx.arc(bu.x, bu.y - 12, 26, 0, 7); ctx.fill();
+    ctx.fillStyle = "#47b25e"; ctx.beginPath(); ctx.arc(bu.x - 6, bu.y - 16, 10, 0, 7); ctx.arc(bu.x + 14, bu.y, 8, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (const r of G.rings) { ctx.globalAlpha = 1 - r.t / .55; ctx.lineWidth = 10; ctx.strokeStyle = r.col; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 7); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  for (const f of G.fx) { ctx.globalAlpha = 1 - f.t / f.life; ctx.fillStyle = f.col; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  // Balken und Sprechblasen
+  for (const e of ents) {
+    const isP = e === p, w = e.boss ? 120 : 70, y = e.y - e.r - (isP && p.carry.length ? 108 : 28) - (e.boss ? 10 : 0);
+    ctx.fillStyle = OUT; rr(ctx, e.x - w / 2 - 3, y - 3, w + 6, 16, 6); ctx.fill();
+    ctx.fillStyle = isP ? "#5be36a" : "#ff4d6d"; rr(ctx, e.x - w / 2, y, w * e.hp / e.max, 10, 4); ctx.fill();
+    if (isP) {
+      stext(ctx, String(Math.ceil(e.hp)), e.x, y - 12, 14, "#fff");
+      for (let i = 0; i < 3; i++) { const fillA = clamp(p.ammo - i, 0, 1); ctx.fillStyle = OUT; rr(ctx, e.x - 36 + i * 25, e.y + e.r + 12, 22, 8, 3); ctx.fill(); ctx.fillStyle = fillA >= 1 ? "#ffa31a" : "#a06a2a"; rr(ctx, e.x - 35 + i * 25, e.y + e.r + 13, 20 * fillA, 6, 2); ctx.fill(); }
+    }
+    if (e.boss && G.mode.shield && G.mode.shield(G, e)) { ctx.globalAlpha = .35 + Math.sin(t * 5) * .1; ctx.fillStyle = "#b98cff"; ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 20, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.lineWidth = 4; ctx.strokeStyle = "#e8d6ff"; ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 20, 0, 7); ctx.stroke(); }
+    const msg = e.msg ? e.msg.m : (e.boss ? e.bubble : null);
+    if (msg && dist(e, p) < 420) bubble(ctx, e.x, y - 12, msg, e.boss ? 200 : 210);
+  }
+  for (const n of G.nums) { ctx.globalAlpha = 1 - n.t / .8; stext(ctx, n.txt, n.x, n.y, 18, n.col); }
+  ctx.globalAlpha = 1;
+  // Zielhilfe
+  const aim = (supStick && supStick.drag) ? supStick : (atkStick && atkStick.drag) ? atkStick : null;
+  if (aim && p.alive) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(aim.ang); ctx.fillStyle = aim === supStick ? "rgba(255,225,77,.4)" : "rgba(255,255,255,.3)"; rr(ctx, 30, -14, aim === supStick ? 360 : rangeOf(p.type) - 30, 28, 14); ctx.fill(); ctx.restore(); }
+  drawHud();
+}
+function rangeOf(type) { return { akku: 560, sam: 820, finn: 330, pia: 460 }[type]; }
+function bubble(c, x, y, txt, maxW) {
+  c.font = "700 15px 'Trebuchet MS', system-ui, sans-serif";
+  const lines = wrap(c, txt, maxW), lh = 18, h = lines.length * lh + 14;
+  let w = 0; lines.forEach(l => w = Math.max(w, c.measureText(l).width)); w += 20;
+  c.fillStyle = "#fff"; c.strokeStyle = OUT; c.lineWidth = 3; rr(c, x - w / 2, y - h - 10, w, h, 10); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(x - 8, y - 11); c.lineTo(x, y - 1); c.lineTo(x + 8, y - 11); c.fill(); c.stroke();
+  c.fillStyle = OUT; c.textAlign = "center"; c.textBaseline = "top"; lines.forEach((l, i) => c.fillText(l, x, y - h - 3 + i * lh));
+}
+
+const UI = { atk: { x: 0, y: 0, r: 58 }, sup: { x: 0, y: 0, r: 44 } };
+function layoutUI() { UI.atk.x = VW - 96; UI.atk.y = VH - 96; UI.sup.x = VW - 214; UI.sup.y = VH - 70; }
+function drawHud() {
+  const c = ctx, p = G.player; c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // Ziel-Pfeile am Rand
+  const tg = G.mode.targets ? G.mode.targets(G) : [];
+  for (const tt of tg) {
+    const sx = (tt.x - camX) * ZOOM + VW / 2, sy = (tt.y - camY) * ZOOM + VH / 2, m = 46;
+    if (sx > m && sx < VW - m && sy > m + 40 && sy < VH - m) continue;
+    const cx = clamp(sx, m, VW - m), cy = clamp(sy, m + 50, VH - m), a = Math.atan2(sy - cy, sx - cx);
+    c.save(); c.translate(cx, cy); c.rotate(a); c.fillStyle = "#ffe14d"; c.strokeStyle = OUT; c.lineWidth = 3; c.beginPath(); c.moveTo(28, 0); c.lineTo(8, -14); c.lineTo(8, 14); c.closePath(); c.fill(); c.stroke(); c.restore();
+    c.fillStyle = "rgba(26,16,51,.75)"; c.beginPath(); c.arc(cx, cy, 18, 0, 7); c.fill();
+    c.font = "18px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff"; c.fillText(tt.ic, cx, cy + 1);
+  }
+  // Zeit
+  const sec = Math.ceil(G.time), ts = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  c.fillStyle = "rgba(26,16,51,.75)"; rr(c, VW / 2 - 58, 8, 116, 40, 12); c.fill();
+  stext(c, ts, VW / 2, 29, 26, sec <= 20 ? "#ff8a8a" : "#fff");
+  // Modus-Feld
+  const lines = G.mode.hud(G), fs = VH < 420 ? 13 : 15;
+  let ph = 32 + lines.length * (fs + 6) + 4; const pw = Math.min(290, VW * .4);
+  lines.forEach(l => { if (typeof l === "object") ph += 18; });
+  c.fillStyle = "rgba(26,16,51,.72)"; rr(c, 8, 8, pw, ph, 12); c.fill();
+  stext(c, G.mode.icon + " " + G.mode.name, 18, 26, fs + 3, G.mode.col, "left");
+  let y = 50;
+  for (const l of lines) {
+    if (typeof l === "string") { c.font = "800 " + fs + "px 'Trebuchet MS', system-ui, sans-serif"; c.fillStyle = "#fff"; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(l, 18, y); y += fs + 6; }
+    else if (l.fruits) { l.fruits.forEach((f, i) => { const x = 26 + i * Math.min(44, (pw - 30) / 6); drawFruit(c, f.fruit, x, y + 4, 9); c.font = "900 12px system-ui, sans-serif"; c.fillStyle = f.ok ? "#9dff9d" : "#fff"; c.textAlign = "center"; c.fillText(f.txt, x, y + 24); }); y += fs + 24; }
+    else if (l.letters) { l.letters.forEach((q, i) => { const x = 30 + i * 40; c.fillStyle = q.ok ? "#b86bff" : "rgba(255,255,255,.15)"; c.strokeStyle = OUT; c.lineWidth = 3; c.beginPath(); c.arc(x, y + 6, 15, 0, 7); c.fill(); c.stroke(); stext(c, q.L, x, y + 7, 17, q.ok ? "#ffe14d" : "#bbb"); }); y += fs + 24; }
+  }
+  // Meldungen
+  G.toasts.forEach((tt, i) => {
+    c.font = "800 16px 'Trebuchet MS', system-ui, sans-serif"; const w = Math.min(VW - 40, c.measureText(tt.txt).width + 28);
+    const ty = 58 + i * 36; c.globalAlpha = Math.min(1, tt.t * 3); c.fillStyle = "rgba(26,16,51,.85)"; rr(c, VW / 2 - w / 2, ty, w, 30, 10); c.fill();
+    c.fillStyle = tt.col; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(tt.txt, VW / 2, ty + 15, VW - 50); c.globalAlpha = 1;
+  });
+  if (!p.alive) stext(c, "Neustart in " + Math.ceil(p.respawn) + " …", VW / 2, VH / 2, 34, "#ffb3b3");
+  if (G.radar > 0) stext(c, "📡 RADAR " + Math.ceil(G.radar), VW / 2, VH - 30, 18, "#8ff0ff");
+  // Steuerung
+  layoutUI();
+  const S = UI.sup, full = p.superC >= 1;
+  c.globalAlpha = .95; c.fillStyle = "rgba(26,16,51,.6)"; c.beginPath(); c.arc(S.x, S.y, S.r, 0, 7); c.fill();
+  c.strokeStyle = full ? "#ffe14d" : "#a08c3a"; c.lineWidth = 8; c.beginPath(); c.arc(S.x, S.y, S.r - 4, -1.57, -1.57 + 6.283 * p.superC); c.stroke();
+  if (full) { c.globalAlpha = .4 + Math.sin(G.t * 8) * .2; c.fillStyle = "#ffe14d"; c.beginPath(); c.arc(S.x, S.y, S.r - 9, 0, 7); c.fill(); c.globalAlpha = 1; }
+  stext(c, "★", S.x, S.y + 1, 30, full ? "#fff" : "#777");
+  if (!isTouch) stext(c, full ? "SUPER: Leertaste" : "Super lädt …", S.x, S.y - S.r - 14, 13, full ? "#ffe14d" : "#bbb");
+  if (isTouch) {
+    const A = UI.atk;
+    c.fillStyle = "rgba(255,80,80,.35)"; c.beginPath(); c.arc(A.x, A.y, A.r, 0, 7); c.fill(); c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 3; c.stroke();
+    stext(c, "🎯", A.x, A.y + 2, 26, "#fff");
+    if (moveStick) { c.globalAlpha = .5; c.fillStyle = "#fff"; c.beginPath(); c.arc(moveStick.ox, moveStick.oy, 56, 0, 7); c.fill(); c.globalAlpha = .9; const dx = moveStick.x - moveStick.ox, dy = moveStick.y - moveStick.oy, l = Math.min(1, 50 / (Math.hypot(dx, dy) || 1)); c.fillStyle = "#4fb3ff"; c.beginPath(); c.arc(moveStick.ox + dx * Math.min(1, l), moveStick.oy + dy * Math.min(1, l), 26, 0, 7); c.fill(); c.globalAlpha = 1; }
+    else { c.globalAlpha = .25; c.strokeStyle = "#fff"; c.lineWidth = 3; c.beginPath(); c.arc(110, VH - 100, 56, 0, 7); c.stroke(); c.globalAlpha = 1; }
+  }
+  if (G.count > 0) { const n = Math.ceil(G.count - .6); stext(c, n > 0 ? String(n) : "LOS!", VW / 2, VH / 2, 90, "#ffe14d"); }
+  c.globalAlpha = 1;
+}
+
+/* =====================================================================
+   EINGABE
+   ===================================================================== */
+function toWorld(sx, sy) { return { x: (sx - VW / 2) / ZOOM + camX, y: (sy - VH / 2) / ZOOM + camY }; }
+function playing() { return G && !G.paused && !G.over && G.count <= 0; }
+addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (!G || G.over) return;
+  if ((e.code === "Space" || e.code === "KeyE") && playing()) { e.preventDefault(); const p = G.player; useSuper(mouse.on ? Math.atan2(mouse.wy - p.y, mouse.wx - p.x) : autoAim(420)); }
+  if ((e.code === "Escape" || e.code === "KeyP") && !G.paused) openPause();
+});
+addEventListener("keyup", e => { keys[e.code] = false; });
+addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+cv.addEventListener("contextmenu", e => e.preventDefault());
+cv.addEventListener("pointerdown", e => {
+  if (!G) return;
+  if (e.pointerType === "mouse") {
+    isTouch = false; document.body.classList.remove("touch");
+    mouse.on = true; const w = toWorld(e.clientX, e.clientY); mouse.wx = w.x; mouse.wy = w.y;
+    if (!playing()) return;
+    const p = G.player, a = Math.atan2(w.y - p.y, w.x - p.x);
+    if (e.button === 2) useSuper(a); else fire(a);
+    return;
+  }
+  isTouch = true; document.body.classList.add("touch"); checkPortrait();
+  if (!playing()) return;
+  e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  const x = e.clientX, y = e.clientY;
+  const st = { id: e.pointerId, ox: x, oy: y, x, y, drag: false, ang: G.player.ang };
+  if (Math.hypot(x - UI.sup.x, y - UI.sup.y) < UI.sup.r + 14 && G.player.superC >= 1 && !supStick) supStick = st;
+  else if (x < VW * .45 && !moveStick) moveStick = st;
+  else if (!atkStick) atkStick = st;
+});
+cv.addEventListener("pointermove", e => {
+  if (!G) return;
+  if (e.pointerType === "mouse") { mouse.on = true; const w = toWorld(e.clientX, e.clientY); mouse.wx = w.x; mouse.wy = w.y; return; }
+  for (const st of [moveStick, atkStick, supStick]) if (st && st.id === e.pointerId) {
+    st.x = e.clientX; st.y = e.clientY;
+    if (st !== moveStick && Math.hypot(st.x - st.ox, st.y - st.oy) > 18) { st.drag = true; st.ang = Math.atan2(st.y - st.oy, st.x - st.ox); }
+  }
+});
+function endTouch(e) {
+  if (!G) return;
+  if (moveStick && moveStick.id === e.pointerId) moveStick = null;
+  if (atkStick && atkStick.id === e.pointerId) { const s = atkStick; atkStick = null; if (playing()) fire(s.drag ? s.ang : autoAim(rangeOf(G.player.type))); }
+  if (supStick && supStick.id === e.pointerId) { const s = supStick; supStick = null; if (playing()) useSuper(s.drag ? s.ang : autoAim(420)); }
+}
+cv.addEventListener("pointerup", endTouch);
+cv.addEventListener("pointercancel", e => { if (moveStick && moveStick.id === e.pointerId) moveStick = null; if (atkStick && atkStick.id === e.pointerId) atkStick = null; if (supStick && supStick.id === e.pointerId) supStick = null; });
+// Hilfe für den automatischen Test: Maus-Ziel auch ohne Klick aktualisieren
+addEventListener("mousemove", e => { if (G && e.target === cv) { mouse.on = true; const w = toWorld(e.clientX, e.clientY); mouse.wx = w.x; mouse.wy = w.y; } });
+
+/* =====================================================================
+   FRAGEN, PUZZLE, FINALE
+   ===================================================================== */
+function show(id, on) { $(id).classList.toggle("show", !!on); }
+function record(topic, ok) {
+  G.qs[topic] = G.qs[topic] || { r: 0, f: 0 }; G.qs[topic][ok ? "r" : "f"]++;
+  G.asked++; if (ok) G.correct++;
+}
+function askQuestion() {
+  const topics = G.mode.topics;
+  let pool = QUESTIONS.filter((q, i) => topics.indexOf(q.t) >= 0 && !G.askedIds[i]);
+  if (!pool.length) { G.askedIds = {}; pool = QUESTIONS.filter(q => topics.indexOf(q.t) >= 0); }
+  // Themen mit Fehlern häufiger fragen
+  const weighted = []; pool.forEach(q => { const s = save.stats[q.t]; const w = s && s.f > s.r ? 2 : 1; for (let i = 0; i < w; i++) weighted.push(q); });
+  const q = weighted[Math.floor(Math.random() * weighted.length)];
+  G.askedIds[QUESTIONS.indexOf(q)] = true;
+  openQuiz(G, { title: "📦 Fragekiste", topic: q.t, q: q.q, opts: shuffle(q.a.map((t, i) => ({ t, ok: i === 0 }))), expl: q.e,
+    done(ok) { if (ok) { G.player.superC = 1; toast(G, "★ Super voll geladen!", "#ffe14d"); } } });
+}
+function openQuiz(G, o) {
+  G.paused = true; moveStick = atkStick = supStick = null;
+  $("qTitle").textContent = o.title; $("qTopic").textContent = TOPICS[o.topic].ab + " · " + TOPICS[o.topic].name;
+  const pr = $("qPrompt"); pr.style.display = o.prompt ? "block" : "none"; pr.textContent = o.prompt || "";
+  $("qText").textContent = o.q;
+  const box = $("qOpts"); box.textContent = "";
+  const fb = $("qFeed"); fb.className = ""; fb.textContent = "";
+  const nx = $("qNext"); nx.style.display = "none";
+  let answered = false, wasOk = false;
+  o.opts.forEach(op => {
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = op.t; b.type = "button";
+    b.addEventListener("click", () => {
+      if (answered) return; answered = true; wasOk = op.ok;
+      box.querySelectorAll(".opt").forEach((x, i) => { if (o.opts[i].ok) x.classList.add("ok"); });
+      if (!op.ok) b.classList.add("bad");
+      fb.className = op.ok ? "ok" : "bad";
+      fb.textContent = (op.ok ? "✔ Richtig! " : "✗ Leider falsch. ") + o.expl;
+      snd(op.ok ? "ok" : "bad"); record(o.topic, op.ok);
+      nx.style.display = ""; nx.focus();
+    });
+    box.appendChild(b);
+  });
+  nx.onclick = () => { show("quiz", false); G.paused = false; lastT = performance.now(); o.done && o.done(wasOk); };
+  show("quiz", true);
+  const first = box.querySelector(".opt"); if (first) first.focus();
+}
+function openPuzzle(G) {
+  G.paused = true; moveStick = atkStick = supStick = null;
+  const tiles = $("pTiles"), ans = $("pAns"), msg = $("pMsg"); tiles.textContent = ""; ans.textContent = ""; msg.textContent = "";
+  let next = 1;
+  shuffle([1, 2, 3, 4, 5, 6]).forEach(n => {
+    const b = document.createElement("button"); b.className = "tile"; b.type = "button";
+    b.innerHTML = "<b>" + n + "</b><small>Paket</small>";
+    b.addEventListener("click", () => {
+      if (n === next) {
+        next++; snd("pick"); b.remove();
+        const s = document.createElement("div"); s.className = "tile"; s.style.background = "linear-gradient(#9dffb0,#4ccf6a)";
+        s.innerHTML = "<b>" + G.word[n - 1] + "</b><small>" + n + "</small>"; ans.appendChild(s);
+        if (next > 6) { msg.textContent = "Nachricht komplett: „" + G.word + "“ 🎉"; snd("win"); setTimeout(() => { show("puzzle", false); endMatch(true, "Die Nachricht „" + G.word + "“ ist vollständig angekommen!"); }, 1400); }
+      } else { snd("bad"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); msg.textContent = "Achte auf die Nummern! Als Nächstes kommt Paket " + next + "."; }
+    });
+    tiles.appendChild(b);
+  });
+  show("puzzle", true);
+}
+function openFinale(G) {
+  G.paused = true; moveStick = atkStick = supStick = null;
+  const set = shuffle(FACTS).slice(0, 3); let i = 0, right = 0;
+  const step = () => {
+    $("fCount").textContent = "Aussage " + (i + 1) + " von 3"; $("fText").textContent = "🤖 „" + set[i].s + "“";
+    $("fFeed").textContent = ""; $("fNext").style.display = "none"; $("fBtns").style.display = "";
+  };
+  const answer = v => {
+    const f = set[i], ok = v === f.ok; if (ok) right++; record("kritisch", ok); snd(ok ? "ok" : "bad");
+    $("fFeed").textContent = (ok ? "✔ Richtig! " : "✗ Falsch. ") + f.e; $("fBtns").style.display = "none"; $("fNext").style.display = ""; $("fNext").focus();
+  };
+  $("fTrue").onclick = () => answer(true); $("fFalse").onclick = () => answer(false);
+  $("fNext").onclick = () => {
+    i++;
+    if (i < 3) { step(); return; }
+    show("finale", false);
+    if (right >= 2) endMatch(true, "Faktencheck bestanden (" + right + "/3)! Du durchschaust die KI.");
+    else { G.time = Math.max(1, G.time - 15); toast(G, "Faktencheck nicht bestanden (" + right + "/3) – −15 Sekunden. Gleich neuer Versuch!", "#ffb3b3", 3.5); G.paused = false; lastT = performance.now(); setTimeout(() => { if (G && !G.over) openFinale(G); }, 3000); }
+  };
+  step(); show("finale", true);
+}
+
+/* =====================================================================
+   SPIELENDE
+   ===================================================================== */
+function endMatch(win, msg) {
+  if (!G || G.over) return; G.over = true; G.paused = true;
+  moveStick = atkStick = supStick = null;
+  const before = save.trophies, gain = (win ? 8 : 2) + G.correct;
+  save.trophies += gain; if (win) save.won[G.mode.id] = true;
+  for (const k in G.qs) { save.stats[k] = save.stats[k] || { r: 0, f: 0 }; save.stats[k].r += G.qs[k].r; save.stats[k].f += G.qs[k].f; }
+  store(); snd(win ? "win" : "bad");
+  $("rTitle").textContent = win ? "SIEG!" : "ZEIT UM!";
+  $("rTitle").style.color = win ? "#ffe14d" : "#ff8a8a";
+  $("rMsg").textContent = msg;
+  $("rPlus").textContent = "🏆 +" + gain + "  (" + (win ? "Sieg +8" : "Teilnahme +2") + (G.correct ? ", richtige Antworten +" + G.correct : "") + ")";
+  const newly = BRAWLER_IDS.filter(id => !save.unlockAll && BRAWLERS[id].need > before && BRAWLERS[id].need <= save.trophies);
+  $("rUnlock").textContent = newly.length ? "Neu freigeschaltet: " + newly.map(id => BRAWLERS[id].name).join(", ") + "!" : "";
+  const tb = $("rTable"); tb.textContent = "";
+  const keysQ = Object.keys(G.qs);
+  if (keysQ.length) {
+    const h = document.createElement("tr"); h.innerHTML = "<th>Thema</th><th>richtig</th><th>falsch</th>"; tb.appendChild(h);
+    keysQ.forEach(k => { const r = document.createElement("tr"); const td = (t) => { const d = document.createElement("td"); d.textContent = t; r.appendChild(d); }; td(TOPICS[k].ab + " · " + TOPICS[k].name); td("✔ " + G.qs[k].r); td(G.qs[k].f ? "✗ " + G.qs[k].f : "–"); tb.appendChild(r); });
+  }
+  const weak = keysQ.filter(k => G.qs[k].f > 0);
+  $("rTip").textContent = !keysQ.length ? "Tipp: Öffne Fragekisten 📦 – richtige Antworten laden deine Super und bringen Trophäen." :
+    weak.length ? "Schau dir noch einmal an: " + weak.map(k => TOPICS[k].ab + " (" + TOPICS[k].name + ")").join(", ") : "Alle Fragen richtig – stark!";
+  setTimeout(() => show("result", true), 500);
+}
+
+/* =====================================================================
+   BILDSCHIRME
+   ===================================================================== */
+function showBrief(mode) {
+  $("brTitle").textContent = mode.icon + " " + mode.name;
+  $("brSub").textContent = mode.ab + " · " + (save.diff === "leicht" ? "Leicht · 3:00 Minuten" : "Normal · 2:30 Minuten") + " · Kämpfer: " + BRAWLERS[save.brawler].name;
+  $("brGoal").textContent = "🎯 " + mode.goal;
+  const ul = $("brKnow"); ul.textContent = ""; mode.know.forEach(k => { const li = document.createElement("li"); li.textContent = k; ul.appendChild(li); });
+  const touch = isTouch || ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
+  $("brCtrl").textContent = (touch ? "Linker Daumen: laufen · Rechter Daumen: ziehen und loslassen = schießen (tippen = automatisch) · ★-Knopf: Super" :
+    "WASD: laufen · Maus: zielen · Klick: schießen · Leertaste oder Rechtsklick: Super") + " · 📦 Fragekisten richtig = Super voll!";
+  show("lobby", false); show("brief", true); $("brGo").focus();
+}
+$("brGo").onclick = () => {
+  show("brief", false); document.body.classList.add("playing"); $("hud").style.display = "block";
+  G.paused = false; G.count = 3.6; lastT = performance.now(); checkPortrait();
+  if (save.sound) snd("pick");
+};
+$("brBack").onclick = () => { show("brief", false); G = null; openLobby(); };
+function openPause() { if (!G || G.over) return; G.paused = true; moveStick = atkStick = supStick = null; show("pause", true); $("pResume").focus(); }
+$("btnPause").onclick = openPause;
+$("pResume").onclick = () => { show("pause", false); G.paused = false; lastT = performance.now(); };
+$("pRestart").onclick = () => { show("pause", false); startMatch(G.mode.id); };
+$("pQuit").onclick = () => { show("pause", false); G = null; openLobby(); };
+$("rAgain").onclick = () => { show("result", false); startMatch(G.mode.id); };
+$("rLobby").onclick = () => { show("result", false); G = null; openLobby(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.paused && !G.over) openPause(); });
+
+let pvIdx = Math.max(0, BRAWLER_IDS.indexOf(save.brawler));
+function openLobby() {
+  document.body.classList.remove("playing"); $("hud").style.display = "none";
+  show("lobby", true); renderLobby();
+}
+function renderLobby() {
+  $("troph").textContent = save.trophies;
+  $("btnSound").textContent = save.sound ? "🔊" : "🔇";
+  const id = BRAWLER_IDS[pvIdx], B = BRAWLERS[id], free = unlocked(id);
+  $("bName").textContent = B.name; $("bRole").textContent = B.role + " · " + B.hp + " Lebenspunkte";
+  $("bDesc").textContent = B.desc;
+  $("bLock").textContent = free ? "" : "🔒 Ab " + B.need + " 🏆 freigeschaltet";
+  if (free) save.brawler = id;
+  $("btnPlay").disabled = !free;
+  const box = $("modes"); box.textContent = "";
+  MODES.forEach(m => {
+    const b = document.createElement("button"); b.className = "mode"; b.type = "button"; b.setAttribute("aria-pressed", String(save.mode === m.id));
+    const ic = document.createElement("span"); ic.className = "ic"; ic.textContent = m.icon;
+    const tx = document.createElement("span"); const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = m.name; const ab = document.createElement("div"); ab.className = "ab"; ab.textContent = m.ab;
+    tx.appendChild(nm); tx.appendChild(ab);
+    const ck = document.createElement("span"); ck.className = "ck"; ck.textContent = save.won[m.id] ? "✔" : "";
+    b.appendChild(ic); b.appendChild(tx); b.appendChild(ck);
+    b.onclick = () => { save.mode = m.id; store(); renderLobby(); };
+    box.appendChild(b);
+  });
+  $("diff").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.d === save.diff)));
+  store();
+}
+$("prevB").onclick = () => { pvIdx = (pvIdx + 3) % 4; renderLobby(); };
+$("nextB").onclick = () => { pvIdx = (pvIdx + 1) % 4; renderLobby(); };
+$("diff").querySelectorAll("button").forEach(b => b.onclick = () => { save.diff = b.dataset.d; renderLobby(); });
+$("btnSound").onclick = () => { save.sound = !save.sound; renderLobby(); if (save.sound) snd("pick"); };
+$("btnPlay").onclick = () => { if (unlocked(BRAWLER_IDS[pvIdx])) startMatch(save.mode); };
+$("btnHelp").onclick = () => { show("help", true); $("helpClose").focus(); };
+$("helpClose").onclick = () => show("help", false);
+$("codeBtn").onclick = () => {
+  const v = $("codeIn").value.trim().toUpperCase();
+  if (v === "BYTEBOSS") { save.unlockAll = true; store(); $("codeMsg").textContent = "✔ Alle Kämpfer frei!"; renderLobby(); }
+  else $("codeMsg").textContent = "✗ Falscher Code";
+};
+
+// Vorschau des Kämpfers in der Lobby
+const pv = $("pv"), pctx = pv.getContext("2d");
+function drawPreview(t) {
+  pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, pv.width, pv.height);
+  const g = pctx.createRadialGradient(220, 250, 20, 220, 250, 210); g.addColorStop(0, "rgba(255,225,77,.45)"); g.addColorStop(1, "rgba(255,225,77,0)");
+  pctx.fillStyle = g; pctx.fillRect(0, 0, 440, 440);
+  const id = BRAWLER_IDS[pvIdx];
+  if (!unlocked(id)) pctx.filter = "grayscale(1) brightness(.55)";
+  drawBrawler(pctx, id, 220, 240, 110, Math.PI * .5 + Math.sin(t * 1.3) * .9, 0, t);
+  pctx.filter = "none";
+}
+
+/* =====================================================================
+   HAUPTSCHLEIFE
+   ===================================================================== */
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2); VW = innerWidth; VH = innerHeight;
+  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); cv.style.width = VW + "px"; cv.style.height = VH + "px";
+  ZOOM = Math.max(.45, Math.min(VW / 1000, VH / 620));
+  layoutUI(); checkPortrait();
+}
+function checkPortrait() {
+  const need = isTouch && VH > VW;
+  $("portrait").classList.toggle("need", need);
+}
+addEventListener("resize", resize);
+function loop(now) {
+  const dt = Math.min(.033, (now - lastT) / 1000 || 0); lastT = now;
+  if (G) {
+    const portraitBlock = isTouch && VH > VW;
+    if (!G.paused && !G.over && !portraitBlock) {
+      if (G.count > 0) G.count -= dt; else update(dt);
+    }
+    render();
+  } else if ($("lobby").classList.contains("show")) drawPreview(now / 1000);
+  requestAnimationFrame(loop);
+}
+resize(); renderLobby();
+requestAnimationFrame(t => { lastT = t; loop(t); });
+// Für automatische Tests
+window.__bb = { get G() { return G; }, startMatch, endMatch, MODES };
+</script>
+</body>
+</html>

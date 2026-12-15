@@ -14,6 +14,7 @@ Neues Spiel ins Menü aufnehmen: in [index.html](index.html) oben im Abschnitt `
 | Holz-Training 3: Stamm | [holz-training-3-stamm](holz-training-3-stamm/) | Schichten des Stammes, Jahresringe, TuN Klasse 6 |
 | Holz-Training 4: Werkstoff | [holz-training-4-werkstoff](holz-training-4-werkstoff/) | Schnittholz, Holzwerkstoffe, Holz arbeitet, Ablängen, TuN Klasse 6 |
 | Holzcraft | [holzcraft](holzcraft/) | Abschlussspiel der Reihe Holz, TuN Klasse 6 |
+| Byte Brawl – Medien-Arena | [byte-brawl](byte-brawl/) | Mediennutzung: Smartphone und KI (AB 1–8), Arena-Spiel mit 5 Modi, TuN Klasse 6 |
 | Die Prüfungen von Holzhausen | [holzhausen](holzhausen/) | Holzbearbeitung, TuN Klasse 7 |
 | LeseHelden | [LeseHelden](LeseHelden/) | |
 | Erzählhelden der 5c | [ErzaehlHelden](ErzaehlHelden/) | Erlebniserzählung und Reizwortgeschichte, Deutsch Klasse 5 (mit italienischer Hilfe per Knopf „IT“) |
@@ -36,3 +37,11 @@ Ein Training gilt als geschafft ab 60 % der Punkte. Der Fortschritt wird nur im 
 Wer Holzcraft schon begonnen hat, spielt ohne Sperre weiter.
 Notausgang für die Lehrkraft (z. B. bei Gerätewechsel): Auf dem Startbildschirm von Holzcraft unter
 „Code von Herrn Meyer“ den Code **HOLZWURM** eingeben.
+
+## Byte Brawl (Klasse 6): Mediennutzung – Smartphone und KI
+
+Arena-Spiel mit fünf Modi passend zu den Arbeitsblättern: Bauteil-Jagd (AB 2), Datenpaket-Express (AB 3),
+Scam-Showdown (AB 4–5), Bias-Boss (AB 6) und Prompt-Arena (AB 7–8). Fragekisten in der Arena stellen Fragen
+aus AB 1–8; richtige Antworten laden die Super-Fähigkeit und bringen Trophäen. Mit Trophäen werden weitere Kämpfer
+freigeschaltet. Spielstand nur im Browser (Schlüssel `byte-brawl-v1`); das Spiele-Menü zeigt „✔ geschafft“,
+wenn alle fünf Modi gewonnen sind. Lehrer-Code (schaltet alle Kämpfer frei, unter „Anleitung“): **BYTEBOSS**.
