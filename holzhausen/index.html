@@ -691,7 +691,7 @@ const REGIONS = [
     intro: "Das Sägewerk prüft dich. Zeig mir, was du über Sägen weißt!",
     exam: [
       { type: "match", q: "Ordne richtig zu.", pairs: [["Feinsäge", "schneidet auf Stoß"], ["Japansäge", "schneidet auf Zug"], ["Metallrücken", "versteift das Blatt"], ["Gehrungslade", "führt die Säge für 45°"]], pts: 2 },
-      { type: "mc", q: "Warum kann das Blatt der Japansäge so dünn sein?", options: ["Es ist aus besonders hartem Gold.", "Auf Zug wird das Blatt gespannt und knickt nicht.", "Es hat einen Metallrücken.", "Es wird nur für weiches Holz benutzt."], a: 1, pts: 1 },
+      { type: "mc", q: "Warum kann das Blatt der Japansäge so dünn sein?", options: ["Es ist aus besonders hartem, teurem Spezialstahl.", "Auf Zug wird das Blatt gespannt und knickt nicht.", "Es hat einen dicken Metallrücken.", "Es wird nur für sehr weiches Holz benutzt."], a: 1, pts: 1 },
       { type: "text", q: "Was ist die Schränkung und wozu dient sie?", kw: [["links", "rechts", "abwechselnd", "gebogen", "seite", "auseinander"], ["klemm", "reib", "breiter", "fuge", "hängen"]], need: 2, pts: 2,
         model: "Die Zähne sind abwechselnd nach links und rechts gebogen. Die Fuge wird breiter als das Blatt, die Säge klemmt nicht." },
       { type: "order", q: "Bringe die Arbeitsschritte beim Sägen in die richtige Reihenfolge.", items: ["Anreißen und Abfallseite schraffieren", "Werkstück fest einspannen", "Mit dem Daumen am Blatt anschneiden", "Mit ganzer Blattlänge ohne Druck sägen", "Am Ende langsam sägen, Abfall festhalten"], pts: 2 },
@@ -758,7 +758,7 @@ const REGIONS = [
       { type: "mc", q: "Wozu dient der Tiefenanschlag?", options: ["Er schaltet die Maschine aus.", "Alle Löcher werden gleich tief.", "Er hält das Werkstück fest.", "Er kühlt den Bohrer."], a: 1, pts: 1 },
       { type: "text", q: "Warum trägst du an der Bohrmaschine keine Handschuhe?", kw: [["erfass", "greif", "zieh", "wickel", "verfang", "mitreiß", "mitgeriss", "reißt", "dreh"], ["hand", "finger", "=arm", "=arme", "=armen"]], need: 2, pts: 2,
         model: "Der drehende Bohrer kann den Handschuh erfassen und die Hand in die Maschine ziehen." },
-      { type: "mc", q: "Wie hältst du ein kleines Werkstück beim Bohren?", options: ["mit der Hand", "im Maschinenschraubstock gespannt", "mit dem Fuß", "gar nicht"], a: 1, pts: 1 },
+      { type: "mc", q: "Wie hältst du ein kleines Werkstück beim Bohren?", options: ["mit der Hand, ganz fest", "im Maschinenschraubstock", "mit dem Fuß auf dem Tisch", "gar nicht, es liegt lose"], a: 1, pts: 1 },
       { type: "fill", q: "Ergänze.", text: "Im Notfall drücke ich den ___-Schalter.", answers: [["not-aus", "notaus", "not aus", "not-halt", "nothalt", "notschalter"]], pts: 1 },
     ] },
 
@@ -817,7 +817,7 @@ const REGIONS = [
     exam: [
       { type: "match", q: "Lösbar oder unlösbar?", pairs: [["Schraube", "lösbar"], ["Leim", "unlösbar"], ["Nagel", "unlösbar"], ["Steckverbindung ohne Leim", "lösbar"], ["eingeleimter Dübel", "unlösbar"], ["Möbelbeschlag", "lösbar"]], pts: 3 },
       { type: "text", q: "Warum schlägt man Nägel versetzt ein?", kw: [["spalt", "reißt", "riss", "platzt", "bricht"]], need: 1, pts: 1, model: "Damit das Holz nicht entlang der Faser spaltet." },
-      { type: "mc", q: "Wie lange presst du eine Leimverbindung mit Zwingen ungefähr?", options: ["2 Minuten", "etwa 20 Minuten", "24 Stunden", "eine Woche"], a: 1, pts: 1 },
+      { type: "mc", q: "Wie lange presst du eine Leimverbindung mit Zwingen ungefähr?", options: ["etwa 2 Minuten", "etwa 20 Minuten", "mindestens 24 Stunden", "eine ganze Woche"], a: 1, pts: 1 },
       { type: "mc", q: "Welche Leimfläche hält schlechter?", options: ["Langholz auf Langholz", "Hirnholz", "beide gleich gut"], a: 1, pts: 1 },
       { type: "text", q: "Warum bohrt man vor dem Schrauben vor?", kw: [["spalt", "reiß", "riss", "platzt", "gerade", "leicht", "schief"]], need: 1, pts: 1, model: "Damit das Holz nicht spaltet und die Schraube gerade hineingeht." },
     ] },
@@ -844,11 +844,11 @@ const REGIONS = [
     intro: "Merke: Je größer die Leimfläche und je mehr die Teile ineinandergreifen, desto fester die Verbindung. Nun zeige, was du gelernt hast!",
     exam: [
       { type: "match", q: "Welche Verbindung passt zu welchem Gegenstand?", pairs: [["Bilderrahmen", "Gehrung"], ["Schublade", "Schwalbenschwanzzinken"], ["Tischgestell", "Schlitz und Zapfen"], ["einfache Kiste", "stumpfer Stoß"]], pts: 2 },
-      { type: "mc", q: "Welche Verbindung hält sogar ohne Leim?", options: ["stumpfer Stoß", "Überblattung", "Schwalbenschwanzzinken", "Gehrung"], a: 2, pts: 1 },
+      { type: "mc", q: "Welche Verbindung hält sogar ohne Leim?", options: ["stumpfer Stoß", "Überblattung", "Schwalbenschwanzzinken", "Gehrungsverbindung"], a: 2, pts: 1 },
       { type: "text", q: "Wovon hängt ab, wie fest eine Eckverbindung ist?", kw: [["leimfläche", "fläche", "leim"], ["ineinander", "greif", "verkeil", "formschl", "verzahn"]], need: 2, pts: 2,
         model: "Je größer die Leimfläche und je mehr die Teile ineinandergreifen, desto fester." },
       { type: "mc", q: "Bei welcher Verbindung sieht man kein Hirnholz?", options: ["Gehrung", "stumpfer Stoß", "Fingerzinken", "Überblattung"], a: 0, pts: 1 },
-      { type: "mc", q: "Was ist typisch für die Überblattung?", options: ["Beide Teile werden auf halbe Dicke ausgesägt und übereinandergelegt.", "Ein Zapfen steckt in einem Schlitz.", "Beide Teile sind 45° schräg.", "Die Zinken sind trapezförmig."], a: 0, pts: 1 },
+      { type: "mc", q: "Was ist typisch für die Überblattung?", options: ["Beide Teile werden auf halbe Dicke ausgesägt und übereinandergelegt.", "Ein Zapfen am einen Teil steckt genau in einem Schlitz am anderen Teil.", "Beide Teile sind 45° schräg.", "Die Zinken sind trapezförmig."], a: 0, pts: 1 },
     ] },
 ];
 
@@ -886,7 +886,7 @@ const BOSS = {
     { type: "mc", q: "Mit welchem Schleifpapier beginnst du?", options: ["K180", "K120", "K80"], a: 2, pts: 1, meyer: "Ich nehme ja immer gleich K400. Spart Zeit." },
     { type: "fill", q: "Ergänze die Drehzahlregel.", text: "Großer Bohrer = ___ Drehzahl.", answers: [["kleine", "klein", "niedrige", "niedrig", "geringe", "gering", "langsame", "langsam"]], pts: 1, meyer: "Mein Bohrer dreht immer auf Stufe 11." },
     { type: "mc", q: "Zu welcher Hauptgruppe gehört das Leimen?", options: ["Trennen", "Fügen", "Beschichten", "Umformen"], a: 1, pts: 1, meyer: "Kleb ich, also bin ich." },
-    { type: "mc", q: "Wofür benutzt du das Streichmaß?", options: ["Linien parallel zur Kante anreißen", "Bohrmitte markieren", "Holz streichen", "45° anreißen"], a: 0, pts: 1, meyer: "Ich streiche damit immer meine Butter." },
+    { type: "mc", q: "Wofür benutzt du das Streichmaß?", options: ["Linien parallel zur Kante anreißen", "Die Mitte für eine Bohrung markieren", "Holz mit Farbe streichen", "Winkel von 45° anreißen"], a: 0, pts: 1, meyer: "Ich streiche damit immer meine Butter." },
     { type: "text", q: "Nenne drei Bohrregeln.", kw: [["brille"], ["keine handschuh", "kein handschuh", "ohne handschuh", "nicht mit handschuh", "handschuhe aus", "handschuhe nicht", "handschuh nicht", "handschuhverbot", "handschuhe verboten"], ["spann", "schraubstock"], ["schlüssel"], ["haar"], ["pinsel", "stillstand"], ["not-aus", "notaus", "not aus", "notfall", "nothalt", "not-halt"]], need: 3, pts: 3,
       model: "z. B. Schutzbrille tragen, keine Handschuhe, Werkstück einspannen, Futterschlüssel abziehen, Haare zusammenbinden, Späne nur im Stillstand mit Pinsel, NOT-AUS kennen.", meyer: "Drei Regeln. Ich kenne 47." },
     { type: "mc", q: "Welche Verbindung ist lösbar?", options: ["Leim", "Schraube", "Nagel", "eingeleimter Dübel"], a: 1, pts: 1, meyer: "Mein Stuhl ist geleimt. Ich bin unlösbar mit ihm verbunden." },

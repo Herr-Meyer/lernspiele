@@ -1161,10 +1161,10 @@ async function quest1(){
     el('div',{class:'note'},'Merke: Jeder liest anders. Mia liebt Comics, Emre hört Hörbücher und liest Zeitschriften, Lukas mag Sachbücher und Sofia Fantasy. Alles davon zählt! In deinem Lesepass trägst du ab jetzt alles ein, was du liest.'));
   await click(footBtn('Zum Quiz'));
   const quiz=await runQuiz(1,E,'Quiz: Ich und das Lesen',[
-    {q:'Was zählt alles als Lesen?',o:['Bücher, Comics, Sachtexte, Nachrichten und vieles mehr','Nur dicke Bücher ohne Bilder','Nur Texte aus dem Schulbuch'],e:'Lesen ist überall: im Bus, am Handy, in der Küche und natürlich im Buch.'},
-    {q:'Wozu ist ein Lesepass gut?',o:['Du siehst, was du schon gelesen hast, und kannst dir Leseziele setzen','Damit man im Bus umsonst fahren darf','Er ersetzt das Hausaufgabenheft'],e:'Im Lesepass sammelst du Bücher, Bewertungen und Antolin-Punkte.'},
-    {q:'Was ist Antolin?',o:['Ein Leseportal mit Quizfragen zu Büchern','Ein Fußballverein aus der Pfalz','Ein Spiel, bei dem man nicht lesen muss'],e:'Nach dem Lesen beantwortest du bei Antolin Fragen zum Buch und sammelst Punkte.'},
-    {q:'Wie findest du am besten ein Buch, das zu dir passt?',o:['Mit anderen über Lieblingsbücher sprechen und Tipps sammeln','Immer das dickste Buch im Regal nehmen','Nur nach der Farbe des Covers gehen'],e:'Lesetipps von Freunden sind oft die besten. Genau deshalb gibt es die Leselandkarte.'}]);
+    {q:'Was zählt alles als Lesen?',o:['Bücher, Comics, Sachtexte, Nachrichten und vieles mehr','Nur dicke Bücher ohne Bilder, die man von vorne bis hinten liest','Nur Texte aus dem Schulbuch'],e:'Lesen ist überall: im Bus, am Handy, in der Küche und natürlich im Buch.'},
+    {q:'Wozu ist ein Lesepass gut?',o:['Du siehst, was du gelesen hast, und setzt dir Leseziele','Damit darf man mit dem Bus umsonst in die Stadtbücherei fahren','Er ersetzt das Hausaufgabenheft'],e:'Im Lesepass sammelst du Bücher, Bewertungen und Antolin-Punkte.'},
+    {q:'Was ist Antolin?',o:['Ein Leseportal mit Quizfragen zu Büchern','Ein Fußballverein aus der Pfalz','Ein Spiel, bei dem man gar nicht lesen muss'],e:'Nach dem Lesen beantwortest du bei Antolin Fragen zum Buch und sammelst Punkte.'},
+    {q:'Wie findest du am besten ein Buch, das zu dir passt?',o:['Mit anderen über Lieblingsbücher sprechen','Immer das dickste Buch im Regal nehmen, weil dann mehr drinsteht','Nur nach der Farbe des Covers gehen'],e:'Lesetipps von Freunden sind oft die besten. Genau deshalb gibt es die Leselandkarte.'}]);
   const txt=await freeAnswer(E,'Mein Leseprofil','Schreibe ein kurzes Leseprofil über dich. Es kommt in dein Lesehelden-Logbuch.',['Was liest du am liebsten und warum?','Wo und wann liest du?','Welches Buch, welchen Comic oder welche Zeitschrift kannst du empfehlen?'],['Am liebsten lese ich','Mein Lieblingsplatz zum Lesen ist','Ich empfehle','weil']);
   Object.assign(S.quests[1],{quiz,text:txt,date:today()});
   addBadge('kompass');S.q=2;save();
@@ -1219,15 +1219,15 @@ async function quest2(){
     el('div',{class:'chat'},el('div',{class:'bubble'},el('b',{},'Fanclub Ahrtal-Teufel'),'Hallo Herr Meyer! Am Samstag fahren wir gemeinsam mit dem Zug zum Heimspiel. Treffpunkt ist der Bahnhof Ahrweiler, und zwar drei Stunden vor dem Anstoß, denn die Fahrt dauert lange und wir müssen zweimal umsteigen. Bitte denk an deinen Schal, denn im Fanblock sollen alle in Rot und Weiß stehen. Dein Ticket bekommst du von Jonas am Gleis. Wer zu spät kommt, muss leider allein hinterherfahren!')));
   let sch=0;
   if(await mcq(body,'1. '+sq[0]+' Tipp: In der Nachricht steht „drei Stunden vor dem Anstoß“. Die Anstoßzeit steht auf deinem Notizzettel.',['10:30 Uhr','13:30 Uhr','12:30 Uhr'],0,'Anstoß ist um 13:30 Uhr. Drei Stunden vorher, das ist 10:30 Uhr.'))sch++;
-  if(await mcq(body,'2. '+sq[1],['Weil im Fanblock alle in Rot und Weiß stehen sollen','Weil es am Samstag schneien wird','Weil Jonas den Schal braucht'],0,'Das steht im vierten Satz. Genau lesen lohnt sich!'))sch++;
-  if(await mcq(body,'3. '+sq[2],['Die Fahrt dauert lange und sie müssen zweimal umsteigen','Das Stadion öffnet schon morgens','Jonas hat sonst keine Zeit'],0,'Die Begründung steht direkt hinter dem Wort „denn“.'))sch++;
+  if(await mcq(body,'2. '+sq[1],['Weil im Fanblock alle in Rot und Weiß stehen sollen','Weil es am Samstag im Stadion schneien und sehr kalt werden soll','Weil Jonas den Schal braucht'],0,'Das steht im vierten Satz. Genau lesen lohnt sich!'))sch++;
+  if(await mcq(body,'3. '+sq[2],['Die Fahrt dauert lange und sie müssen zweimal umsteigen','Das Stadion öffnet schon morgens, und sie wollen die Ersten sein','Jonas hat sonst keine Zeit'],0,'Die Begründung steht direkt hinter dem Wort „denn“.'))sch++;
   res.schnecke=sch;
   await click(footBtn('Zum Quiz'));
   const quiz=await runQuiz(2,E,'Quiz: Lesetechniken',[
     {q:'Du willst schnell wissen, worum es in einem Text geht. Welche Technik passt?',o:['Adlerblick: überfliegen','Schneckentempo: genau lesen','Gar nicht lesen'],e:'Beim Überfliegen achtest du auf Überschrift, erste Sätze und Bilder.'},
-    {q:'Du suchst im Busfahrplan die Abfahrtszeit. Welche Technik passt?',o:['Detektivlupe: gezielt suchen','Adlerblick: überfliegen','Jedes Wort laut vorlesen'],e:'Bei einer bestimmten Information suchst du gezielt danach.'},
-    {q:'Was machst du beim genauen Lesen im Schneckentempo?',o:['Satz für Satz lesen, unbekannte Wörter klären und nachdenken','Nur die Überschrift lesen','So schnell lesen, wie es geht'],e:'Genau lesen brauchst du, wenn du alles verstehen musst.'},
-    {q:'Worauf achtest du beim Überfliegen?',o:['Überschrift, erste Sätze, Bilder und auffällige Wörter','Nur auf die Kommas','Nur auf den letzten Satz'],e:'Diese Stellen verraten dir am schnellsten das Thema.'},
+    {q:'Du suchst im Busfahrplan die Abfahrtszeit. Welche Technik passt?',o:['Detektivlupe: gezielt suchen','Adlerblick: alles überfliegen','Schneckentempo: jedes Wort genau lesen'],e:'Bei einer bestimmten Information suchst du gezielt danach.'},
+    {q:'Was machst du beim genauen Lesen im Schneckentempo?',o:['Satz für Satz lesen, unbekannte Wörter klären','Nur die Überschrift und das letzte Wort jedes Absatzes lesen','So schnell lesen, wie es geht'],e:'Genau lesen brauchst du, wenn du alles verstehen musst.'},
+    {q:'Worauf achtest du beim Überfliegen?',o:['Überschrift, erste Sätze, Bilder, auffällige Wörter','Auf jedes einzelne Komma und jeden Punkt im ganzen Text','Nur auf den letzten Satz'],e:'Diese Stellen verraten dir am schnellsten das Thema.'},
     {q:'Herrn Meyers Bonusfrage: Wie heißt der Berg, auf dem das Stadion des FCK steht?',o:['Betzenberg','Brocken','Zugspitze'],e:'Der Betzenberg, von den Fans liebevoll „Betze“ genannt.'}]);
   const txt=await freeAnswer(E,'Meine Lesetechniken','Wann brauchst du welche Lesetechnik? Beschreibe zwei Beispiele aus deinem Alltag.',['Wann überfliegst du einen Text?','Wann suchst du gezielt nach einer Information?','Wann musst du ganz genau lesen?'],['Den Adlerblick brauche ich, wenn','Mit der Detektivlupe suche ich','Ganz genau lese ich, wenn']);
   S.quests[2]={...res,quiz,text:txt,date:today()};
@@ -1272,7 +1272,7 @@ async function quest3(){
   body=openSheet(E,'3. Betonung und Stimme');
   let bet=0;
   if(await mcq(body,'Tim ruft: „Krümel ist weg!“ Welches Wort betonst du am stärksten?',['weg','ist','Krümel'],0,'„weg“ ist die wichtigste neue Information. Das Wort hebst du hervor.'))bet++;
-  if(await mcq(body,'Wie liest du diesen Satz? „Versprochen“, flüsterte Tim.',['Leise und sanft, wie ein Flüstern','Laut und aufgeregt','Schnell und ohne Pause'],0,'Das Wort „flüsterte“ verrät dir, wie du lesen sollst.'))bet++;
+  if(await mcq(body,'Wie liest du diesen Satz? „Versprochen“, flüsterte Tim.',['Leise und sanft, wie ein Flüstern','Laut und aufgeregt, wie ein Ruf','Schnell und ohne Pause'],0,'Das Wort „flüsterte“ verrät dir, wie du lesen sollst.'))bet++;
   if(await mcq(body,'Wie klingt die Mutter bei „Ganz ruhig. Weit kann er nicht sein.“?',['Ruhig und beruhigend','Wütend und laut','Ängstlich und zitternd'],0,'Sie will Tim beruhigen, also liest du ruhig.'))bet++;
   res.betonung=bet;
   await click(footBtn('Weiter zur Generalprobe'));
@@ -1289,10 +1289,10 @@ async function quest3(){
   await click(done);
   res.zuhoerer=who.value.trim();res.kriterien=crit.filter((c,i)=>boxes[i].checked);
   const quiz=await runQuiz(3,E,'Quiz: Vorlesen',[
-    {q:'Wie laut solltest du vorlesen?',o:['So, dass dich auch die letzte Reihe gut hört','So leise wie möglich','So laut, dass alle erschrecken'],e:'Alle sollen dich gut verstehen können.'},
+    {q:'Wie laut solltest du vorlesen?',o:['So, dass auch die letzte Reihe dich hört','So leise wie möglich, damit niemand gestört wird','So laut, dass alle erschrecken'],e:'Alle sollen dich gut verstehen können.'},
     {q:'Was machst du bei einem Punkt?',o:['Eine kleine Pause','Schneller weiterlesen','Die Stimme heben wie bei einer Frage'],e:'Satzzeichen sind Pausen-Signale.'},
     {q:'Was bedeutet das Zeichen // beim Markieren?',o:['Eine lange Pause','Dieses Wort betonen','Leiser lesen'],e:'/ ist eine kurze Pause, // eine lange.'},
-    {q:'Wie liest du wörtliche Rede?',o:['Mit veränderter Stimme, passend zur Figur','Genauso wie den restlichen Text','Ganz schnell, damit es spannend wird'],e:'So merken die Zuhörer, wer gerade spricht.'},
+    {q:'Wie liest du wörtliche Rede?',o:['Mit veränderter Stimme, passend zur Figur','Genauso wie den restlichen Text, ohne Pause','Ganz schnell, damit es spannend wird'],e:'So merken die Zuhörer, wer gerade spricht.'},
     {q:'Warum schaust du beim Vorlesen ab und zu hoch?',o:['Um Kontakt zu den Zuhörern zu halten','Um die Seite umzublättern','Weil man den Text auswendig können muss'],e:'Blickkontakt zeigt: Ich lese für euch!'}]);
   const txt=await freeAnswer(E,'Mein Vorlese-Tipp','Wie ist deine Generalprobe gelaufen? Welcher Vorlese-Tipp hilft dir am meisten und woran willst du noch arbeiten?',['Wie hat es sich angefühlt, vorzulesen?','Welcher Tipp hilft dir am meisten?','Was möchtest du beim nächsten Mal besser machen?'],['Beim Vorlesen habe ich gemerkt, dass','Am meisten hilft mir der Tipp','Beim nächsten Mal achte ich auf']);
   S.quests[3]={...res,quiz,text:txt,date:today()};
@@ -1385,12 +1385,12 @@ async function quest4(){
     await click(next);res.dates.push({titel:t,match,warum:why.value.trim()});
   }
   const quiz=await runQuiz(4,E,'Quiz: Rund ums Buch',[
-    {q:'Wo findest du heraus, wie viele Kapitel ein Buch hat?',o:['Im Inhaltsverzeichnis','Im Klappentext','Auf dem Barcode'],e:'Das Inhaltsverzeichnis listet alle Kapitel mit Seitenzahlen auf.'},
-    {q:'Was verrät ein guter Klappentext NICHT?',o:['Das Ende der Geschichte','Die Hauptfigur','Worum es ungefähr geht'],e:'Sonst wäre es ja nicht mehr spannend!'},
+    {q:'Wo findest du heraus, wie viele Kapitel ein Buch hat?',o:['Im Inhaltsverzeichnis','Im Klappentext hinten auf dem Buch','Auf dem Barcode'],e:'Das Inhaltsverzeichnis listet alle Kapitel mit Seitenzahlen auf.'},
+    {q:'Was verrät ein guter Klappentext NICHT?',o:['Das Ende der Geschichte','Den Namen der Hauptfigur','Worum es ungefähr geht'],e:'Sonst wäre es ja nicht mehr spannend!'},
     {q:'Wo steht, wann ein Buch erschienen ist?',o:['Im Impressum','Auf dem Cover','Im letzten Kapitel'],e:'Im Impressum stehen Verlag, Jahr, Auflage und ISBN.'},
-    {q:'Was ist ein Genre?',o:['Die Art eines Buches, zum Beispiel Krimi oder Fantasy','Der Name des Verlags','Die Anzahl der Seiten'],e:'Nach Genres sind Bücher in Bibliotheken oft sortiert.'},
-    {q:'Wozu dient die ISBN?',o:['Mit ihr kann man ein Buch genau finden und bestellen','Sie zeigt, wie spannend ein Buch ist','Sie ist die Telefonnummer des Verlags'],e:'Jede ISBN gibt es nur ein einziges Mal.'},
-    {q:'Ein Buch über das Leben der Bienen mit Fotos und Grafiken ist …',o:['ein Sachbuch','ein Krimi','ein Comic'],e:'Sachbücher erklären die Wirklichkeit.'}]);
+    {q:'Was ist ein Genre?',o:['Die Art eines Buches, z. B. Krimi oder Fantasy','Der Name des Verlags, der das Buch gedruckt hat','Die Anzahl der Seiten im Buch'],e:'Nach Genres sind Bücher in Bibliotheken oft sortiert.'},
+    {q:'Wozu dient die ISBN?',o:['Mit ihr findet und bestellt man ein Buch genau','Sie zeigt an, wie spannend ein Buch ist','Sie ist die Telefonnummer des Verlags, bei dem man anrufen kann'],e:'Jede ISBN gibt es nur ein einziges Mal.'},
+    {q:'Ein Buch über das Leben der Bienen mit Fotos und Grafiken ist …',o:['ein Sachbuch','ein Kriminalroman','ein Comicheft'],e:'Sachbücher erklären die Wirklichkeit.'}]);
   // Buchsteckbrief
   body=openSheet(E,'Mein Buchsteckbrief');
   body.append(el('p',{},'Wähle dein Lieblingsbuch oder das Buch, das du gerade liest. Fülle den Steckbrief aus. Nimm das Buch dazu in die Hand und nutze, was du heute gelernt hast: Cover, Klappentext und Impressum.'));
