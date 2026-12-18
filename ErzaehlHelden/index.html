@@ -1280,10 +1280,10 @@ async function quest1(){
   await click(footBtn('Zum Quiz'));
   const quiz=await runQuiz(1,E,'Quiz: Aufbau einer Erzählung',[
     {q:'Was gehört in die Einleitung?',o:['Wer, wo, wann und was','Das Ende der Geschichte','Eine lange Beschreibung des Höhepunkts'],e:'Die Einleitung führt kurz in die Situation ein.'},
-    {q:'Was passiert im Hauptteil?',o:['Die Spannung steigt Schritt für Schritt','Die Geschichte ist schon vorbei','Man stellt nur die Personen vor'],e:'Schritt für Schritt geht es auf den Höhepunkt zu.'},
-    {q:'Was ist der Höhepunkt?',o:['Der spannendste Moment der Geschichte','Der erste Satz','Die Überschrift'],e:'Den Höhepunkt erzählst du besonders ausführlich.'},
-    {q:'Wie sollte der Schluss sein?',o:['Kurz und passend, die Spannung löst sich','Genauso lang wie der Hauptteil','Mit einem ganz neuen Abenteuer'],e:'Ein guter Schluss rundet die Geschichte ab.'},
-    {q:'Was ist eine Erlebniserzählung?',o:['Eine Geschichte über ein Erlebnis, spannend erzählt','Ein Bericht mit nur Fakten','Eine Beschreibung von einem Gegenstand'],e:'Du erzählst ein Erlebnis so, dass die Leser mitfiebern.'}]);
+    {q:'Was passiert im Hauptteil?',o:['Die Spannung steigt Schritt für Schritt','Die Geschichte ist eigentlich schon vorbei','Man stellt nur die Personen und den Ort vor'],e:'Schritt für Schritt geht es auf den Höhepunkt zu.'},
+    {q:'Was ist der Höhepunkt?',o:['Der spannendste Moment der Geschichte','Der erste Satz, mit dem die Geschichte beginnt','Die Überschrift über dem Text'],e:'Den Höhepunkt erzählst du besonders ausführlich.'},
+    {q:'Wie sollte der Schluss sein?',o:['Kurz und passend, die Spannung löst sich','Genauso lang und spannend wie der Hauptteil','Mit einem ganz neuen Abenteuer'],e:'Ein guter Schluss rundet die Geschichte ab.'},
+    {q:'Was ist eine Erlebniserzählung?',o:['Eine Geschichte über ein Erlebnis, spannend erzählt','Ein Bericht, der nur die Fakten der Reihe nach nennt','Eine Beschreibung eines Gegenstands'],e:'Du erzählst ein Erlebnis so, dass die Leser mitfiebern.'}]);
   const txt=await freeAnswer(E,'Meine Einleitung','Denke an ein eigenes Erlebnis (das erste Tor, ein verlorenes Handy, eine Übernachtung …). Schreibe dazu eine Einleitung mit den W-Fragen. Verrate das Ende noch nicht!',['Wer ist dabei?','Wo und wann passiert es?','Was machst du gerade?'],['An einem','Letzten Sommer','Es war ein ganz normaler','Zusammen mit']);
   S.quests[1]={...res,quiz,text:txt,date:today()};
   addBadge('kurve');S.q=2;save();
@@ -1316,7 +1316,7 @@ async function quest2(){
   }
   res.speed=sp;res.speedMax=SP.length;
   body=openSheet(E,'3. Die Ausnahme');
-  const ex=await mcq(body,'„Tor!“, schrie Herr Meyer. „Das ist der Sieg!“ Warum steht „ist“ hier im Präsens?',['Weil es wörtliche Rede ist: Figuren sprechen wie im echten Leben','Weil Herr Meyer einen Fehler gemacht hat','Weil Fußball immer im Präsens steht'],0,'In der wörtlichen Rede darf das Präsens stehen. Der Erzähltext bleibt im Präteritum.');
+  const ex=await mcq(body,'„Tor!“, schrie Herr Meyer. „Das ist der Sieg!“ Warum steht „ist“ hier im Präsens?',['Weil es wörtliche Rede ist: Figuren sprechen wie im echten Leben','Weil Herr Meyer beim Schreiben der Geschichte einen Fehler gemacht hat','Weil Fußball immer im Präsens steht'],0,'In der wörtlichen Rede darf das Präsens stehen. Der Erzähltext bleibt im Präteritum.');
   res.ausnahme=ex?1:0;
   await click(footBtn('Zum Quiz'));
   const quiz=await runQuiz(2,E,'Quiz: Präteritum',[
@@ -1376,7 +1376,7 @@ async function lukasQuest(){
   await click(footBtn('Weiter zu Schloss 3'));
   // 3 quiz
   const quiz=await runQuiz('v',E,'Schloss 3: Das Verb-Quiz',[
-    {q:'Woran erkennst du ein unregelmäßiges Verb im Präteritum?',o:['Der Wortstamm ändert sich (laufen → lief).','Es bekommt immer -te (spielen → spielte).','Es steht nur in der wörtlichen Rede.'],e:'Der Stamm ändert sich. Darum muss man diese Formen lernen.'},
+    {q:'Woran erkennst du ein unregelmäßiges Verb im Präteritum?',o:['Der Wortstamm ändert sich (laufen → lief).','Es bekommt immer die Endung -te (spielen → spielte).','Es steht nur in der wörtlichen Rede.'],e:'Der Stamm ändert sich. Darum muss man diese Formen lernen.'},
     {q:'Wie heißt „sitzen“ im Präteritum (er/sie)?',o:['saß','sitzte','saßte'],e:'sitzen → saß.'},
     {q:'Wie heißt „bringen“ im Präteritum (er/sie)?',o:['brachte','bringte','brang'],e:'„bringen“ ändert den Stamm und bekommt -te: brachte.'},
     {q:'„Wir ___ den Schlüssel unter der Matte.“',o:['fanden','findeten','fandten'],e:'finden → fand, wir fanden.'},
@@ -1408,9 +1408,9 @@ async function quest3(){
   await click(footBtn('Weiter zum Satz-Upgrade'));
   body=openSheet(E,'3. Satz-Upgrade');
   let up=0;
-  if(await mcq(body,'Welcher Satz zeigt das Gefühl besser?',['Meine Knie wurden weich. „Bloß nicht runterschauen“, dachte ich.','Ich hatte Angst auf dem Sprungturm.','Der Sprungturm war hoch.'],0,'Körper + Gedanke: So fühlen die Leser mit.'))up++;
-  if(await mcq(body,'Welcher Satz nutzt die Sinne?',['Es roch nach Popcorn, und die Achterbahn ratterte über unseren Köpfen.','Wir waren auf der Kirmes.','Die Kirmes war schön.'],0,'Riechen und hören machen die Szene lebendig.'))up++;
-  if(await mcq(body,'Welcher Satz verrät, was die Figur denkt?',['„Hoffentlich merkt das keiner“, dachte Emre.','Emre war das peinlich.','Emre ging nach Hause.'],0,'Gedanken in Anführungszeichen: die innere Stimme.'))up++;
+  if(await mcq(body,'Welcher Satz zeigt das Gefühl besser?',['Meine Knie wurden weich. „Bloß nicht runterschauen“, dachte ich.','Ich hatte auf dem Sprungturm ganz große Angst und wollte wieder runter.','Der Sprungturm war hoch.'],0,'Körper + Gedanke: So fühlen die Leser mit.'))up++;
+  if(await mcq(body,'Welcher Satz nutzt die Sinne?',['Es roch nach Popcorn, und die Achterbahn ratterte über unseren Köpfen.','Am Samstag waren wir mit der ganzen Familie auf der großen Kirmes.','Die Kirmes war schön.'],0,'Riechen und hören machen die Szene lebendig.'))up++;
+  if(await mcq(body,'Welcher Satz verrät, was die Figur denkt?',['„Hoffentlich merkt das keiner“, dachte Emre.','Emre war das alles sehr peinlich, und er ging schnell nach Hause.','Emre ging nach Hause.'],0,'Gedanken in Anführungszeichen: die innere Stimme.'))up++;
   res.upgrade=up;
   await click(footBtn('Weiter zur Zeitlupe'));
   body=openSheet(E,'4. Die „und dann“-Falle');
@@ -1428,10 +1428,10 @@ async function quest3(){
   res.verben=await selectCheck(body,[{label:'„Psst, leise!“, ___ Aylin.',correct:'flüsterte'},{label:'„Hilfe, ein Hund!“, ___ Lina.',correct:'schrie'},{label:'„Ä-ä-ähm, ich war das nicht“, ___ Ben.',correct:'stotterte'},{label:'Ganz leise ___ Lina durch das Loch in der Hecke.',correct:'schlich'},{label:'Der Hund ___ mit großen Sprüngen auf sie zu.',correct:'rannte'}],['flüsterte','schrie','stotterte','schlich','rannte']);
   await click(footBtn('Zum Quiz'));
   const quiz=await runQuiz(3,E,'Quiz: Spannend erzählen',[
-    {q:'Was bedeutet „Zeitlupe“ beim Erzählen?',o:['Den Höhepunkt ganz langsam und genau erzählen','Die Geschichte möglichst kurz machen','Die Uhrzeit nennen'],e:'Am Höhepunkt erzählst du Sekunde für Sekunde.'},
+    {q:'Was bedeutet „Zeitlupe“ beim Erzählen?',o:['Den Höhepunkt langsam und genau erzählen','Die Geschichte möglichst kurz und knapp zusammenfassen','Die Uhrzeit genau nennen'],e:'Am Höhepunkt erzählst du Sekunde für Sekunde.'},
     {q:'Wie zeigst du ein Gefühl am besten?',o:['Mit Körperzeichen und Gedanken','Mit dem Satz „Ich hatte ein Gefühl.“','Gar nicht'],e:'Zeigen statt nur sagen!'},
     {q:'Welcher Satzanfang erzeugt Spannung?',o:['Plötzlich','Und dann','Danach dann'],e:'„Plötzlich“ kündigt eine Überraschung an.'},
-    {q:'Welche Sinne kannst du nutzen?',o:['Hören, sehen, riechen, fühlen, schmecken','Nur sehen','Nur hören'],e:'Je mehr Sinne, desto lebendiger.'},
+    {q:'Welche Sinne kannst du nutzen?',o:['Hören, sehen, riechen, fühlen, schmecken','Nur sehen, denn das Auge ist am wichtigsten','Nur hören und sehen'],e:'Je mehr Sinne, desto lebendiger.'},
     {q:'Welches Verb passt besser als „ging“ für jemanden, der Angst hat und leise sein will?',o:['schlich','stürmte','hüpfte'],e:'„schleichen“ zeigt: leise und vorsichtig.'}]);
   const txt=await freeAnswer(E,'Meine Zeitlupe','Mach aus dem Satz „Ich hatte Angst vor dem Hund.“ einen Höhepunkt in Zeitlupe. Schreibe mindestens vier Sätze mit Körper, Gedanken und Sinnen.',['Was hörst und siehst du?','Was macht dein Körper?','Was denkst du?'],['Plötzlich hörte ich','Mein Herz','„Bitte nicht“, dachte ich','In diesem Moment'],150);
   S.quests[3]={...res,quiz,text:txt,date:today()};

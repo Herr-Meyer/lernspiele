@@ -336,7 +336,7 @@ const ST = {
      hint:'Multipliziere die Leistung pro m² mit der Fläche.',
      explain:'200 W · 10 = 2000 W = 2 kW. Auf 1 m² treffen etwa 1000 W Sonnenlicht – das Modul macht rund 20 % davon zu Strom.' },
    { type:'mc', q:'Wozu braucht eine PV-Anlage einen Wechselrichter?',
-     options:['Er wandelt Gleichstrom in Wechselstrom für das Netz um','Er dreht die Module zur Sonne','Er kühlt die Solarzellen','Er speichert den Strom für die Nacht'], correct:0,
+     options:['Er wandelt Gleichstrom in Wechselstrom für das Netz um','Er dreht die Module mit einem kleinen Motor immer zur Sonne','Er kühlt die Solarzellen an heißen Tagen','Er speichert den Strom für die Nacht'], correct:0,
      hint:'DC und AC – was davon liefert die Zelle, was braucht das Netz?',
      explain:'Solarzellen liefern Gleichstrom. Das Stromnetz arbeitet mit Wechselstrom (230 V, 50 Hz) – der Wechselrichter übersetzt.' }
   ]},
@@ -353,7 +353,7 @@ const ST = {
   recap:'Es rauscht! Merke dir: E = m · g · h – Masse und Fallhöhe bestimmen die Energie.',
   puzzles:[
    { type:'mc', q:'Welche Energieform besitzt das Wasser im hoch gelegenen Stausee vor allem?',
-     options:['Lageenergie (potenzielle Energie)','Chemische Energie','Elektrische Energie','Kernenergie'], correct:0,
+     options:['Lageenergie (potenzielle Energie)','Chemische Energie im Wasser','Elektrische Energie aus dem Netz','Wärmeenergie (thermische Energie)'], correct:0,
      hint:'Es kommt darauf an, WO sich das Wasser befindet.',
      explain:'Hoch gelegenes Wasser besitzt Lageenergie. Beim Herabfließen wird sie zu Bewegungsenergie, die Turbine macht daraus Rotationsenergie.' },
    { type:'num', q:'Je größer die Fallhöhe, desto mehr Energie. 1000 Liter Wasser liefern bei 10 m Fallhöhe etwa 100 kJ. Wie viel liefern sie bei 30 m, also bei 3-facher Höhe?', answer:300, unit:'kJ',
@@ -361,7 +361,7 @@ const ST = {
      hint:'Die Höhe ist 3-mal so groß. Multipliziere 100 mit 3.',
      explain:'100 kJ · 3 = 300 kJ. Das steckt in der Formel E = m · g · h: Mehr Wasser oder mehr Höhe bedeutet mehr Energie.' },
    { type:'mc', q:'Was macht ein Pumpspeicherkraftwerk, wenn gerade zu viel Strom im Netz ist?',
-     options:['Es pumpt Wasser ins obere Becken und speichert so Energie','Es lässt Wasser ab und erzeugt noch mehr Strom','Es schaltet sich komplett ab','Es verwandelt das Wasser in Dampf'], correct:0,
+     options:['Es pumpt Wasser ins obere Becken und speichert so Energie','Es lässt Wasser ab und erzeugt noch mehr Strom für das Netz','Es schaltet sich komplett ab','Es verwandelt das Wasser in Dampf'], correct:0,
      hint:'Denk an einen Akku: Wann wird er geladen?',
      explain:'Pumpspeicher arbeiten wie riesige Akkus: Überschuss wird als Lageenergie gespeichert und später wieder in Strom verwandelt.' }
   ]},
@@ -386,7 +386,7 @@ const ST = {
      hint:'Ganz am Anfang steht die Sonne, die Pflanzen wachsen lässt.',
      explain:'Sonnenenergie → Biomasse → Biogas → Strom und Wärme. Eine lange Kette von Energieumwandlungen!' },
    { type:'mc', q:'Warum gilt Biomasse als nahezu CO₂-neutral?',
-     options:['Beim Verbrennen wird nur so viel CO₂ frei, wie die Pflanzen beim Wachsen aufgenommen haben','Biogas enthält überhaupt keinen Kohlenstoff','Kühe atmen CO₂ ein','Das BHKW steht unter der Erde'], correct:0,
+     options:['Es wird nur so viel CO₂ frei, wie die Pflanzen beim Wachsen aufgenommen haben','Biogas enthält überhaupt keinen Kohlenstoff, deshalb kann beim Verbrennen kein CO₂ entstehen','Die Kühe atmen das CO₂ aus dem BHKW wieder ein','Das BHKW steht unter der Erde'], correct:0,
      hint:'Denk an den Kreislauf aus Wachsen und Verbrennen.',
      explain:'Der Kohlenstoff bleibt im Kreislauf. „Nahezu“, weil Traktoren, Dünger und Transport zusätzliche Emissionen verursachen.' }
   ]},
@@ -407,11 +407,11 @@ const ST = {
      hint:'Wie oft passen 100 m in 1000 m? So oft wird es um 3 °C wärmer.',
      explain:'10 · 3 °C = 30 °C. In 3000 m Tiefe sind es schon etwa 90 °C mehr als an der Oberfläche!' },
    { type:'mc', q:'Was bedeutet „grundlastfähig“?',
-     options:['Die Anlage kann rund um die Uhr zuverlässig Strom liefern','Die Anlage steht auf festem Grund','Die Anlage liefert nur bei Sonnenschein','Die Anlage braucht keinen Generator'], correct:0,
+     options:['Die Anlage kann rund um die Uhr zuverlässig Strom liefern','Die Anlage steht auf festem Grund und kann deshalb nicht umfallen','Die Anlage liefert nur bei Sonnenschein','Die Anlage braucht keinen Generator'], correct:0,
      hint:'Dr. Erdmann hat es am Ende seiner Erklärung gesagt.',
      explain:'Grundlast ist der Strombedarf, der immer anfällt – auch nachts. Geothermie kann ihn unabhängig vom Wetter decken.' },
    { type:'mc', q:'In welcher Region von Rheinland-Pfalz wird tiefe Geothermie zur Stromerzeugung genutzt?',
-     options:['Im Westerwald','Im Oberrheingraben in der Südpfalz','In der Eifel','Im Hunsrück'], correct:1,
+     options:['Im Westerwald im Norden','Im Oberrheingraben in der Südpfalz','In der Vulkaneifel bei Daun','Im Hunsrück am Erbeskopf'], correct:1,
      hint:'Schau ins Logbuch (📖) – Dr. Erdmann hat Landau und Insheim erwähnt.',
      explain:'Im Oberrheingraben liegt heißes Tiefenwasser näher an der Oberfläche. Die Eifel ist zwar vulkanisch geprägt, die Geothermie-Kraftwerke von RLP stehen aber in der Südpfalz.' }
   ]},
@@ -462,7 +462,7 @@ const EASY = {
     hint:'„Volt“ steckt im Namen – das ist eine Einheit für Strom.', explain:'Photovoltaik macht aus Sonnenlicht direkt Strom.' },
   { type:'num', q:'Ein Solarmodul liefert 400 W. Auf dem Dach liegen 5 Module. Wie viel Watt liefern alle zusammen?', answer:2000, unit:'W',
     help:'Rechne: 400 W · 5 = ? W', hint:'Jedes der 5 Module liefert 400 W.', explain:'400 W · 5 = 2000 W = 2 kW.' },
-  { type:'mc', q:'Wann liefert eine Solaranlage KEINEN Strom?', options:['In der Nacht','Am Mittag','Im Sommer'], correct:0,
+  { type:'mc', q:'Wann liefert eine Solaranlage KEINEN Strom?', options:['In der Nacht','Am Mittag','Im Hochsommer'], correct:0,
     hint:'Wann scheint keine Sonne?', explain:'Ohne Licht kein Solarstrom. Nachts müssen andere Anlagen oder Speicher einspringen.' } ],
  wasser:[
   { type:'mc', q:'Wo hat das Wasser mehr Lageenergie?', options:['Oben im Stausee','Unten im Fluss','Das ist überall gleich'], correct:0,
@@ -477,7 +477,7 @@ const EASY = {
   { type:'order', q:'Bringe den Weg vom Mist zum Strom in die richtige Reihenfolge.',
     items:['Gülle und Pflanzenreste kommen in den Fermenter','Bakterien machen daraus Biogas','Das BHKW macht aus Biogas Strom und Wärme'],
     hint:'Zuerst muss etwas in den Fermenter.', explain:'Gülle → Biogas → Strom und Wärme.' },
-  { type:'mc', q:'Was liefert ein Blockheizkraftwerk (BHKW)?', options:['Strom und Wärme','Nur Wasser','Nur Licht'], correct:0,
+  { type:'mc', q:'Was liefert ein Blockheizkraftwerk (BHKW)?', options:['Strom und Wärme','Nur warmes Wasser','Nur Licht und Gas'], correct:0,
     hint:'„Heiz“ und „Kraft“ stecken im Namen.', explain:'Das BHKW liefert Strom UND Wärme – so wird die Energie gut genutzt.' } ],
  geo:[
   { type:'num', q:'Pro 100 m Tiefe wird es 3 °C wärmer. Um wie viel Grad wird es in 300 m Tiefe wärmer?', answer:9, unit:'°C',
@@ -496,7 +496,7 @@ const EASY = {
     hint:'Zuerst muss die Wärme aus der Luft geholt werden.', explain:'Luft → Verdichter → warme Heizung.' } ],
  final:[ null,
   { type:'multi', q:'Lage 2: Sonniger, windiger Mittag. Es gibt mehr Strom, als das Dorf braucht. Was ist sinnvoll?',
-    options:['Pumpspeicher füllen: Wasser nach oben pumpen','Wärmepumpen jetzt laufen lassen','Nichts tun – Strom verschwindet einfach'], correct:[0,1],
+    options:['Pumpspeicher füllen: Wasser nach oben pumpen','Alle Wärmepumpen im Land sofort ausschalten','Nichts tun – Strom verschwindet einfach'], correct:[0,1],
     hint:'Den Überschuss sollte man speichern oder nutzen.', explain:'Überschüssiger Strom wird gespeichert oder genutzt. Er verschwindet nicht einfach.' },
   null, null ]
 };
@@ -526,11 +526,11 @@ const FINAL = [
    hint:'Gesucht sind Maßnahmen, die den Überschuss speichern oder sinnvoll nutzen – nicht noch mehr erzeugen.',
    explain:'Überschüssiger Strom muss gespeichert oder genutzt werden. Er „verschwindet“ nicht: Erzeugung und Verbrauch müssen immer gleich groß sein.' },
  { type:'mc', q:'Lage 3: Die Wärmepumpen im Dorf brauchen im Winter viel Strom. Wann sollten sie ihre Wärmespeicher am besten aufladen?',
-   options:['Wenn gerade viel Wind- und Solarstrom im Netz ist','Immer genau um Mitternacht','Nur bei völliger Windstille','Nie – Wärmepumpen brauchen keinen Strom'], correct:0,
+   options:['Wenn viel Wind- und Solarstrom im Netz ist','Immer genau um Mitternacht, wenn alle schlafen','Nur bei völliger Windstille','Nie – Wärmepumpen brauchen keinen Strom'], correct:0,
    hint:'Wärmepumpen sind Stromverbraucher. Wann gibt es besonders viel Ökostrom?',
    explain:'Wer Strom dann verbraucht, wenn viel davon da ist, entlastet das Netz. So werden Wärmepumpen selbst zu einer Art Speicher.' },
  { type:'mc', q:'Letzte Frage: Warum braucht ein Energiepark möglichst VERSCHIEDENE erneuerbare Energien?',
-   options:['Weil sie sich ergänzen: Schwächelt eine Quelle, springen andere ein','Weil es schöner aussieht','Weil jede Anlage nur eine Stunde am Tag läuft','Weil es gesetzlich genau sechs sein müssen'], correct:0,
+   options:['Weil sie sich ergänzen: Schwächelt eine Quelle, springen andere ein','Weil jede Anlage nur eine Stunde am Tag laufen darf und dann eine Pause braucht','Weil es schöner aussieht','Weil es gesetzlich genau sechs verschiedene sein müssen'], correct:0,
    hint:'Denk an Lage 1 und Lage 2.',
    explain:'Wind, Sonne, Wasser, Biomasse und Erdwärme haben unterschiedliche Stärken. Gemeinsam und mit Speichern sichern sie eine stabile Versorgung.' }
 ];
