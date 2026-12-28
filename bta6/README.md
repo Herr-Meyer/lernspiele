@@ -30,3 +30,7 @@ Der Spielstand wird im Browser gespeichert. Mit dem Spielstand-Code (Menü → F
 ## Technik
 
 Eine einzelne HTML-Datei mit three.js r128 und jsPDF 2.5.1 (beide über cdnjs). Steuerung am PC mit WASD und Maus, am Handy mit Joystick.
+
+Die Grafik hat drei Stufen (Hoch, Mittel, Sparsam). Standard ist „Automatisch“: Ruckelt es, schaltet das Spiel selbst herunter. Umstellen geht unter Menü → Hilfe.
+
+Schrift: Barlow (SIL Open Font License 1.1), in der Datei eingebettet.
