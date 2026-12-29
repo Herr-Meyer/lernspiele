@@ -4,72 +4,296 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lernspiele von Herrn Meyer</title>
-<meta name="description" content="Alle Lernspiele von Herrn Meyer (Boeselager Realschule plus Ahrweiler) auf einen Blick.">
-<meta name="theme-color" content="#1f3a5f">
+<meta name="description" content="Lernspiele von Herrn Meyer für seine Schülerinnen und Schüler: Technik (TuN), Deutsch und Mathematik, Klasse 5 bis 10.">
+<meta name="theme-color" content="#17596a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23c8102e'/%3E%3Crect x='8' y='5' width='16' height='13' rx='2' fill='%23ffd23f'/%3E%3Crect x='7' y='22' width='18' height='4' rx='2' fill='%23dfe5e8'/%3E%3C/svg%3E">
 <style>
+  @font-face { font-family: "Londrina Solid"; src: url("schriften/londrina-solid-900.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+  @font-face { font-family: "Atkinson Hyperlegible"; src: url("schriften/atkinson-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Atkinson Hyperlegible"; src: url("schriften/atkinson-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
   :root {
-    --bg: #f4efe6; --karte: #fffdf8; --text: #1d2733; --leise: #5b6673;
-    --rand: #e2d9c8; --akzent: #1f3a5f; --akzent-text: #ffffff; --schatten: 0 2px 10px rgba(40, 30, 10, .08);
+    --wand: #17596a; --wand-tief: #0f4351; --rot: #c8102e; --rot-hell: #d92b46; --rot-tief: #8f0b21;
+    --gelb: #ffd23f; --holz: #e6bb7a; --holz-tief: #b9833f; --stahl: #dfe5e8; --tinte: #14303a;
+    --grund: #eaf1f1; --text: #14303a; --leise: #47616a; --linie: #c3d3d4; --link: #a80d26;
+    --schild: "Londrina Solid", "Arial Narrow", Impact, sans-serif;
+    --lesen: "Atkinson Hyperlegible", "Segoe UI", Roboto, system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #12171e; --karte: #1b222c; --text: #edf0f4; --leise: #a3adba;
-      --rand: #2c3644; --akzent: #8fb8ee; --akzent-text: #0e1722; --schatten: 0 2px 10px rgba(0, 0, 0, .35);
-    }
+    :root { --grund: #0e262e; --text: #eaf3f3; --leise: #a9c0c4; --linie: #2b4a54; --link: #ffd23f; --wand: #14505f; }
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45;
-  }
-  .seite { max-width: 1080px; margin: 0 auto; padding: 28px 16px 40px; }
-  header h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.4rem); letter-spacing: -.01em; }
-  header p { margin: 6px 0 0; color: var(--leise); }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--grund); color: var(--text); font: 400 1.0625rem/1.5 var(--lesen); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 4px solid var(--gelb); outline-offset: 2px; }
+  main :focus-visible { outline-color: var(--link); }
+  [hidden] { display: none !important; }
 
-  .filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 18px; }
-  .filter button {
-    font: inherit; font-size: .95rem; cursor: pointer; padding: 8px 14px; min-height: 40px;
-    border-radius: 999px; border: 1px solid var(--rand); background: var(--karte); color: var(--text);
+  /* ---------- Werkzeugwand mit Herrn Meyer ---------- */
+  .werkstatt {
+    background:
+      linear-gradient(to bottom, transparent calc(100% - 46px), var(--grund) calc(100% - 46px)),
+      radial-gradient(circle at 11px 11px, rgba(0, 0, 0, .3) 2.2px, transparent 2.9px) 0 0 / 22px 22px,
+      var(--wand);
+    padding: 0 14px 22px;
   }
-  .filter button[aria-pressed="true"] { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); font-weight: 600; }
+  .wand {
+    max-width: 1080px; margin: 0 auto; position: relative; color: #fff;
+    display: grid; grid-template-columns: minmax(0, 1fr) 46%; align-items: end; column-gap: 6px;
+  }
+  .schild { grid-column: 1 / -1; padding: 22px 0 0; }
+  .schild h1 { margin: 0; font: 900 clamp(2.6rem, 13.2vw, 4.6rem)/.92 var(--schild); word-spacing: .06em; text-wrap: balance; }
+  .schild p { margin: 10px 0 0; max-width: 34ch; font-size: 1.06rem; line-height: 1.4; }
+  .blase {
+    position: relative; align-self: center; justify-self: start; margin: 14px 0 26px; padding: 11px 14px;
+    background: #fff; color: var(--tinte); border-radius: 14px; font-size: 1rem; line-height: 1.35;
+  }
+  .blase::after {
+    content: ""; position: absolute; right: -13px; top: 50%; width: 16px; height: 18px;
+    background: #fff; clip-path: polygon(0 0, 100% 60%, 0 100%);
+  }
+  .meyer { display: block; width: 100%; max-width: 300px; justify-self: end; height: auto; margin-bottom: -1px; }
+  .meyer .augen { transition: transform .25s ease; }
+  .werkzeug { display: none; }
 
-  .regal { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); padding: 0; margin: 0; list-style: none; }
-  .spiel {
-    display: flex; flex-direction: column; height: 100%; overflow: hidden; text-decoration: none; color: inherit;
-    background: var(--karte); border: 1px solid var(--rand); border-radius: 14px; box-shadow: var(--schatten);
-    transition: transform .12s ease, box-shadow .12s ease;
+  /* ---------- Werkstattwagen: jede Klasse hat eine Schublade ---------- */
+  .wagen { position: relative; max-width: 1080px; margin: 0 auto; }
+  .platte {
+    height: 22px; margin: 0 -8px; border-radius: 4px; position: relative; z-index: 3;
+    background: linear-gradient(var(--holz) 62%, var(--holz-tief) 62%);
   }
-  .spiel:hover, .spiel:focus-visible { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(0, 0, 0, .18); }
-  .spiel:focus-visible, .filter button:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
-  .bild { aspect-ratio: 16 / 10; width: 100%; display: flex; align-items: center; justify-content: center; font-size: 4.2rem; }
-  img.bild { height: auto; object-fit: cover; display: block; background: var(--rand); }
-  .inhalt { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .inhalt h2 { margin: 0; font-size: 1.2rem; line-height: 1.25; }
-  .marken { display: flex; flex-wrap: wrap; gap: 6px; }
-  .marke { font-size: .8rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--rand); color: var(--leise); }
-  .marke.gut { background: #d5f0c8; border-color: #4f9a31; color: #1f4a12; }
-  .marke.zu { background: #f3e3c3; border-color: #c9a463; color: #5a3d14; }
-  .inhalt p { margin: 0; color: var(--leise); font-size: .95rem; flex: 1; }
-  .los { font-weight: 700; color: var(--akzent); }
-  .leer { color: var(--leise); padding: 20px 0; }
-  footer { margin-top: 34px; color: var(--leise); font-size: .88rem; }
-  @media (prefers-reduced-motion: reduce) { .spiel { transition: none; } .spiel:hover { transform: none; } }
+  .korpus { background: var(--rot-tief); border-radius: 0 0 10px 10px; padding: 12px 12px 14px; position: relative; }
+  .wagen::before, .wagen::after {
+    content: ""; position: absolute; bottom: -15px; width: 26px; height: 26px; border-radius: 50%;
+    background: radial-gradient(circle, var(--stahl) 0 5px, #22343b 5.6px);
+  }
+  .korpus { z-index: 1; }
+  .wagen::before { left: 34px; } .wagen::after { right: 34px; }
+  .laden { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 12px; }
+  .lade { position: relative; height: 88px; padding: 0; border: 0; border-radius: 5px; background: #2d060d; cursor: pointer; display: block; }
+  .innen { position: absolute; inset: 5px 8px auto; display: flex; gap: 3px; height: 40px; }
+  .innen i { flex: 1; border-radius: 3px 3px 0 0; max-width: 30px; }
+  .front {
+    position: absolute; inset: 0; border-radius: 5px; background: var(--rot); border: 2px solid var(--rot-hell); border-bottom-color: #a10b23;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 7px 8px 10px;
+    transition: transform .22s cubic-bezier(.3, 1.3, .6, 1);
+  }
+  .lade:hover .front { background: #d3142f; }
+  .lade:active .front { transform: translateY(6px); }
+  .lade[aria-pressed="true"] { z-index: 2; }
+  .lade[aria-pressed="true"] .front { transform: translateY(23px); box-shadow: 0 10px 14px -4px rgba(0, 0, 0, .55); }
+  .etikett {
+    background: var(--gelb); color: var(--tinte); border-radius: 3px; padding: 3px 12px 4px; min-width: 62px; flex: none;
+    display: flex; flex-direction: column; align-items: center; line-height: 1;
+  }
+  .etikett small { font-size: .78rem; line-height: 1.1; }
+  .etikett b { font: 900 2.05rem/.9 var(--schild); }
+  .griff { width: 58%; max-width: 92px; height: 8px; border-radius: 4px; background: linear-gradient(#fff, var(--stahl) 40%, #9fb0b7); }
+
+  /* ---------- Breite Schublade unten: Pausenspiel ---------- */
+  .pause { margin-top: 28px; }
+  .pauselade {
+    width: 100%; border: 2px solid var(--rot-hell); border-bottom-color: #a10b23; border-radius: 5px; background: var(--rot); color: #fff;
+    display: flex; align-items: center; gap: 12px; padding: 9px 12px; cursor: pointer; text-align: left; min-height: 52px;
+  }
+  .pauselade:hover { background: #d3142f; }
+  .pauselade .etikett { flex-direction: row; font: 900 1.3rem/1.1 var(--schild); padding: 3px 10px 4px; min-width: 0; }
+  .pauselade > span { white-space: nowrap; }
+  .pauselade .rekord { margin-left: auto; font-size: .95rem; white-space: nowrap; }
+  .pauselade .griff { flex: 0 1 120px; margin-left: auto; }
+  .spielfeld { background: #2d060d; border-radius: 0 0 5px 5px; padding: 8px; }
+  .spielfeld canvas { display: block; width: 100%; height: clamp(190px, 26vw, 250px); border-radius: 4px; touch-action: manipulation; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .spielfeld p { margin: 8px 4px 2px; color: #fff; font-size: .95rem; line-height: 1.35; }
+
+  /* ---------- Spiele ---------- */
+  main { max-width: 1080px; margin: 0 auto; padding: 26px 14px 10px; }
+  .leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .leiste h2 { margin: 0 auto 0 0; font: 900 2.2rem/1 var(--schild); }
+  .leiste button {
+    min-height: 44px; padding: 6px 14px; border: 2px solid var(--linie); border-radius: 6px; background: transparent; cursor: pointer;
+  }
+  .leiste button:hover { border-color: var(--text); }
+  .leiste button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--grund); font-weight: 700; }
+  .faecher { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gruppe { margin: 34px 0 0; padding-top: 12px; border-top: 3px solid var(--linie); font: 900 1.7rem/1 var(--schild); }
+  .regal { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 26px 22px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .spiel { display: block; color: inherit; text-decoration: none; }
+  .bild { position: relative; display: block; border-radius: 8px; border-bottom: 7px solid var(--spielfarbe, var(--linie)); overflow: hidden; background: var(--spielfarbe, var(--linie)); aspect-ratio: 16 / 10; }
+  .bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .symbol { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 4.2rem; }
+  .spiel:hover .bild { outline: 4px solid var(--spielfarbe, var(--linie)); }
+  .stempel {
+    position: absolute; right: 8px; top: 8px; padding: 3px 10px 4px; border-radius: 4px; background: var(--gelb); color: var(--tinte);
+    font-size: .92rem; font-weight: 700; line-height: 1.3;
+  }
+  .stempel.gut { background: #fff; color: #17692f; border: 3px solid #17692f; transform: rotate(4deg); top: 12px; }
+  .name { display: block; margin: 11px 0 0; font: 900 1.55rem/1.05 var(--schild); }
+  .spiel:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+  .fach { display: block; margin-top: 5px; font-weight: 700; font-size: .97rem; color: var(--link); }
+  .text { display: block; margin-top: 3px; color: var(--leise); font-size: 1rem; line-height: 1.45; }
+  .leer { color: var(--leise); }
+
+  /* ---------- Über Herrn Meyer ---------- */
+  footer { max-width: 1080px; margin: 0 auto; padding: 26px 14px 44px; }
+  .ueber { border-top: 3px solid var(--linie); padding-top: 18px; display: grid; gap: 14px 48px; }
+  .ueber h2 { margin: 0 0 6px; font: 900 1.9rem/1 var(--schild); }
+  .ueber p { margin: 0 0 10px; max-width: 62ch; }
+  .zaehler { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .zaehler small { color: var(--leise); }
+  .zaehler .walzen { display: flex; gap: 3px; padding: 6px; border-radius: 6px; background: var(--tinte); }
+  .zaehler .walzen i { font: 900 1.9rem/1 var(--schild); background: #fff; color: var(--tinte); padding: 4px 8px 6px; border-radius: 3px; }
+
+  @media (min-width: 600px) {
+    .schild h1 { font-size: clamp(3.4rem, 8.4vw, 5.2rem); }
+    .wand { grid-template-columns: minmax(0, 1fr) 290px; }
+    .blase { max-width: 300px; justify-self: end; margin-right: 14px; }
+    .korpus { padding: 14px 16px 18px; }
+    .lade { height: 96px; }
+    .ueber { grid-template-columns: 1fr auto; }
+  }
+  @media (min-width: 1000px) {
+    .wand { grid-template-columns: minmax(0, 1fr) 236px 300px; min-height: 336px; }
+    .schild { grid-column: 1; grid-row: 1 / span 2; align-self: center; padding: 20px 0 26px; }
+    .schild h1 { font-size: 5.3rem; }
+    .schild p { font-size: 1.15rem; margin-top: 14px; }
+    .werkzeug { display: block; grid-column: 2; grid-row: 1; width: 226px; align-self: end; margin-top: 24px; }
+    .blase { grid-column: 2; grid-row: 2; align-self: start; margin: 14px 14px 30px 0; max-width: none; min-width: 200px; }
+    .blase::after { top: 16px; }
+    .meyer { grid-column: 3; grid-row: 1 / span 2; }
+  }
+  /* Handy: Bild links, Titel rechts, damit mehr Spiele auf den Schirm passen */
+  @media (max-width: 599px) {
+    .lade { height: 78px; }
+    .front { padding: 5px 6px 8px; }
+    .laden { gap: 11px; }
+    .pause { margin-top: 24px; }
+    .pauselade { gap: 9px; padding: 9px; }
+    .pauselade .griff { display: none; }
+    .pauselade .rekord { font-size: .86rem; }
+    .leiste h2 { font-size: 2rem; }
+    .leiste button { padding: 4px 8px; font-size: .97rem; }
+    .faecher { gap: 6px; }
+    main { padding-top: 14px; }
+    .regal { grid-template-columns: 1fr; gap: 22px; }
+    .spiel { display: grid; grid-template-columns: 44% 1fr; grid-template-rows: auto 1fr; column-gap: 14px; align-items: start; }
+    .bild { grid-row: 1 / span 2; border-bottom-width: 6px; }
+    .name { margin-top: 0; font-size: 1.42rem; overflow-wrap: anywhere; hyphens: auto; }
+    .fach { margin-top: 4px; }
+    .text { grid-column: 1 / -1; margin-top: 8px; }
+    .stempel { right: 5px; top: 5px; font-size: .82rem; padding: 2px 7px 3px; }
+    .stempel.gut { top: 8px; border-width: 2px; }
+    .symbol { font-size: 3rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .front, .meyer .augen { transition: none; }
+  }
 </style>
 </head>
 <body>
-<div class="seite">
-  <header>
-    <h1>📚 Lernspiele von Herrn Meyer</h1>
-    <p>Boeselager Realschule plus Ahrweiler · Spiel antippen und loslegen.</p>
-  </header>
+<header class="werkstatt">
+  <div class="wand">
+    <div class="schild">
+      <h1>Lernspiele von Herrn Meyer</h1>
+      <p>Zum Üben, Wiederholen und Ausprobieren, für meine Schülerinnen und Schüler.</p>
+    </div>
 
-  <nav class="filter" id="filter" aria-label="Spiele filtern"></nav>
-  <ul class="regal" id="regal"></ul>
-  <p class="leer" id="leer" hidden>Zu dieser Auswahl gibt es noch kein Spiel.</p>
+    <svg class="werkzeug" viewBox="0 0 226 148" aria-hidden="true">
+      <!-- Säge -->
+      <g transform="translate(-14 4) rotate(4 60 60) scale(.66)">
+        <path d="M40 58 L46 206 L54 206 L82 58 Z" fill="#dfe5e8"/>
+        <path d="M46 206 l-4 -7 5 -5 -5 -7 5 -6 -6 -7 5 -6 -6 -7 5 -6 -6 -7 5 -6 -6 -7 5 -6 -6 -7 5 -6 -6 -7 5 -6 -5 -7 5 -6 -5 -7 4 -7 -5 -7 L46 60 Z" fill="#b7c4ca"/>
+        <path d="M30 20 q30 -18 62 2 l-6 40 h-50 Z" fill="#e6bb7a"/><path d="M46 28 q15 -9 32 1 l-4 20 h-24 Z" fill="#17596a"/>
+      </g>
+      <!-- Hammer -->
+      <g transform="translate(-52 -8) rotate(-4 150 70)">
+        <rect x="143" y="30" width="14" height="112" rx="5" fill="#e6bb7a"/><path d="M118 20 h52 q14 2 16 14 h-20 l-4 6 h-44 Z" fill="#dfe5e8"/>
+      </g>
+      <!-- Geodreieck -->
+      <g transform="translate(136 16) scale(.84)">
+        <path d="M0 72 L52 10 L104 72 Z" fill="#ffd23f"/><path d="M27 60 L52 31 L77 60 Z" fill="#17596a"/>
+        <path d="M14 72 v-6 M26 72 v-6 M38 72 v-8 M52 72 v-6 M64 72 v-6 M76 72 v-8 M88 72 v-6" stroke="#14303a" stroke-width="2"/>
+      </g>
+      <!-- Bleistift -->
+      <g transform="translate(142 100) rotate(-5)"><path d="M0 7 L14 0 V14 Z" fill="#f3c6a3"/><path d="M0 7 L5 4.500 V9.500 Z" fill="#14303a"/><rect x="14" width="58" height="14" fill="#c8102e"/><rect x="72" width="7" height="14" fill="#dfe5e8"/><rect x="79" width="8" height="14" rx="3" fill="#f0a3ae"/></g>
+    </svg>
+
+    <p class="blase" id="blase" aria-live="polite">Hallo! In welche Klasse gehst du? Zieh deine Schublade auf.</p>
+
+    <svg class="meyer" viewBox="0 0 300 296" role="img" aria-label="Herr Meyer mit Schiebermütze, Brille, Bart und rot-weißem Schal hält einen Spielecontroller aus Holz">
+      <!-- Jacke -->
+      <path d="M34 296 Q30 214 92 196 L208 196 Q270 214 266 296 Z" fill="#1c2b33"/>
+      <path d="M118 196 L150 262 L182 196 Z" fill="#f4f7f7"/>
+      <!-- Kopf -->
+      <rect x="126" y="160" width="48" height="44" rx="16" fill="#dba682"/>
+      <ellipse cx="91" cy="118" rx="11" ry="15" fill="#e7b592"/><ellipse cx="209" cy="118" rx="11" ry="15" fill="#e7b592"/>
+      <path d="M92 84 Q92 40 150 40 Q208 40 208 84 L206 128 Q200 178 150 180 Q100 178 94 128 Z" fill="#f3c6a3"/>
+      <!-- Bart -->
+      <path d="M93 116 Q104 132 118 134 Q134 128 150 134 Q166 128 182 134 Q196 132 207 116 Q210 160 186 180 Q168 194 150 194 Q132 194 114 180 Q90 160 93 116 Z" fill="#7a4527"/>
+      <path d="M130 150 Q150 166 170 150 Q166 164 150 165 Q134 164 130 150 Z" fill="#fff"/>
+      <path d="M118 141 Q134 130 150 141 Q166 130 182 141 Q168 151 150 145 Q132 151 118 141 Z" fill="#5f341c"/>
+      <!-- Brille und Augen -->
+      <g fill="#fff"><rect x="103" y="93" width="40" height="32" rx="14"/><rect x="157" y="93" width="40" height="32" rx="14"/></g>
+      <g class="augen" id="augen" fill="#14303a"><circle cx="124" cy="110" r="6.5"/><circle cx="176" cy="110" r="6.5"/></g>
+      <g fill="none" stroke="#14181a" stroke-width="5"><rect x="103" y="93" width="40" height="32" rx="14"/><rect x="157" y="93" width="40" height="32" rx="14"/><path d="M143 106 q7 -6 14 0 M103 104 L92 101 M197 104 L208 101"/></g>
+      <path d="M145 118 q5 14 12 5" fill="none" stroke="#d49a74" stroke-width="4" stroke-linecap="round"/>
+      <!-- Schiebermütze -->
+      <path d="M82 80 Q78 30 140 20 Q206 14 220 58 Q224 74 216 82 Q150 62 82 80 Z" fill="#39464d"/>
+      <path d="M84 82 Q150 58 216 84 Q214 92 206 90 Q150 74 96 92 Q82 94 84 82 Z" fill="#26323a"/>
+      <circle cx="146" cy="20" r="5" fill="#26323a"/>
+      <!-- Schal -->
+      <path d="M100 184 Q150 214 200 184 L208 206 Q150 240 92 206 Z" fill="#c8102e"/>
+      <path d="M118 193 l-7 24 12 4 6 -24 Z M144 199 l-1 25 14 0 -1 -25 Z M172 197 l6 24 12 -5 -7 -23 Z" fill="#fff"/>
+      <path d="M172 214 l30 -8 14 62 -32 6 Z" fill="#c8102e"/><path d="M178 229 l29 -7 3 13 -29 7 Z M184 252 l29 -7 3 13 -29 7 Z" fill="#fff"/>
+      <!-- Holz-Controller und Hände -->
+      <path d="M96 252 Q98 236 116 238 L184 238 Q202 236 204 252 L212 284 Q210 300 194 294 L176 280 L124 280 L106 294 Q90 300 88 284 Z" fill="#e6bb7a"/>
+      <path d="M106 246 q44 -5 88 0 M112 272 q38 5 76 0" fill="none" stroke="#b9833f" stroke-width="2.5"/>
+      <path d="M118 250 h8 v7 h7 v8 h-7 v7 h-8 v-7 h-7 v-8 h7 Z" fill="#14303a"/>
+      <circle cx="174" cy="256" r="6" fill="#c8102e"/><circle cx="188" cy="266" r="6" fill="#17596a"/>
+      <path d="M52 296 Q48 262 76 254 Q98 250 102 264 Q104 274 92 278 Q92 290 84 296 Z" fill="#f3c6a3"/>
+      <path d="M248 296 Q252 262 224 254 Q202 250 198 264 Q196 274 208 278 Q208 290 216 296 Z" fill="#f3c6a3"/>
+    </svg>
+  </div>
+
+  <div class="wagen">
+    <div class="platte"></div>
+    <div class="korpus">
+      <nav class="laden" id="laden" aria-label="Klasse auswählen"></nav>
+      <div class="pause">
+        <button type="button" class="pauselade" id="pauselade" aria-expanded="false" aria-controls="spielfeld">
+          <span class="etikett">Pausenspiel</span><span>Werkbank-Lauf</span><span class="griff" id="pausegriff"></span><span class="rekord" id="rekord" hidden></span>
+        </button>
+        <div class="spielfeld" id="spielfeld" hidden>
+          <canvas id="lauf" tabindex="0" role="img" aria-label="Werkbank-Lauf: Herr Meyer läuft über die Werkbank. Mit Leertaste, Pfeil nach oben oder Tippen springt er."></canvas>
+          <p>Springen: tippen, Leertaste oder Pfeil nach oben. Länger drücken heißt höher springen. Unter Papierfliegern läufst du einfach durch.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="spiele">
+  <div class="leiste">
+    <h2 id="titel">Alle Spiele</h2>
+    <button type="button" id="alle" hidden>Alle zeigen</button>
+    <div class="faecher" id="faecher" role="group" aria-label="Fach auswählen"></div>
+  </div>
+  <div id="ausgabe"></div>
   <noscript><p>Für diese Seite und die Spiele muss JavaScript eingeschaltet sein.</p></noscript>
+</main>
 
-  <footer>Alle Spiele laufen direkt im Browser. Spielstände bleiben nur auf dem eigenen Gerät gespeichert.</footer>
-</div>
+<footer>
+  <div class="ueber">
+    <div>
+      <h2>Wer steckt dahinter?</h2>
+      <p>Ich bin Herr Meyer und unterrichte Technik und Naturwissenschaften (TuN), Deutsch und Religion an der Boeselager Realschule plus in Ahrweiler. Die Spiele entstehen für meine eigenen Klassen.</p>
+      <p>Für die Inhalte bin ich allein verantwortlich, sie sind kein Angebot der Schule. Du hast einen Fehler entdeckt oder eine Idee für ein neues Spiel? Sag mir im Unterricht Bescheid.</p>
+      <p>Deine Spielstände bleiben nur auf dem Gerät gespeichert, auf dem du spielst.</p>
+    </div>
+    <div class="zaehler" id="zaehler" hidden><span>Besuche bisher</span><span class="walzen" id="walzen"></span><small>Gezählt über goatcounter.com, ohne Cookies.</small></div>
+  </div>
+</footer>
 
 <script>
 /* =====================================================================
@@ -82,11 +306,11 @@
      klasse : Klassenstufe als Zahl (ohne Klasse: null)
      text   : ein bis zwei Sätze, worum es geht
      symbol : Emoji für die Kachel
-     farbe  : Hintergrundfarbe der Kachel (nur ohne Bild sichtbar)
+     farbe  : Farbe des Spiels (Kante unter dem Bild und Streifen in der Schublade)
      bild   : optional, Vorschaubild, z. B. "vorschau/mein-spiel.jpg"
-     training: optional, zeigt „✔ geschafft“, wenn das Training auf diesem
+     training: optional, zeigt den Stempel „Geschafft“, wenn das Training auf diesem
                Gerät geschafft ist: { speicher: "Schlüssel", id: "Name" }
-     sperre : optional, zeigt 🔒/🔓 je nach Fortschritt:
+     sperre : optional, zeigt Schloss oder „Freigeschaltet“ je nach Fortschritt:
                { speicher: "Schlüssel", ids: [...], offen: [weitere Schlüssel] }
    ===================================================================== */
 const SPIELE = [
@@ -104,7 +328,7 @@ const SPIELE = [
   {
     ordner: "LeseHelden", titel: "Lesehelden der 5c", fach: "Deutsch", klasse: 5,
     text: "Dein erstes Abenteuer an der neuen Schule: Erkunde den Schulhof und werde zur Leseheldin oder zum Lesehelden.",
-    symbol: "📖", farbe: "#f3c969"
+    symbol: "📖", farbe: "#f3c969", bild: "vorschau/lesehelden.jpg"
   },
   {
     ordner: "ErzaehlHelden", titel: "Erzählhelden der 5c", fach: "Deutsch", klasse: 5,
@@ -114,7 +338,7 @@ const SPIELE = [
   {
     ordner: "brueche-tauziehen", titel: "Brüche-Tauziehen: Jungen gegen Mädchen", fach: "Mathematik", klasse: 6,
     text: "Klassenspiel für den Beamer: Brüche kürzen, Lücken füllen, das schnellere Team zieht das Seil zu sich. Mit Lösungsliste fürs Lehrer-Handy.",
-    symbol: "🪢", farbe: "#7fb89a"
+    symbol: "🪢", farbe: "#7fb89a", bild: "vorschau/brueche-tauziehen.jpg"
   },
   {
     ordner: "holz-training-1-wald", titel: "Holz-Training 1: Wald", fach: "TuN", klasse: 6,
@@ -143,7 +367,7 @@ const SPIELE = [
   {
     ordner: "holzcraft", titel: "Holzcraft – Das Geheimnis des Waldes", fach: "TuN", klasse: 6,
     text: "Das große Abschlussspiel der Reihe Holz: Erkunde den Wald und sammle vier Wissensblöcke. Wird nach allen vier Holz-Trainings freigeschaltet.",
-    symbol: "🌲", farbe: "#8fbf7f",
+    symbol: "🌲", farbe: "#8fbf7f", bild: "vorschau/holzcraft.jpg",
     sperre: { speicher: "holz-training-v1", ids: ["wald", "baum", "stamm", "werkstoff"], offen: ["holzcraft-frei", "holzcraft-tun6-v1"] }
   },
   {
@@ -184,12 +408,19 @@ const SPIELE = [
   }
 ];
 /* ===================== Ende der Spieleliste ===================== */
+/* =====================================================================
+   BESUCHERZÄHLER – ist aus, solange hier nichts steht.
+   So geht er an: Bei goatcounter.com ein kostenloses Konto anlegen, dort
+   in den Einstellungen „Allow adding visitor counts on your website“
+   einschalten und den gewählten Code hier eintragen, z. B. "herr-meyer".
+   Achtung: Dann ruft jeder Besuch eine Adresse bei goatcounter.com auf.
+   ===================================================================== */
+const ZAEHLER = "";
 
+/* ===================== Menü ===================== */
 (function () {
-  var regal = document.getElementById("regal");
-  var filterLeiste = document.getElementById("filter");
-  var leer = document.getElementById("leer");
-  var aktiv = "alle";
+  var $ = function (id) { return document.getElementById(id); };
+  var klasseAktiv = null, fachAktiv = null;
 
   function el(tag, klasse, text) {
     var e = document.createElement(tag);
@@ -197,19 +428,21 @@ const SPIELE = [
     if (text != null) e.textContent = text;
     return e;
   }
-
   function lies(schluessel) { try { return JSON.parse(localStorage.getItem(schluessel)); } catch (e) { return null; } }
   function vorhanden(schluessel) { try { return localStorage.getItem(schluessel) !== null; } catch (e) { return false; } }
-  function fortschrittsMarke(s) {
-    if (s.training) {
-      var t = lies(s.training.speicher) || {};
-      return (t[s.training.id] && t[s.training.id].done) ? el("span", "marke gut", "✔ geschafft") : null;
-    }
+  function merke(schluessel, wert) { try { localStorage.setItem(schluessel, JSON.stringify(wert)); } catch (e) {} }
+
+  function geschafft(s) { var t = s.training && lies(s.training.speicher); return !!(t && t[s.training.id] && t[s.training.id].done); }
+  function sperrstand(s) {
+    var st = lies(s.sperre.speicher) || {}, alle = s.sperre.ids.length;
+    var n = s.sperre.ids.filter(function (i) { return st[i] && st[i].done; }).length;
+    return { n: n, alle: alle, frei: n === alle || (s.sperre.offen || []).some(vorhanden) };
+  }
+  function stempel(s) {
+    if (s.training) return geschafft(s) ? el("span", "stempel gut", "Geschafft") : null;
     if (s.sperre) {
-      var st = lies(s.sperre.speicher) || {};
-      var n = s.sperre.ids.filter(function (i) { return st[i] && st[i].done; }).length;
-      var frei = n === s.sperre.ids.length || (s.sperre.offen || []).some(vorhanden);
-      return frei ? el("span", "marke gut", "🔓 freigeschaltet") : el("span", "marke zu", "🔒 " + n + "/" + s.sperre.ids.length + " Trainings");
+      var p = sperrstand(s);
+      return p.frei ? el("span", "stempel gut", "Freigeschaltet") : el("span", "stempel", "🔒 " + p.n + " von " + p.alle + " Trainings");
     }
     return null;
   }
@@ -217,77 +450,293 @@ const SPIELE = [
   var spiele = SPIELE.slice().sort(function (a, b) {
     return (a.klasse || 99) - (b.klasse || 99) || a.titel.localeCompare(b.titel, "de");
   });
+  var klassen = [];
+  spiele.forEach(function (s) { if (s.klasse && klassen.indexOf(s.klasse) < 0) klassen.push(s.klasse); });
 
-  // Filter ergeben sich automatisch aus der Liste: erst Fächer, dann Klassen.
-  var faecher = [], klassen = [];
-  spiele.forEach(function (s) {
-    if (s.fach && faecher.indexOf(s.fach) < 0) faecher.push(s.fach);
-    if (s.klasse && klassen.indexOf(s.klasse) < 0) klassen.push(s.klasse);
+  function inKlasse(k) { return spiele.filter(function (s) { return !k || s.klasse === k; }); }
+  function faecherVon(liste) {
+    var f = []; liste.forEach(function (s) { if (s.fach && f.indexOf(s.fach) < 0) f.push(s.fach); }); return f.sort();
+  }
+  function anzahl(n) { return n === 1 ? "1 Spiel" : n + " Spiele"; }
+
+  function spruch() {
+    if (!klasseAktiv) return "Hallo! In welche Klasse gehst du? Zieh deine Schublade auf.";
+    var liste = inKlasse(klasseAktiv), gesperrt = null;
+    liste.forEach(function (s) { if (s.sperre && !sperrstand(s).frei) gesperrt = s; });
+    if (gesperrt) {
+      var p = sperrstand(gesperrt), rest = p.alle - p.n, name = gesperrt.titel.split(" – ")[0];
+      if (p.n) return "Stark, " + p.n + " von " + p.alle + " Trainings geschafft! Noch " + rest + ", dann öffnet sich " + name + ".";
+      return "Hier liegen " + anzahl(liste.length) + ". Schaff alle " + p.alle + " Trainings, dann öffnet sich " + name + ".";
+    }
+    return liste.length === 1 ? "Hier liegt ein Spiel für dich. Viel Spaß!" : "Hier liegen " + anzahl(liste.length) + " für dich. Such dir eins aus!";
+  }
+
+  function zeichneLaden() {
+    var nav = $("laden");
+    klassen.forEach(function (k) {
+      var b = el("button", "lade"); b.type = "button"; b.dataset.klasse = k;
+      b.setAttribute("aria-label", "Klasse " + k + ", " + anzahl(inKlasse(k).length));
+      var innen = el("span", "innen"); innen.setAttribute("aria-hidden", "true");
+      inKlasse(k).forEach(function (s) { var i = el("i"); i.style.background = s.farbe || "#cfd8e3"; innen.appendChild(i); });
+      var front = el("span", "front"), et = el("span", "etikett");
+      et.appendChild(el("small", null, "Klasse")); et.appendChild(el("b", null, k));
+      front.appendChild(et); front.appendChild(el("span", "griff"));
+      b.appendChild(innen); b.appendChild(front);
+      b.addEventListener("click", function () {
+        waehle(klasseAktiv === k ? null : k, true);
+        // Auf dem Handy: erst die Schublade zeigen, dann zu den Spielen gleiten
+        if (klasseAktiv && $("ausgabe").getBoundingClientRect().top > innerHeight * 0.75) setTimeout(function () { $("spiele").scrollIntoView(); }, 450);
+      });
+      nav.appendChild(b);
+    });
+  }
+
+  function karte(s) {
+    var li = el("li"), a = el("a", "spiel");
+    a.href = encodeURIComponent(s.ordner) + "/";
+    if (s.farbe) a.style.setProperty("--spielfarbe", s.farbe);
+    var bild = el("span", "bild");
+    function symbol() { var d = el("span", "symbol", s.symbol || "🎮"); d.setAttribute("aria-hidden", "true"); return d; }
+    if (s.bild) {
+      var img = el("img"); img.alt = ""; img.loading = "lazy"; img.width = 640; img.height = 400;
+      img.addEventListener("error", function () { bild.replaceChild(symbol(), img); });
+      img.src = s.bild; bild.appendChild(img);
+    } else bild.appendChild(symbol());
+    var st = stempel(s); if (st) bild.appendChild(st);
+    a.appendChild(bild);
+    a.appendChild(el("span", "name", s.titel));
+    a.appendChild(el("span", "fach", [s.fach, s.klasse ? "Klasse " + s.klasse : ""].filter(Boolean).join(", ")));
+    a.appendChild(el("span", "text", s.text || ""));
+    li.appendChild(a);
+    return li;
+  }
+  function regal(liste) { var ul = el("ul", "regal"); liste.forEach(function (s) { ul.appendChild(karte(s)); }); return ul; }
+
+  function zeichne() {
+    var liste = inKlasse(klasseAktiv), faecher = faecherVon(liste);
+    if (fachAktiv && faecher.indexOf(fachAktiv) < 0) fachAktiv = null;
+
+    [].forEach.call($("laden").children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.klasse === klasseAktiv)); });
+    $("titel").textContent = klasseAktiv ? "Spiele für Klasse " + klasseAktiv : "Alle Spiele";
+    $("alle").hidden = !klasseAktiv;
+    $("blase").textContent = spruch();
+    var pos = klassen.indexOf(klasseAktiv);
+    $("augen").style.transform = pos < 0 ? "" : "translate(" + (-7 + 10 * pos / Math.max(1, klassen.length - 1)) + "px, 6px)";
+
+    var leiste = $("faecher"); leiste.textContent = "";
+    if (faecher.length > 1) [null].concat(faecher).forEach(function (f) {
+      var b = el("button", null, f || "Alle Fächer"); b.type = "button";
+      b.setAttribute("aria-pressed", String(f === fachAktiv));
+      b.addEventListener("click", function () {
+        fachAktiv = f; zeichne();
+        leiste.children[[null].concat(faecher).indexOf(f)].focus();
+      });
+      leiste.appendChild(b);
+    });
+
+    var aus = $("ausgabe"); aus.textContent = "";
+    var treffer = liste.filter(function (s) { return !fachAktiv || s.fach === fachAktiv; });
+    if (!treffer.length) aus.appendChild(el("p", "leer", "Hier liegt noch kein Spiel. Schau in eine andere Schublade."));
+    else if (klasseAktiv) aus.appendChild(regal(treffer));
+    else klassen.concat([null]).forEach(function (k) {
+      var g = treffer.filter(function (s) { return (s.klasse || null) === k; });
+      if (!g.length) return;
+      aus.appendChild(el("h3", "gruppe", k ? "Klasse " + k : "Für alle Klassen"));
+      aus.appendChild(regal(g));
+    });
+  }
+
+  // Die gewählte Klasse merkt sich das Gerät. Direkter Link für eine Klasse: …/lernspiele/#klasse-6
+  function ausAdresse() { var m = /^#klasse-(\d+)$/.exec(location.hash); return m && klassen.indexOf(+m[1]) >= 0 ? +m[1] : null; }
+  function waehle(k, merken) {
+    klasseAktiv = k;
+    if (merken) {
+      merke("spiele-menue-klasse", k);
+      try { history.replaceState(null, "", k ? "#klasse-" + k : location.pathname + location.search); } catch (e) {}
+    }
+    zeichne();
+  }
+  $("alle").addEventListener("click", function () { waehle(null, true); $("faecher").scrollIntoView({ block: "nearest" }); });
+  window.addEventListener("hashchange", function () { var k = ausAdresse(); if (k) waehle(k, false); });
+  // Nach dem Zurückkommen aus einem Spiel die Stempel auffrischen
+  window.addEventListener("pageshow", function (e) { if (e.persisted) zeichne(); });
+
+  zeichneLaden();
+  var gemerkt = lies("spiele-menue-klasse");
+  waehle(ausAdresse() || (klassen.indexOf(gemerkt) >= 0 ? gemerkt : null), false);
+
+  // Besucherzähler (nur wenn oben ein Code eingetragen ist)
+  if (ZAEHLER && location.protocol === "https:") {
+    var basis = "https://" + ZAEHLER + ".goatcounter.com", pfad = encodeURIComponent("/lernspiele/");
+    var zeige = function () {
+      fetch(basis + "/counter/" + pfad + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        var z = d && String(d.count).replace(/\D/g, ""); if (!z) return;
+        while (z.length < 5) z = "0" + z;
+        z.split("").forEach(function (c) { $("walzen").appendChild(el("i", null, c)); });
+        $("walzen").setAttribute("role", "img"); $("walzen").setAttribute("aria-label", String(+z));
+        $("zaehler").hidden = false;
+      }).catch(function () {});
+    };
+    var punkt = new Image(); punkt.onload = punkt.onerror = zeige;
+    punkt.src = basis + "/count?p=" + pfad + "&t=" + encodeURIComponent(document.title) + "&rnd=" + Math.random().toString(36).slice(2);
+  }
+})();
+
+/* ===================== Pausenspiel: Werkbank-Lauf ===================== */
+(function () {
+  var knopf = document.getElementById("pauselade"), feld = document.getElementById("spielfeld");
+  var cv = document.getElementById("lauf"), c = cv.getContext("2d");
+  var H = 200, W = 640, BODEN = 164, X = 64;          // Spielfeld in eigenen Einheiten, Höhe immer 200
+  var G = 2200, SPRUNG = 720, TEMPO0 = 270, TEMPOMAX = 620;
+  var zustand = "bereit", y, vy, halten, tempo, strecke, bonus, dinge, muttern, naechstes, zeit, ende = 0, letzte = 0, bild = 0;
+  var rekord = 0; try { rekord = +localStorage.getItem("werkbank-lauf-rekord") || 0; } catch (e) {}
+
+  function zeigeRekord() {
+    var r = document.getElementById("rekord"); r.hidden = !rekord; r.textContent = "Rekord " + rekord;
+    document.getElementById("pausegriff").hidden = !!rekord;
+  }
+  function neu() { y = 0; vy = 0; halten = false; tempo = TEMPO0; strecke = 0; bonus = 0; dinge = []; muttern = []; naechstes = 420; zeit = 0; }
+  function punkte() { return Math.floor(strecke / 12) + bonus; }
+
+  // art: Breite, Höhe, Abstand vom Boden
+  var ARTEN = { dose: [30, 34, 0], hammer: [26, 48, 0], saege: [62, 30, 0], holz: [48, 42, 0], dosen: [62, 34, 0], flieger: [40, 18, 78] };
+  function setze() {
+    var p = punkte(), wahl = ["dose", "hammer", "holz"];
+    if (p > 60) wahl.push("saege"); if (p > 140) wahl.push("dosen", "flieger");
+    var art = wahl[Math.floor(Math.random() * wahl.length)], m = ARTEN[art];
+    dinge.push({ art: art, x: W + 20, b: m[0], h: m[1], u: m[2] });
+    naechstes = m[0] + tempo * (0.92 + Math.random() * 0.95);
+    if (Math.random() < 0.45) muttern.push({ x: W + 20 + m[0] + naechstes * 0.45, y: 26 + Math.random() * 70, weg: false });
+  }
+
+  function schritt(dt) {
+    zeit += dt; tempo = Math.min(TEMPOMAX, tempo + 7 * dt); strecke += tempo * dt;
+    if (y > 0 || vy > 0) {
+      if (!halten && vy > 300) vy = 300;               // kurz tippen = kleiner Sprung
+      y += vy * dt - G * dt * dt / 2; vy -= G * dt;
+      if (y <= 0) { y = 0; vy = 0; if (halten) springe(); }
+    }
+    naechstes -= tempo * dt; if (naechstes <= 0) setze();
+    var i;
+    for (i = 0; i < dinge.length; i++) {
+      var d = dinge[i]; d.x -= (d.art === "flieger" ? tempo * 1.12 : tempo) * dt;
+      if (d.x + 5 < X + 13 && d.x + d.b - 5 > X - 11 && y < d.u + d.h - 5 && y + 56 > d.u + 4) return verloren();
+    }
+    for (i = 0; i < muttern.length; i++) {
+      var m = muttern[i]; m.x -= tempo * dt;
+      if (!m.weg && Math.abs(m.x - X) < 24 && m.y > y - 8 && m.y < y + 66) { m.weg = true; bonus += 10; }
+    }
+    dinge = dinge.filter(function (d) { return d.x > -80; }); muttern = muttern.filter(function (m) { return !m.weg && m.x > -20; });
+  }
+  function springe() { if (y === 0) { vy = SPRUNG; y = 0.01; } }
+  function verloren() {
+    zustand = "vorbei"; ende = performance.now(); halten = false;
+    if (punkte() > rekord) { rekord = punkte(); try { localStorage.setItem("werkbank-lauf-rekord", rekord); } catch (e) {} zeigeRekord(); }
+  }
+
+  /* ---- Zeichnen ---- */
+  function r(x, y0, b, h, f, rad) { c.fillStyle = f; if (rad && c.roundRect) { c.beginPath(); c.roundRect(x, y0, b, h, rad); c.fill(); } else c.fillRect(x, y0, b, h); }
+  function weg(f, pkt) { c.fillStyle = f; c.beginPath(); c.moveTo(pkt[0], pkt[1]); for (var i = 2; i < pkt.length; i += 2) c.lineTo(pkt[i], pkt[i + 1]); c.closePath(); c.fill(); }
+  function hintergrund() {
+    r(0, 0, W, H, "#17596a");
+    c.fillStyle = "rgba(0,0,0,.26)"; var v = (strecke * 0.25) % 22, a, b;
+    for (a = -v; a < W + 22; a += 22) for (b = 12; b < 150; b += 22) { c.beginPath(); c.arc(a, b, 1.9, 0, 7); c.fill(); }
+    r(0, BODEN, W, H - BODEN, "#b9833f"); r(0, BODEN, W, 20, "#e6bb7a");
+    c.fillStyle = "#cf9d58"; v = strecke % 190; for (a = -v; a < W + 190; a += 190) { c.fillRect(a, BODEN + 6, 70, 2); c.fillRect(a + 96, BODEN + 13, 52, 2); }
+  }
+  function ding(d) {
+    var x = d.x, u = BODEN - d.u;
+    if (d.art === "dose" || d.art === "dosen") {
+      for (var k = 0; k < (d.art === "dosen" ? 2 : 1); k++) {
+        var xx = x + k * 32; r(xx, u - 31, 30, 31, "#dfe5e8", 2); r(xx, u - 23, 30, 15, k ? "#ffd23f" : "#c8102e"); r(xx - 1, u - 34, 32, 5, "#9fb0b7", 2);
+      }
+    } else if (d.art === "hammer") { r(x + 9, u - 40, 8, 40, "#8a5a2b", 3); r(x, u - 48, 26, 15, "#dfe5e8", 3); }
+    else if (d.art === "holz") {
+      [[0, 0], [16, 0], [32, 0], [8, 14], [24, 14], [16, 28]].forEach(function (p) {
+        c.fillStyle = "#7a4a22"; c.beginPath(); c.arc(x + 8 + p[0], u - 7 - p[1], 8, 0, 7); c.fill();
+        c.fillStyle = "#f0d09a"; c.beginPath(); c.arc(x + 8 + p[0], u - 7 - p[1], 5.6, 0, 7); c.fill();
+      });
+    } else if (d.art === "saege") {
+      var z = [x + 18, u - 26, x + 62, u - 12, x + 62, u - 5]; for (var q = 62; q > 18; q -= 6) z.push(x + q - 3, u, x + q - 6, u - 5);
+      weg("#dfe5e8", z); r(x, u - 30, 22, 30, "#ffd23f", 5); r(x + 6, u - 22, 9, 14, "#17596a", 3);
+    } else { weg("#fff", [x, u - 8, x + 40, u - 18, x + 20, u - 5]); weg("#c5d3d6", [x + 20, u - 5, x + 40, u - 18, x + 24, u]); }
+  }
+  function mutter(m) {
+    c.save(); c.translate(m.x, BODEN - m.y); c.rotate(zeit * 2); c.fillStyle = "#ffd23f"; c.beginPath();
+    for (var i = 0; i < 6; i++) c.lineTo(10 * Math.cos(i * Math.PI / 3), 10 * Math.sin(i * Math.PI / 3)); c.fill();
+    c.fillStyle = "#17596a"; c.beginPath(); c.arc(0, 0, 4.4, 0, 7); c.fill(); c.restore();
+  }
+  function figur() {
+    var f = BODEN - y, luft = y > 0, t = strecke / 17, s = zustand === "bereit" ? 0 : Math.sin(t);
+    c.save(); c.translate(X, f + (luft || zustand !== "laeuft" ? 0 : -Math.abs(Math.cos(t)) * 2));
+    c.strokeStyle = "#26323a"; c.lineWidth = 7; c.lineCap = "round";
+    c.beginPath(); c.moveTo(-2, -20); c.lineTo(luft ? -9 : -2 + s * 9, luft ? -8 : -4 - Math.max(0, -s) * 5); c.moveTo(2, -20); c.lineTo(luft ? 10 : 2 - s * 9, luft ? -10 : -4 - Math.max(0, s) * 5); c.stroke();
+    r(-12, -41, 23, 24, "#1c2b33", 6);
+    c.strokeStyle = "#33454e"; c.lineWidth = 6; c.beginPath(); c.moveTo(0, -35); c.lineTo(luft ? 10 : 2 - s * 8, luft ? -40 : -25); c.stroke();
+    // Schal weht nach hinten
+    var w = Math.sin(zeit * 13) * 3; c.lineWidth = 6; c.lineCap = "butt";
+    c.strokeStyle = "#c8102e"; c.beginPath(); c.moveTo(-6, -40); c.quadraticCurveTo(-18, -44 + w, -30, -38 - w); c.stroke();
+    c.strokeStyle = "#fff"; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(-6, -40); c.quadraticCurveTo(-18, -44 + w, -30, -38 - w); c.stroke(); c.setLineDash([]);
+    r(-10, -44, 20, 7, "#c8102e", 3);
+    r(-10, -62, 22, 20, "#f3c6a3", 8); weg("#7a4527", [-7, -52, 3, -50, 13, -52, 12, -45, 6, -41, -4, -42]);
+    c.strokeStyle = "#14181a"; c.lineWidth = 2; c.strokeRect(3, -58, 8, 6); c.beginPath(); c.moveTo(3, -56); c.lineTo(-8, -57); c.stroke();
+    if (zustand === "vorbei") { c.beginPath(); c.moveTo(5, -57); c.lineTo(9, -53); c.moveTo(9, -57); c.lineTo(5, -53); c.stroke(); } else r(7, -56, 2.6, 2.8, "#14181a");
+    c.fillStyle = "#39464d"; c.beginPath(); c.moveTo(-13, -58); c.quadraticCurveTo(-13, -71, 2, -71); c.quadraticCurveTo(14, -70, 19, -60); c.lineTo(8, -61); c.closePath(); c.fill();
+    c.restore();
+  }
+  function schrift(t, x, y0, g, f, a) { c.font = "900 " + g + 'px "Londrina Solid", Impact, sans-serif'; c.textAlign = a || "left"; c.fillStyle = f; c.fillText(t, x, y0); }
+  function hinweis(gross, klein) {
+    var m = W / 2 + (W > 480 ? 0 : 26);
+    schrift(gross, m, 64, 32, "#fff", "center");
+    c.font = '400 16px "Atkinson Hyperlegible", sans-serif'; c.fillText(klein, m, 90);
+  }
+  function male() {
+    hintergrund(); muttern.forEach(mutter); dinge.forEach(ding); figur();
+    if (zustand !== "bereit") schrift(punkte(), W - 12, 30, 26, "#ffd23f", "right");
+    if (zustand === "bereit") hinweis("Bereit?", "Tippen oder Leertaste");
+    if (zustand === "vorbei") hinweis(punkte() >= rekord && rekord ? "Neuer Rekord: " + punkte() : "Autsch! " + punkte() + " Punkte", "Nochmal? Tippen oder Leertaste");
+    if (zustand === "pause") hinweis("Pause", "Weiter mit Tippen oder Leertaste");
+  }
+
+  function takt(jetzt) {
+    bild = 0; if (zustand !== "laeuft") return male();
+    var dt = Math.min(0.05, (jetzt - letzte) / 1000 || 0); letzte = jetzt;
+    for (var rest = dt; rest > 0 && zustand === "laeuft"; rest -= 1 / 120) schritt(Math.min(rest, 1 / 120));
+    male(); if (zustand === "laeuft") bild = requestAnimationFrame(takt);
+  }
+  function los() { letzte = performance.now(); if (!bild) bild = requestAnimationFrame(takt); }
+  function druecken() {
+    if (zustand === "laeuft") { halten = true; springe(); return; }
+    if (zustand === "vorbei" && performance.now() - ende < 450) return;
+    if (zustand !== "pause") neu();
+    zustand = "laeuft"; los();
+  }
+  function pausieren() { if (zustand === "laeuft") { zustand = "pause"; halten = false; male(); } }
+
+  function groesse() {
+    var b = cv.clientWidth, h = cv.clientHeight; if (!b) return;
+    var d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(b * d); cv.height = Math.round(h * d);
+    W = b * H / h; c.setTransform(cv.height / H, 0, 0, cv.height / H, 0, 0); male();
+  }
+  knopf.addEventListener("click", function () {
+    var auf = feld.hidden; feld.hidden = !auf; knopf.setAttribute("aria-expanded", String(auf));
+    if (!auf) return pausieren();
+    groesse(); cv.focus({ preventScroll: true }); feld.scrollIntoView({ block: "nearest" });
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('900 30px "Londrina Solid"'), document.fonts.load('16px "Atkinson Hyperlegible"')]).then(male, male);
   });
-  var filter = [{ id: "alle", name: "Alle Spiele" }]
-    .concat(faecher.sort().map(function (f) { return { id: "fach:" + f, name: f }; }))
-    .concat(klassen.sort(function (a, b) { return a - b; }).map(function (k) { return { id: "klasse:" + k, name: "Klasse " + k }; }));
-
-  function passt(s) {
-    return aktiv === "alle" || aktiv === "fach:" + s.fach || aktiv === "klasse:" + s.klasse;
-  }
-
-  function zeichneFilter() {
-    filterLeiste.textContent = "";
-    filter.forEach(function (f) {
-      var b = el("button", null, f.name);
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(f.id === aktiv));
-      b.addEventListener("click", function () { aktiv = f.id; zeichneFilter(); zeichneRegal(); });
-      filterLeiste.appendChild(b);
-    });
-  }
-
-  function zeichneRegal() {
-    regal.textContent = "";
-    var treffer = spiele.filter(passt);
-    leer.hidden = treffer.length > 0;
-    treffer.forEach(function (s) {
-      var li = el("li");
-      var a = el("a", "spiel");
-      a.href = encodeURIComponent(s.ordner) + "/";
-
-      var kachel;
-      function symbolKachel() {
-        var d = el("div", "bild", s.symbol || "🎮");
-        d.style.background = s.farbe || "#cfd8e3";
-        d.setAttribute("aria-hidden", "true");
-        return d;
-      }
-      if (s.bild) {
-        kachel = el("img", "bild");
-        kachel.src = s.bild; kachel.alt = ""; kachel.loading = "lazy";
-        kachel.width = 640; kachel.height = 400;
-        kachel.addEventListener("error", function () { a.replaceChild(symbolKachel(), kachel); });
-      } else {
-        kachel = symbolKachel();
-      }
-      a.appendChild(kachel);
-
-      var inhalt = el("div", "inhalt");
-      var marken = el("div", "marken");
-      if (s.fach) marken.appendChild(el("span", "marke", s.fach));
-      if (s.klasse) marken.appendChild(el("span", "marke", "Klasse " + s.klasse));
-      var fm = fortschrittsMarke(s);
-      if (fm) marken.appendChild(fm);
-      inhalt.appendChild(marken);
-      inhalt.appendChild(el("h2", null, s.titel));
-      inhalt.appendChild(el("p", null, s.text || ""));
-      inhalt.appendChild(el("span", "los", "Spielen ▸"));
-      a.appendChild(inhalt);
-
-      li.appendChild(a);
-      regal.appendChild(li);
-    });
-  }
-
-  zeichneFilter();
-  zeichneRegal();
+  cv.addEventListener("pointerdown", function (e) { e.preventDefault(); cv.focus({ preventScroll: true }); druecken(); });
+  window.addEventListener("pointerup", function () { halten = false; });
+  window.addEventListener("pointercancel", function () { halten = false; });
+  cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  cv.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "ArrowUp") { e.preventDefault(); if (!e.repeat) druecken(); }
+    else if (e.key === "Escape") pausieren();
+  });
+  cv.addEventListener("keyup", function (e) { if (e.key === " " || e.key === "ArrowUp") halten = false; });
+  cv.addEventListener("blur", pausieren);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) pausieren(); });
+  window.addEventListener("resize", groesse);
+  neu(); zeigeRekord();
 })();
 </script>
 </body>
