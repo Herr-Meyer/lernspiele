@@ -136,13 +136,9 @@
 
   /* ---------- Über Herrn Meyer ---------- */
   footer { max-width: 1080px; margin: 0 auto; padding: 26px 14px 44px; }
-  .ueber { border-top: 3px solid var(--linie); padding-top: 18px; display: grid; gap: 14px 48px; }
+  .ueber { border-top: 3px solid var(--linie); padding-top: 18px; }
   .ueber h2 { margin: 0 0 6px; font: 900 1.9rem/1 var(--schild); }
   .ueber p { margin: 0 0 10px; max-width: 62ch; }
-  .zaehler { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-  .zaehler small { color: var(--leise); }
-  .zaehler .walzen { display: flex; gap: 3px; padding: 6px; border-radius: 6px; background: var(--tinte); }
-  .zaehler .walzen i { font: 900 1.9rem/1 var(--schild); background: #fff; color: var(--tinte); padding: 4px 8px 6px; border-radius: 3px; }
 
   @media (min-width: 600px) {
     .schild h1 { font-size: clamp(3.4rem, 8.4vw, 5.2rem); }
@@ -150,7 +146,6 @@
     .blase { max-width: 300px; justify-self: end; margin-right: 14px; }
     .korpus { padding: 14px 16px 18px; }
     .lade { height: 96px; }
-    .ueber { grid-template-columns: 1fr auto; }
   }
   @media (min-width: 1000px) {
     .wand { grid-template-columns: minmax(0, 1fr) 236px 300px; min-height: 336px; }
@@ -291,7 +286,6 @@
       <p>Für die Inhalte bin ich allein verantwortlich, sie sind kein Angebot der Schule. Du hast einen Fehler entdeckt oder eine Idee für ein neues Spiel? Sag mir im Unterricht Bescheid.</p>
       <p>Deine Spielstände bleiben nur auf dem Gerät gespeichert, auf dem du spielst.</p>
     </div>
-    <div class="zaehler" id="zaehler" hidden><span>Besuche bisher</span><span class="walzen" id="walzen"></span><small>Gezählt über goatcounter.com, ohne Cookies.</small></div>
   </div>
 </footer>
 
@@ -408,15 +402,6 @@ const SPIELE = [
   }
 ];
 /* ===================== Ende der Spieleliste ===================== */
-/* =====================================================================
-   BESUCHERZÄHLER – ist aus, solange hier nichts steht.
-   So geht er an: Bei goatcounter.com ein kostenloses Konto anlegen, dort
-   in den Einstellungen „Allow adding visitor counts on your website“
-   einschalten und den gewählten Code hier eintragen, z. B. "herr-meyer".
-   Achtung: Dann ruft jeder Besuch eine Adresse bei goatcounter.com auf.
-   ===================================================================== */
-const ZAEHLER = "";
-
 /* ===================== Menü ===================== */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -564,22 +549,6 @@ const ZAEHLER = "";
   zeichneLaden();
   var gemerkt = lies("spiele-menue-klasse");
   waehle(ausAdresse() || (klassen.indexOf(gemerkt) >= 0 ? gemerkt : null), false);
-
-  // Besucherzähler (nur wenn oben ein Code eingetragen ist)
-  if (ZAEHLER && location.protocol === "https:") {
-    var basis = "https://" + ZAEHLER + ".goatcounter.com", pfad = encodeURIComponent("/lernspiele/");
-    var zeige = function () {
-      fetch(basis + "/counter/" + pfad + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-        var z = d && String(d.count).replace(/\D/g, ""); if (!z) return;
-        while (z.length < 5) z = "0" + z;
-        z.split("").forEach(function (c) { $("walzen").appendChild(el("i", null, c)); });
-        $("walzen").setAttribute("role", "img"); $("walzen").setAttribute("aria-label", String(+z));
-        $("zaehler").hidden = false;
-      }).catch(function () {});
-    };
-    var punkt = new Image(); punkt.onload = punkt.onerror = zeige;
-    punkt.src = basis + "/count?p=" + pfad + "&t=" + encodeURIComponent(document.title) + "&rnd=" + Math.random().toString(36).slice(2);
-  }
 })();
 
 /* ===================== Pausenspiel: Werkbank-Lauf ===================== */
