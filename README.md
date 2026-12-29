@@ -8,9 +8,6 @@ Neues Spiel ins Menü aufnehmen: in [index.html](index.html) oben im Abschnitt `
 **So funktioniert das Menü:** Jede Klasse hat eine Schublade im Werkstattwagen. Klassen und Fächer entstehen automatisch aus der `SPIELELISTE`.
 Direkter Link für eine Klasse: `https://herr-meyer.github.io/lernspiele/#klasse-6`. In der breiten Schublade unten steckt das Pausenspiel „Werkbank-Lauf“ (Rekord nur auf dem Gerät).
 
-**Besucherzähler:** ist ausgeschaltet, solange `ZAEHLER` in `index.html` leer ist. Zum Einschalten kostenloses Konto bei goatcounter.com anlegen,
-dort „Allow adding visitor counts on your website“ aktivieren und den Code bei `ZAEHLER` eintragen. Danach ruft jeder Besuch des Menüs goatcounter.com auf.
-
 Schriften des Menüs liegen lokal in `schriften/` (Londrina Solid und Atkinson Hyperlegible, SIL Open Font License).
 
 ## Spiele
